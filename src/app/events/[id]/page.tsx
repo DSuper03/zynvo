@@ -70,6 +70,7 @@ import { getSafeErrorMessage } from '@/lib/safe-error';
 import EventEditModal from '../components/EventEditModal';
 import { useSchedule } from '@/hooks/useSchedule';
 import { eventShareUrl } from '@/lib/eventLinks';
+import { eventTime, formatEventDate } from '@/lib/eventTime';
 import {
   getScheduleStats,
   ScheduleDayPicker,
@@ -919,18 +920,9 @@ const Eventid = () => {
     return mine.checkedInAt ?? null;
   })();
   const formatDateRange = (start?: string, end?: string) => {
-    if (!start && !end) return 'TBD';
-    const s = start ? new Date(start) : null;
-    const e = end ? new Date(end) : null;
-    const fmt = (d: Date) =>
-      d.toLocaleDateString(undefined, {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-      });
-    if (s && e) return `${fmt(s)} → ${fmt(e)}`;
-    if (s) return fmt(s);
-    return fmt(e as Date);
+    const s = formatEventDate(start);
+    const e = formatEventDate(end);
+    return s && e && s !== e ? `${s} → ${e}` : s || e || 'TBD';
   };
 
   const isOnline = useMemo(
@@ -943,15 +935,36 @@ const Eventid = () => {
     [data.venue, data.university, isOnline]
   );
 
-  // Use only the calendar date so the event stays active through the full local day,
-  // even if the backend sends a timestamp.
-  const isEventEnded = useMemo(() => {
-    if (!data.endDate) return false;
-    const dateOnly = String(data.endDate).slice(0, 10);
-    const graceEnd = new Date(`${dateOnly}T23:59:59.999`);
-    graceEnd.setDate(graceEnd.getDate() + 1);
-    return new Date() > graceEnd;
-  }, [data.endDate]);
+  const eventEnd = eventTime(data.endDate, 'end');
+  const applicationStart = eventTime(data.applicationStartDate, 'start');
+  const applicationEnd = eventTime(data.applicationEndDate, 'end');
+  const [registrationTime, setRegistrationTime] = useState(Date.now);
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const schedule = () => {
+      clearTimeout(timer);
+      const now = Date.now();
+      setRegistrationTime(now);
+      const nextBoundary = Math.min(...[eventEnd, applicationStart, applicationEnd].filter(
+        (time): time is number => time !== null && time > now,
+      ));
+      if (Number.isFinite(nextBoundary)) {
+        timer = setTimeout(schedule, Math.min(nextBoundary - now, 2_147_483_647));
+      }
+    };
+    schedule();
+    document.addEventListener('visibilitychange', schedule);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', schedule);
+    };
+  }, [eventEnd, applicationStart, applicationEnd]);
+
+  const isEventEnded = eventEnd !== null && registrationTime >= eventEnd;
+  const isApplicationClosed = isEventEnded || data.applicationStatus?.toLowerCase() !== 'open' ||
+    (applicationEnd !== null && registrationTime >= applicationEnd);
+  const isApplicationUpcoming = !isApplicationClosed && applicationStart !== null && registrationTime < applicationStart;
+  const applicationsOpen = !isApplicationClosed && !isApplicationUpcoming;
 
   // While the ticket shows "awaiting", re-read the user every 15 s (and when the
   // tab comes back into view) so "Checked in" appears after an organiser scans it.
@@ -1006,11 +1019,17 @@ const Eventid = () => {
     );
   }, [data.maxParticipants, data.attendeesCount]);
 
-  // Check if registration is disabled (event ended or applications closed or full)
-  /** Ended / closed only — college rules are handled on click (modal), so wrong-college users can tap Register. */
-  const isRegistrationDisabled = useMemo(() => {
-    return isEventEnded || data.applicationStatus !== 'open' || isEventFull;
-  }, [isEventEnded, data.applicationStatus, isEventFull]);
+  // College eligibility is explained in the registration modal.
+  const unavailableRegistrationLabel = isEventEnded
+    ? 'Event Ended'
+    : isApplicationClosed
+      ? 'Registration Closed'
+      : isApplicationUpcoming
+        ? 'Registration Opens Soon'
+        : isEventFull
+          ? 'Event Full'
+          : null;
+  const isRegistrationDisabled = unavailableRegistrationLabel !== null;
 
   const googleCalendarHref = useMemo(() => {
     // Build a Google Calendar event URL (best-effort if dates exist)
@@ -1158,16 +1177,16 @@ const Eventid = () => {
                 </div>
                 <div
                   className={`inline-flex items-center gap-2 rounded-full px-3 py-1 border text-xs md:text-sm ${
-                    data.applicationStatus === 'open'
+                    applicationsOpen
                       ? 'border-yellow-500/30 bg-yellow-500/10 text-yellow-300'
                       : 'border-red-700 bg-red-50 text-red-700'
                   }`}
                 >
-                  {data.applicationStatus === 'open' && (
+                  {applicationsOpen && (
                     <CheckSquare className="w-3 h-3" />
                   )}
                   <span>
-                    Applications {data.applicationStatus || 'status TBA'}
+                    {applicationsOpen ? 'Applications open' : isApplicationUpcoming ? 'Applications open soon' : 'Applications closed'}
                   </span>
                 </div>
               </div>
@@ -1332,13 +1351,10 @@ const Eventid = () => {
                       >
                         {isRegistering
                           ? 'Registering...'
-                          : isEventEnded
-                            ? 'Event Ended'
-                            : isEventFull
-                              ? 'Event Full'
-                              : data.eventWebsite && !hasConfirmedExternalForm && !isFounder
-                                ? 'Visit Event Website first, then Register'
-                                : 'Register Now'}
+                          : unavailableRegistrationLabel ??
+                            (data.eventWebsite && !hasConfirmedExternalForm && !isFounder
+                              ? 'Visit Event Website first, then Register'
+                              : 'Register Now')}
                       </Button>
                       {data.maxParticipants && (
                         <div className="flex items-center gap-2 text-sm text-gray-300 bg-gray-900/60 px-4 py-2 border border-gray-800 rounded-lg">
@@ -1390,11 +1406,11 @@ const Eventid = () => {
                 ) : (
                   <Button
                     onClick={() => setIsAuthModalOpen(true)}
+                    disabled={isRegistrationDisabled}
                     className="min-h-11 rounded-lg px-5 py-2.5 font-medium bg-amber-900 hover:bg-amber-950 text-yellow-200 w-full sm:w-auto"
                   >
-                    {hasTokenForModal
-                      ? 'Sign in to Register'
-                      : 'Sign up to Register'}
+                    {unavailableRegistrationLabel ??
+                      (hasTokenForModal ? 'Sign in to Register' : 'Sign up to Register')}
                   </Button>
                 )}
 
@@ -1704,9 +1720,7 @@ const Eventid = () => {
                     Start Date
                   </p>
                   <p className="text-white">
-                    {data.startDate
-                      ? new Date(data.startDate).toLocaleDateString()
-                      : 'TBD'}
+                    {formatEventDate(data.startDate) || 'TBD'}
                   </p>
                 </div>
                 <div className="rounded-lg border border-gray-800 bg-gray-900/70 p-4 space-y-1">
@@ -1714,9 +1728,7 @@ const Eventid = () => {
                     End Date
                   </p>
                   <p className="text-white">
-                    {data.endDate
-                      ? new Date(data.endDate).toLocaleDateString()
-                      : 'TBD'}
+                    {formatEventDate(data.endDate) || 'TBD'}
                   </p>
                 </div>
               </div>

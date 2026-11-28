@@ -49,6 +49,7 @@ import { collegesWithClubs } from '@/components/colleges/college';
 import { useRouter } from 'next/navigation';
 import AchievementUnlockModal from '@/components/AchievementUnlockModal';
 import { notifyDataChanged } from '@/lib/dataEvents';
+import { eventTime, indiaCalendarDate } from '@/lib/eventTime';
 interface EventEditModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -98,6 +99,9 @@ const EVENT_TYPE_VALUES = [
   'others',
 ] as const;
 
+const DATE_FIELDS = ['eventStartDate', 'eventEndDate', 'applicationStartDate', 'applicationEndDate'] as const;
+type EventDates = Pick<EventFormData, (typeof DATE_FIELDS)[number]>;
+
 function firstNonEmpty(...values: unknown[]): string {
   for (const value of values) {
     if (value === undefined || value === null) continue;
@@ -110,13 +114,8 @@ function firstNonEmpty(...values: unknown[]): string {
 function toDateInputValue(value: unknown): string {
   if (!value) return '';
   const raw = String(value);
-  if (/^\d{4}-\d{2}-\d{2}/.test(raw)) return raw.slice(0, 10);
-  const parsed = new Date(raw);
-  if (Number.isNaN(parsed.getTime())) return '';
-  const year = parsed.getFullYear();
-  const month = String(parsed.getMonth() + 1).padStart(2, '0');
-  const day = String(parsed.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
+  const timestamp = eventTime(raw, 'start') ?? Date.parse(raw);
+  return Number.isFinite(timestamp) ? indiaCalendarDate(timestamp) : '';
 }
 
 function normalizeEventMode(value: unknown): EventFormData['eventMode'] {
@@ -138,6 +137,7 @@ function mapEventToFormData(source: any): {
   form: EventFormData;
   posterUrl: string;
   qrUrl: string;
+  dates: EventDates;
 } | null {
   if (!source) return null;
 
@@ -159,6 +159,12 @@ function mapEventToFormData(source: any): {
     firstNonEmpty(source.maxTeamSize, source.TeamSize, 1)
   );
   const maxParticipantsRaw = source.maxParticipants;
+  const dates: EventDates = {
+    eventStartDate: firstNonEmpty(source.eventStartDate, source.startDate),
+    eventEndDate: firstNonEmpty(source.eventEndDate, source.endDate),
+    applicationStartDate: firstNonEmpty(source.applicationStartDate),
+    applicationEndDate: firstNonEmpty(source.applicationEndDate),
+  };
 
   return {
     form: {
@@ -179,14 +185,10 @@ function mapEventToFormData(source: any): {
         source.EventWebsite,
         source.link1
       ),
-      eventStartDate: toDateInputValue(
-        firstNonEmpty(source.eventStartDate, source.startDate)
-      ),
-      eventEndDate: toDateInputValue(
-        firstNonEmpty(source.eventEndDate, source.endDate)
-      ),
-      applicationStartDate: toDateInputValue(source.applicationStartDate),
-      applicationEndDate: toDateInputValue(source.applicationEndDate),
+      eventStartDate: toDateInputValue(dates.eventStartDate),
+      eventEndDate: toDateInputValue(dates.eventEndDate),
+      applicationStartDate: toDateInputValue(dates.applicationStartDate),
+      applicationEndDate: toDateInputValue(dates.applicationEndDate),
       prizes: firstNonEmpty(source.prizes),
       contactEmail: firstNonEmpty(source.contactEmail),
       contactPhone: firstNonEmpty(source.contactPhone),
@@ -217,6 +219,7 @@ function mapEventToFormData(source: any): {
     },
     posterUrl,
     qrUrl,
+    dates,
   };
 }
 
@@ -290,22 +293,14 @@ const EventEditModal: React.FC<EventEditModalProps> = ({
   const [closeAfterAchievement, setCloseAfterAchievement] = useState(false);
   const [originalAppEndDate, setOriginalAppEndDate] = useState<string | null>(null);
   const [originalFormData, setOriginalFormData] = useState<EventFormData | null>(null);
+  const [originalDates, setOriginalDates] = useState<EventDates | null>(null);
   const [originalPosterUrl, setOriginalPosterUrl] = useState('');
   const [originalQrUrl, setOriginalQrUrl] = useState('');
   const [showAnnouncementPrompt, setShowAnnouncementPrompt] = useState(false);
   const [announcementMsg, setAnnouncementMsg] = useState("");
 
-  // Helper function to get today's date in YYYY-MM-DD format
-  const getTodayDateString = () => {
-    const today = new Date();
-    const year = today.getFullYear();
-    const month = String(today.getMonth() + 1).padStart(2, '0');
-    const day = String(today.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
-  };
-
   const getMinDateForField = (originalValue?: string) => {
-    const today = getTodayDateString();
+    const today = indiaCalendarDate();
     if (originalValue && originalValue < today) return originalValue;
     return today;
   };
@@ -349,6 +344,7 @@ const EventEditModal: React.FC<EventEditModalProps> = ({
       };
       setFormData(nextForm);
       setOriginalFormData(nextForm);
+      setOriginalDates(mapped.dates);
       setOriginalAppEndDate(nextForm.applicationEndDate || '');
       setPreviewUrl(mapped.posterUrl);
       setQrCodePreviewUrl(mapped.qrUrl);
@@ -584,25 +580,18 @@ const EventEditModal: React.FC<EventEditModalProps> = ({
         if (!formData.eventEndDate)
           newErrors.eventEndDate = 'Event end date is required';
         
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
+        const today = indiaCalendarDate();
         const isUnchangedDate = (field: 'eventStartDate' | 'eventEndDate' | 'applicationStartDate' | 'applicationEndDate') =>
           Boolean(originalFormData && formData[field] === originalFormData[field]);
         
         // Validate start date is not in the past unless it was already saved
-        if (formData.eventStartDate && !isUnchangedDate('eventStartDate')) {
-          const startDate = new Date(formData.eventStartDate);
-          if (startDate < today) {
-            newErrors.eventStartDate = 'Event start date cannot be in the past';
-          }
+        if (formData.eventStartDate && formData.eventStartDate < today && !isUnchangedDate('eventStartDate')) {
+          newErrors.eventStartDate = 'Event start date cannot be in the past';
         }
         
         // Validate application start date is not in the past unless it was already saved
-        if (formData.applicationStartDate && !isUnchangedDate('applicationStartDate')) {
-          const appStartDate = new Date(formData.applicationStartDate);
-          if (appStartDate < today) {
-            newErrors.applicationStartDate = 'Application start date cannot be in the past';
-          }
+        if (formData.applicationStartDate && formData.applicationStartDate < today && !isUnchangedDate('applicationStartDate')) {
+          newErrors.applicationStartDate = 'Application start date cannot be in the past';
         }
         
         // Validate end date is not before start date
@@ -673,46 +662,36 @@ const EventEditModal: React.FC<EventEditModalProps> = ({
 
     try {
     const mergedForm = mergeEventForm(formData, originalFormData);
-    const datesUnchanged =
-      Boolean(originalFormData) &&
-      mergedForm.eventStartDate === originalFormData?.eventStartDate &&
-      mergedForm.eventEndDate === originalFormData?.eventEndDate &&
-      mergedForm.applicationStartDate === originalFormData?.applicationStartDate &&
-      mergedForm.applicationEndDate === originalFormData?.applicationEndDate;
+    const unchangedDateFields = DATE_FIELDS.filter((field) => mergedForm[field] === originalFormData?.[field]);
 
     // Server-side date conflict check (skip when dates were not edited)
-    if (!datesUnchanged) {
-    try {
-      const dateCheckRes = await axios.post(
-        `/api/v1/events/checkEventDates`,
-        {
-          eventStartDate: mergedForm.eventStartDate,
-          eventEndDate: mergedForm.eventEndDate,
-          applicationStartDate: mergedForm.applicationStartDate,
-          applicationEndDate: mergedForm.applicationEndDate,
-        },
-        {
+    if (unchangedDateFields.length !== DATE_FIELDS.length) {
+      const dates = Object.fromEntries(DATE_FIELDS.map((field) => [
+        field,
+        unchangedDateFields.includes(field) ? originalDates?.[field] ?? mergedForm[field] : mergedForm[field],
+      ]));
+      try {
+        const dateCheckRes = await axios.post('/api/v1/events/checkEventDates', dates, {
           headers: { authorization: `Bearer ${token}` },
+        });
+        const { isValid, errors: dateErrors, warnings, existingEvents } = dateCheckRes.data;
+
+        if (!isValid && dateErrors?.length) {
+          dateErrors.forEach((msg: string) => toast.error(msg));
+          setIsSubmitting(false);
+          return;
         }
-      );
-      const { isValid, errors: dateErrors, warnings, existingEvents } = dateCheckRes.data;
 
-      if (!isValid && dateErrors?.length) {
-        dateErrors.forEach((msg: string) => toast.error(msg));
-        setIsSubmitting(false);
-        return;
-      }
+        if (warnings?.length) {
+          warnings.forEach((msg: string) => toast(msg, { duration: 5000 }));
+        }
 
-      if (warnings?.length) {
-        warnings.forEach((msg: string) => toast(msg, { duration: 5000 }));
+        if (existingEvents?.length) {
+          toast(`${existingEvents.length} event(s) already scheduled in this period. Double-check your dates.`, { duration: 6000 });
+        }
+      } catch {
+        // Non-blocking: if the check endpoint fails, proceed with update
       }
-
-      if (existingEvents?.length) {
-        toast(`${existingEvents.length} event(s) already scheduled in this period. Double-check your dates.`, { duration: 6000 });
-      }
-    } catch {
-      // Non-blocking: if the check endpoint fails, proceed with update
-    }
     }
     let imageLink = originalPosterUrl;
     if (img) {
@@ -773,6 +752,8 @@ const EventEditModal: React.FC<EventEditModalProps> = ({
       link3: mergedForm.whatsappLink,
     };
     if (imageLink) payload.image = imageLink;
+    // The date inputs omit the time. Keep the saved timestamp for unchanged dates.
+    for (const field of unchangedDateFields) delete payload[field];
 
     // The server replaces the whole question list (and the answers tied to it)
     // whenever customQuestions is sent, so only send it when it really changed.
