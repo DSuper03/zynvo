@@ -12,10 +12,10 @@ import {
 import LandingHeader from '@/components/landingHeader';
 import Image from 'next/image';
 import { PLAY_STORE_URL, PLAY_STORE_PROMO, discoveryStoreUrl } from '@/lib/playstore';
-import CampusHomeHero from '@/components/CampusHomeHero';
+import { Skiper39 } from '@/components/SkipperLanding';
 import { cn } from '@/lib/utils';
-
-
+import { CanvasText } from '@/components/ui/canvas-text';
+import { ParallaxHeroImages } from '@/components/ui/parallax-hero-images';
 import OpenRolesSection from '@/components/OpenRolesSection';
 import {
   fetchDiscoverPostPreviews,
@@ -308,7 +308,21 @@ export default function Home() {
         <LandingHeader />
 
         <main id="main-content" tabIndex={-1}>
-        <CampusHomeHero posts={discoverPosts} />
+        <Skiper39 />
+        <section className="relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-yellow-300 text-black">
+          <ParallaxHeroImages posts={discoverPosts} />
+          <div className="relative z-10 mx-auto flex max-w-4xl flex-col items-center gap-4 px-4 text-center">
+            <p className="rounded-full border-2 border-black bg-yellow-200 px-4 py-1.5 font-mono text-xs font-bold uppercase tracking-wide text-black shadow-[4px_4px_0_rgba(0,0,0,0.95)]">
+              Discover feed
+            </p>
+            <h1 className="text-4xl font-bold tracking-tight text-black md:text-6xl">
+              Campus moments, everywhere.
+            </h1>
+            <p className="max-w-md text-base font-semibold text-black/80 md:text-lg">
+              Live club and community moments from ZynvoSocial Discover, animated in real time.
+            </p>
+          </div>
+        </section>
         <TopClubs />
         <Hero />
         <section className="mx-auto my-8 max-w-5xl px-6" aria-labelledby="home-campus-discovery">
@@ -343,8 +357,24 @@ export default function Home() {
             )}
           >
             Explore campus at{' '}
-            <span className="underline decoration-black/20 underline-offset-8">your own pace.</span>
-
+            <CanvasText
+              text="Lightning Speed"
+              backgroundClassName="bg-black"
+              colors={[
+                'rgba(250, 204, 21, 1)',
+                'rgba(250, 204, 21, 0.9)',
+                'rgba(250, 204, 21, 0.8)',
+                'rgba(250, 204, 21, 0.7)',
+                'rgba(250, 204, 21, 0.6)',
+                'rgba(250, 204, 21, 0.5)',
+                'rgba(250, 204, 21, 0.4)',
+                'rgba(250, 204, 21, 0.3)',
+                'rgba(250, 204, 21, 0.2)',
+                'rgba(250, 204, 21, 0.1)',
+              ]}
+              lineGap={4}
+              animationDuration={20}
+            />
           </h2>
 
           {/* Play Store promo */}
