@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { Building, Calendar, MoreHorizontal, Share, User, Users } from 'lucide-react';
+import { Building, Calendar, Share, User, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import TextWithLinks from '@/components/TextWithLinks';
 import { VoteButtonsCompact } from '@/components/ui/vote-buttons';
@@ -48,12 +48,12 @@ export function FeedPostCard({
       tabIndex={0}
       onClick={onOpenPost}
       onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
+        if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
           e.preventDefault();
           onOpenPost();
         }
       }}
-      className="group relative overflow-hidden rounded-xl border border-gray-800/90 bg-[#0c0c0c] shadow-sm shadow-black/30 transition-all duration-200 hover:border-yellow-500/20 hover:bg-[#0e0e0e] hover:shadow-md hover:shadow-black/40 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-500/50 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+      className="group relative overflow-hidden rounded-2xl border border-zinc-800 bg-[#111113] transition-colors duration-150 hover:border-zinc-600 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-500/50 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
     >
       {/* Header */}
       <div className="flex items-start gap-3 border-b border-gray-800/70 px-4 pt-4 pb-3 sm:px-5 sm:pt-5">
@@ -178,16 +178,7 @@ export function FeedPostCard({
             <span className="hidden sm:inline text-sm">Share</span>
           </Button>
         </div>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          className="h-10 w-10 shrink-0 text-gray-500 hover:bg-gray-800/80 hover:text-gray-300"
-          onClick={(e) => e.stopPropagation()}
-          aria-label="More options"
-        >
-          <MoreHorizontal className="h-4 w-4" />
-        </Button>
+
       </footer>
     </article>
   );
