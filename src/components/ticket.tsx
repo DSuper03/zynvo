@@ -1,5 +1,5 @@
-import { AnyARecord } from 'dns';
-import Image from 'next/image';
+
+
 
 type EventBadgeProps = {
 
@@ -46,9 +46,9 @@ const EventBadgeCard: React.FC<EventBadgeProps> = ({
 
   return (
     <div className="flex items-center justify-center">
-      <div className="relative w-[320px] rounded-3xl bg-gradient-to-b from-black to-[#111] text-white shadow-2xl overflow-hidden ring-2 ring-yellow-500/40">
+      <div className="relative w-full max-w-[340px] rounded-2xl border border-zinc-700 bg-[#111113] text-white overflow-hidden">
         {/* Accent bar */}
-        <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-yellow-400 via-yellow-300 to-yellow-500" />
+        <div className="absolute inset-x-0 top-0 h-1 bg-yellow-400" />
 
         {/* Header */}
         <div className="px-5 pt-6 pb-4 flex items-center justify-between">
@@ -58,12 +58,12 @@ const EventBadgeCard: React.FC<EventBadgeProps> = ({
             </div>
             <div>
               <div className="text-xs uppercase tracking-[0.2em] text-yellow-200">
-                Zynvo Pass
+                Zynvo / Entry pass
               </div>
               <div className="text-lg font-semibold text-white">{clubName}</div>
             </div>
           </div>
-          <span className={`px-3 py-1 text-xs font-semibold rounded-full border border-white/10 ${tone.bg} ${tone.color}`}>
+          <span role="status" className={`shrink-0 px-3 py-1 text-xs font-semibold rounded-full border border-white/10 ${tone.bg} ${tone.color}`}>
             {tone.label}
           </span>
         </div>
@@ -75,7 +75,7 @@ const EventBadgeCard: React.FC<EventBadgeProps> = ({
             <div className="text-sm text-gray-300">{eventTimings}</div>
           </div>
 
-          <div className="rounded-2xl bg-[#0c0c0c] border border-white/5 p-3 flex items-center justify-between">
+          <div className="rounded-xl border-y border-dashed border-zinc-600 py-5 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               {profileImage && (
                 <div className="relative h-12 w-12 rounded-xl overflow-hidden ring-2 ring-yellow-400/70 shadow-lg">

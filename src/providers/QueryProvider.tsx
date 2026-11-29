@@ -8,6 +8,7 @@ import {
 } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { useState } from 'react';
+import { MotionConfig } from 'framer-motion';
 import { captureReactQueryError } from '@/lib/telemetry';
 
 export function QueryProvider({ children }: { children: React.ReactNode }) {
@@ -50,7 +51,7 @@ export function QueryProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {children}
+      <MotionConfig reducedMotion="user" transition={{ duration: 0.18 }}>{children}</MotionConfig>
       <ReactQueryDevtools initialIsOpen={false} />
     </QueryClientProvider>
   );

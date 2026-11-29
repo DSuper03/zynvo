@@ -1,4 +1,6 @@
 'use client';
+import CampusPageHeader from '@/components/CampusPageHeader';
+import CampusPassport from '@/components/CampusPassport';
 import { useEffect, useState, useRef, useMemo } from 'react';
 import {
   Calendar,
@@ -44,7 +46,7 @@ interface Event {
   startDate: string;
   id: string;
   passId?: string | null;
-  
+
 }
 
 export interface UserData {
@@ -152,7 +154,7 @@ const LegoSkillBlock = ({
     'bg-indigo-500 hover:bg-indigo-400',
     'bg-teal-500 hover:bg-teal-400',
   ];
-  
+
   return (
     <div
       onClick={onClick}
@@ -1205,17 +1207,11 @@ export default function ZynvoDashboard() {
   }
 
   return (
-    <div className="min-h-screen h-full bg-black text-gray-100 top-3 ">
+    <div className="min-h-screen h-full bg-[#0c0c0e] text-gray-100">
       {/* Main Content */}
-      <main className="max-w-4xl mx-auto pt-12 sm:pt-16 md:pt-20 pb-10 px-4 sm:px-6">
-        {userData && !userData.tags?.some((tag) => tag.trim()) && (
-          <aside className="mb-5 rounded-2xl border border-yellow-400/30 bg-yellow-400/5 p-4">
-            <h2 className="font-semibold text-white">Complete your profile</h2>
-            <p className="mt-1 text-sm text-gray-300">Into startups, anime or late-night hackathons? Add interest tags so people visiting your profile can find common ground.</p>
-            <button type="button" onClick={() => setShowProfileModal(true)} className="mt-3 rounded-full bg-yellow-400 px-4 py-2 text-sm font-semibold text-black">Add my interests</button>
-          </aside>
-        )}
-
+      <main className="max-w-4xl mx-auto pt-6 sm:pt-8 pb-10 px-4 sm:px-6">
+        <CampusPageHeader eyebrow="Your campus identity" title="Make it your own." description="Your people, your plans, and the moments you take with you." />
+        <CampusPassport name={userData.name} college={userData.collegeName} bio={userData.bio} hasAvatar={Boolean(userData.profileAvatar)} hasInterests={Boolean(userData.tags?.some(tag => tag.trim()))} clubs={userData.clubMemberships?.length || (userData.clubName ? 1 : 0)} events={userData.events?.length ?? 0} onEdit={() => setShowProfileModal(true)} />
         {/* Dashboard Header - Mobile Responsive */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 sm:mb-8 gap-3 sm:gap-4">
           <div className="flex flex-wrap justify-end gap-2 sm:gap-3 w-full sm:w-auto self-end sm:self-auto">
@@ -1233,7 +1229,7 @@ export default function ZynvoDashboard() {
         </div>
 
         {/* Profile Card - Mobile Responsive */}
-        <div className="bg-gray-900 rounded-2xl shadow-lg mb-8 sm:mb-10 overflow-hidden">
+        <div className="rounded-2xl border border-zinc-800 bg-[#111113] mb-8 sm:mb-10 overflow-hidden">
           <div className="h-24 sm:h-28 md:h-36 relative overflow-hidden">
             <Image
               src="/banners/profilebanner.jpg"
@@ -1263,7 +1259,7 @@ export default function ZynvoDashboard() {
 
             <div className="pt-8 sm:pt-10 md:pt-12 lg:pt-14 xl:pt-16">
               {/* Name Section */}
-              <h1 className="text-2xl sm:text-3xl md:text-4xl font-sans bg-gradient-to-r from-yellow-400 to-pink-500 bg-clip-text text-transparent leading-tight mb-3 sm:mb-4">
+              <h1 className="text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight text-white leading-tight mb-3 sm:mb-4">
                 {userData.name}
               </h1>
 
@@ -1426,7 +1422,7 @@ export default function ZynvoDashboard() {
                     </div>
                   </form>
                 </div>
-                
+
                 {/* Complete Profile Button - Contextually placed */}
                 {  (
                   <div className="mt-3">
@@ -1448,7 +1444,7 @@ export default function ZynvoDashboard() {
                   </h3>
                   <div className="h-px bg-gradient-to-r from-yellow-400/20 to-transparent flex-1 ml-3"></div>
                 </div>
-                
+
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                   {/* Twitter/X Link */}
                   {userData.twitter && (
@@ -1866,8 +1862,8 @@ export default function ZynvoDashboard() {
                   qrCodeImage={qrCodeDataUrl || undefined}
                   onQrClick={qrCodeDataUrl ? () => setQrPreviewOpen(true) : undefined}
                   isQrLoading={isQrGenerating}
-                  
-                 
+
+
                 />
               </div>
               <div className="mt-3 flex justify-end">

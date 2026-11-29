@@ -54,7 +54,7 @@ export default function RootLayout({
       {/* Sidebar - hidden on mobile by default, shown when toggled */}
       <div
         className={`
-          ${isMobileMenuOpen ? 'fixed inset-0 z-40 bg-black' : 'hidden'} 
+          ${isMobileMenuOpen ? 'fixed inset-0 z-40 bg-black' : 'hidden'}
           md:relative md:block md:bg-transparent
         `}
         onClick={() => isMobileView && setIsMobileMenuOpen(false)}
@@ -75,8 +75,8 @@ export default function RootLayout({
       {/* Main content area - takes remaining width */}
       <main
         className={`
-          flex-1 overflow-auto p-4 md:p-6 
-          bg-gradient-to-br from-black to-gray-900
+          min-w-0 flex-1 overflow-auto p-4 md:p-6
+          min-w-0 bg-[#0c0c0e]
           pt-16 md:pt-6 /* Add padding-top for mobile to avoid content behind the toggle button */
         `}
         onClick={handleMainContentClick}

@@ -1536,7 +1536,7 @@ const Eventid = () => {
 
       {/* Tabs Navigation */}
       <div className="mb-6">
-        <div className="flex flex-wrap gap-2 border-b border-gray-800">
+        <div className="flex gap-1 overflow-x-auto rounded-2xl border border-zinc-800 bg-[#111113] p-1 scrollbar-thin">
           {(
             [
               { id: 'overview', label: 'Overview' },
@@ -1550,10 +1550,10 @@ const Eventid = () => {
             <button
               key={t.id}
               onClick={() => setActiveTab(t.id)}
-              className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
+              className={`shrink-0 rounded-xl px-4 py-3 text-sm font-medium transition-colors duration-150 ${
                 activeTab === t.id
-                  ? 'border-yellow-400 text-yellow-400'
-                  : 'border-transparent text-gray-400 hover:text-gray-300'
+                  ? 'bg-yellow-400 text-black'
+                  : 'text-zinc-400 hover:bg-zinc-800 hover:text-white'
               }`}
             >
               {t.label}
@@ -1577,7 +1577,7 @@ const Eventid = () => {
         {/* Left Column - Main Content */}
         <div className="lg:col-span-2 space-y-6">
           {activeTab === 'overview' && (
-            <div className="rounded-xl bg-[#0B0B0B] border border-gray-800 p-5 sm:p-6">
+            <div className="rounded-2xl bg-[#111113] border border-zinc-800 p-5 sm:p-6">
               <h2 className="text-xl font-bold text-yellow-400 mb-4">
                 About This Event
               </h2>
@@ -1781,7 +1781,7 @@ const Eventid = () => {
           {activeTab === 'speakers' && (
             <div className="space-y-6">
               {/* Speakers Section */}
-              <div className="rounded-xl bg-[#0B0B0B] border border-gray-800 p-6 space-y-4">
+              <div className="rounded-2xl bg-[#111113] border border-zinc-800 p-6 space-y-4">
                 <div className="flex items-center justify-between">
                   <h2 className="text-xl font-bold text-yellow-400">
                     Speakers
@@ -1850,7 +1850,7 @@ const Eventid = () => {
               </div>
 
               {/* Judges Section */}
-              <div className="rounded-xl bg-[#0B0B0B] border border-gray-800 p-6 space-y-4">
+              <div className="rounded-2xl bg-[#111113] border border-zinc-800 p-6 space-y-4">
                 <div className="flex items-center justify-between">
                   <h2 className="text-xl font-bold text-yellow-400">Judges</h2>
                   {isFounder && (
@@ -1948,7 +1948,7 @@ const Eventid = () => {
           )}
 
           {activeTab === 'schedule' && (
-            <div className="rounded-xl bg-[#0B0B0B] border border-gray-800 p-6">
+            <div className="rounded-2xl bg-[#111113] border border-zinc-800 p-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 border-b border-gray-800/80 pb-5">
                 <div>
                   <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-yellow-400/20 bg-yellow-400/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-yellow-300">
@@ -2017,7 +2017,7 @@ const Eventid = () => {
           )}
 
           {activeTab === 'gallery' && (
-            <div className="rounded-xl bg-[#0B0B0B] border border-gray-800 p-6">
+            <div className="rounded-2xl bg-[#111113] border border-zinc-800 p-6">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-xl font-bold text-yellow-400">Gallery</h2>
                 <a
@@ -2035,7 +2035,7 @@ const Eventid = () => {
           )}
 
           {activeTab === 'announcement' && (
-            <div className="rounded-xl bg-[#0B0B0B] border border-gray-800 p-6">
+            <div className="rounded-2xl bg-[#111113] border border-zinc-800 p-6">
               <h2 className="text-xl font-bold text-yellow-400 mb-4">
                 Announcements
               </h2>
@@ -2047,7 +2047,7 @@ const Eventid = () => {
           )}
 
           {activeTab === 'attendees' && (
-            <div className="rounded-xl bg-[#0B0B0B] border border-gray-800 p-6 space-y-4">
+            <div className="rounded-2xl bg-[#111113] border border-zinc-800 p-6 space-y-4">
               <div className="flex flex-col gap-2 mb-4">
                 <div className="flex items-center justify-between flex-wrap gap-2">
                   <h2 className="text-xl font-bold text-yellow-400 flex items-center gap-2">
@@ -2174,7 +2174,7 @@ const Eventid = () => {
         <div className="lg:col-span-1 space-y-6">
           {/* Contact Card */}
           {(data.contactEmail || data.contactPhone) && (
-            <div className="rounded-xl bg-[#0B0B0B] border border-gray-800 p-5">
+            <div className="rounded-2xl bg-[#111113] border border-zinc-800 p-5">
               <h3 className="text-lg font-semibold mb-4 text-white">Contact</h3>
               <div className="space-y-3">
                 {data.contactEmail && (
@@ -2212,7 +2212,7 @@ const Eventid = () => {
 
           {/* Compact Poster Card */}
           {data.posterUrl && (
-            <div className="rounded-xl bg-[#0B0B0B] border border-gray-800 p-3">
+            <div className="rounded-2xl bg-[#111113] border border-zinc-800 p-3">
               <div className={`rounded-lg overflow-hidden bg-gray-950 w-full flex items-center justify-center ${posterOrientation === 'portrait' ? 'py-2' : ''}`}>
                 <img
                   src={data.posterUrl}

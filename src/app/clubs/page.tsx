@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 'use client';
+import CampusPageHeader from '@/components/CampusPageHeader';
 
 import { discoveryStoreUrl } from '@/lib/playstore';
 import React, { useEffect, useRef, useState } from 'react';
@@ -53,12 +54,12 @@ const getTypeClasses = (rawType: string) => {
     case 'social':
       return 'bg-yellow-900/30 text-yellow-300 border border-yellow-500/20';
     case 'literature':
-    case 'literary':    
+    case 'literary':
       return 'bg-amber-900/30 text-amber-300 border border-amber-500/20';
     case 'design':
       return 'bg-pink-900/30 text-pink-300 border border-pink-500/20';
     case 'general':
-    default:  
+    default:
       return 'bg-gray-900/30 text-gray-300 border border-gray-500/20';
   }
 };
@@ -74,17 +75,17 @@ const getFounderOrFirstMember = (club: any): { label: string; value: string } | 
       return { label: 'Founder', value: String(founderName) };
     }
   }
-  
+
   // If no founder found in members, check for founder email
   if (club?.founderEmail) {
     return { label: 'Founder', value: String(club.founderEmail) };
   }
-  
+
   // Fall back to first member
   const firstMember = club?.members?.[0];
   const memberName = firstMember?.name || firstMember?.fullName || firstMember?.username || firstMember?.email;
   if (memberName) return { label: 'Member', value: String(memberName) };
-  
+
   return null;
 };
 
@@ -134,7 +135,7 @@ const ClubsPage = () => {
   const categoriesRef = useRef<HTMLDivElement | null>(null);
   const [showLeft, setShowLeft] = useState(false);
   const [showRight, setShowRight] = useState(false);
-  
+
   const router = useRouter()
   const handleShareClub = async (club: { id: string; name: string; description?: string }) => {
     try {
@@ -205,7 +206,7 @@ const ClubsPage = () => {
       try {
         const response = await axios.get<response>(
           `/api/v1/clubs/getAll?limit=100`,
-          
+
           {
             headers: {
               authorization: `Bearer ${token}`,
@@ -252,7 +253,7 @@ const ClubsPage = () => {
   useEffect(() => {
     async function fetchUserData() {
       if (!token) return;
-      
+
       try {
         // Get current user data
         const userResponse = await axios.get(
@@ -263,7 +264,7 @@ const ClubsPage = () => {
             },
           }
         );
-        
+
         if (userResponse.data && (userResponse.data as any).user) {
           setCurrentUser((userResponse.data as any).user);
         }
@@ -271,7 +272,7 @@ const ClubsPage = () => {
         console.error('Error fetching user data:', error);
       }
     }
-    
+
     if (token) {
       fetchUserData();
     }
@@ -311,28 +312,29 @@ const ClubsPage = () => {
 
   const isUserMemberOfClub = (club: any): boolean => {
     if (!currentUser) return false;
-    
+
     // Check by club ID (most reliable)
     if (userJoinedClubIds.includes(club.id)) return true;
-    
+
     // Fallback: Check if user's clubName matches this club's name
     if (currentUser.clubName === club.name) return true;
-    
+
     // Fallback: Check if user is in the club's members array
     if (Array.isArray(club.members)) {
-      return club.members.some((member: { email: any; id: any; }) => 
-        member.email === currentUser.email || 
+      return club.members.some((member: { email: any; id: any; }) =>
+        member.email === currentUser.email ||
         member.id === currentUser.id
       );
     }
-    
+
     return false;
   };
 
   return (
-    <div className="flex flex-col h-screen mt-11">
+    <div className="flex min-h-0 flex-col bg-[#0c0c0e] pt-5">
+      <div className="px-3 md:px-4"><CampusPageHeader eyebrow="Find your circle" title="A place to belong." description="Find your people through the things you love. Explore clubs, meet the members, and make something together." /></div>
       {/* Fixed Header Section */}
-      <div className="flex-shrink-0 sticky top-0 z-20 bg-black border-b border-gray-800 shadow-lg">
+      <div className="flex-shrink-0 border-b border-zinc-800 bg-[#0c0c0e]">
         {/* Search and Create Club Row */}
         <div className="p-3 md:p-4">
           <div className="max-w-none">
@@ -344,8 +346,8 @@ const ClubsPage = () => {
                 </div>
                 <input
                   type="text"
-                  className="bg-gray-800/90 backdrop-blur-sm text-white w-full py-2.5 sm:py-3 md:py-3.5 pl-10 sm:pl-12 md:pl-14 pr-8 sm:pr-10 md:pr-4 rounded-lg sm:rounded-xl text-xs sm:text-sm md:text-base border border-gray-700/50 focus:outline-none focus:ring-2 focus:ring-yellow-400/50 focus:border-yellow-400/50 transition-all duration-300 placeholder:text-gray-500 shadow-lg hover:shadow-xl hover:border-gray-600/50"
-                  placeholder="Search clubs..."
+                  className="h-11 w-full rounded-xl border border-zinc-700 bg-zinc-950 pl-10 pr-10 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-yellow-400"
+                  aria-label="Search clubs" placeholder="Search clubs..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                 />
@@ -375,18 +377,12 @@ const ClubsPage = () => {
 
               {/* Create Club Button - Right Side */}
               <div className="flex-shrink-0">
-                <ShimmerButton
-                  onClick={() => setIsCreateModalOpen(true)}
-                  title="Create New Club"
-                  shimmerDuration="2.5s"
-                  borderRadius="9999px"
-                  className="px-3 sm:px-4 md:px-6 py-2.5 sm:py-3 md:py-3.5 text-yellow-400 hover:text-yellow-300 font-semibold text-xs sm:text-sm md:text-base lg:text-lg rounded-full shadow-[0_8px_30px_rgb(250,204,21,0.15)] hover:shadow-[0_10px_40px_rgb(250,204,21,0.25)] inline-flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap border border-yellow-400/20 bg-gradient-to-r from-yellow-500/10 to-yellow-400/5 hover:from-yellow-500/20 hover:to-yellow-400/10 transition-all duration-300 touch-manipulation"
-                >
+                <Button type="button" onClick={() => setIsCreateModalOpen(true)} className="inline-flex h-11 items-center gap-2 rounded-xl bg-yellow-400 px-4 text-sm font-semibold text-black hover:bg-yellow-300">
                   <Plus className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6 flex-shrink-0" />
                   <span className="sm:hidden">Create</span>
                   <span className="hidden sm:inline md:hidden">Create Club</span>
                   <span className="hidden md:inline">Create Your Club</span>
-                </ShimmerButton>
+                </Button>
               </div>
             </div>
           </div>
@@ -444,7 +440,7 @@ const ClubsPage = () => {
       {/* Scrollable Content Area */}
       <div className="flex-1 overflow-y-auto px-3 md:px-4 pb-4">
         {/* Section Header */}
-        <div className="flex justify-between items-center py-4 sticky top-0 bg-black z-10 border-b border-gray-800 mb-4">
+        <div className="flex justify-between items-center py-4 bg-[#0c0c0e] border-b border-gray-800 mb-4">
           <h2 className="text-xl md:text-2xl font-bold text-white">
             {activetype === 'all'
               ? 'All Clubs'
@@ -469,7 +465,7 @@ const ClubsPage = () => {
                 {filteredClubs.map((club: any) => (
                   <div
                     key={club.id}
-                    className="bg-gray-800 rounded-xl overflow-hidden border border-gray-700 hover:border-yellow-500/50 transition-all duration-300 group flex flex-col hover:shadow-xl hover:shadow-yellow-500/10 hover:scale-[1.02] club-card w-full"
+                    className="group flex w-full flex-col overflow-hidden rounded-2xl border border-zinc-800 bg-[#111113] transition-colors duration-150 hover:border-zinc-600 club-card"
                   >
                     <Link href={`/clubs/${club.id}`} className="flex-1 cursor-pointer">
                       <div className="h-32 overflow-hidden relative">
@@ -478,7 +474,7 @@ const ClubsPage = () => {
                           src={club.profilePicUrl}
                           name={club.name}
                           fill
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                          className="w-full h-full object-cover "
                         />
                         {/* Member count overlay */}
                         <div className="absolute top-2 right-2 bg-black/70 text-white text-xs px-2 py-1 rounded-full flex items-center z-20">
@@ -525,15 +521,15 @@ const ClubsPage = () => {
                       <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
                         <Button
                           asChild
-                          className="flex-1 min-w-0 text-xs font-medium h-9 sm:h-10 px-2 sm:px-3 rounded-lg transition-all duration-200 hover:scale-[1.02] hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 bg-blue-600 hover:bg-blue-500 text-white focus-visible:ring-blue-400"
+                          className="flex-1 min-w-0 text-xs font-medium h-9 sm:h-10 px-2 sm:px-3 rounded-lg transition-all duration-200  focus-visible:outline-none focus-visible:ring-2 border border-zinc-700 bg-zinc-900 text-zinc-200 hover:bg-zinc-800 focus-visible:ring-yellow-400"
                         >
                           <Link href={`/clubs/${club.id}`} className="flex items-center justify-center gap-1">
                             <Eye className="h-3 w-3 sm:h-3.5 sm:w-3.5 flex-shrink-0" />
-                            <span className="truncate">Check Club</span>
+                            <span className="truncate">View club</span>
                           </Link>
                         </Button>
                         <Button
-                          className={`flex-1 min-w-0 text-xs font-medium h-9 sm:h-10 px-2 sm:px-3 rounded-lg transition-all duration-200 hover:scale-[1.02] hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 ${
+                          className={`flex-1 min-w-0 text-xs font-medium h-9 sm:h-10 px-2 sm:px-3 rounded-lg transition-all duration-200  focus-visible:outline-none focus-visible:ring-2 ${
                             isUserMemberOfClub(club)
                               ? 'bg-green-600 hover:bg-green-500 text-white focus-visible:ring-green-400'
                               : 'bg-yellow-500 hover:bg-yellow-400 text-black focus-visible:ring-yellow-400'
@@ -560,7 +556,7 @@ const ClubsPage = () => {
                 {filteredClubs.map((club: any) => (
                   <div
                     key={club.id}
-                    className="bg-gray-800 rounded-xl overflow-hidden border border-gray-700 hover:border-yellow-500/50 transition-all duration-300 group hover:shadow-xl hover:shadow-yellow-500/10"
+                    className="group overflow-hidden rounded-2xl border border-zinc-800 bg-[#111113] transition-colors duration-150 hover:border-zinc-600"
                   >
                     <div className="flex flex-col xs:flex-row">
                       <Link
@@ -574,7 +570,7 @@ const ClubsPage = () => {
                             name={club.name}
                             width={200}
                             height={200}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                            className="w-full h-full object-cover "
                           />
                           {/* Member count overlay for mobile */}
                           <div className="absolute top-2 right-2 xs:hidden bg-black/70 text-white text-xs px-2 py-1 rounded-full flex items-center z-20">
@@ -627,15 +623,15 @@ const ClubsPage = () => {
                       <div className="p-3 sm:p-4 pt-0 xs:pt-3 sm:pt-4 flex items-center gap-1.5 sm:gap-2 flex-wrap min-w-0">
                         <Button
                           asChild
-                          className="flex-1 min-w-0 text-xs font-medium h-9 sm:h-10 px-2 sm:px-3 rounded-lg transition-all duration-200 hover:scale-[1.02] hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 bg-blue-600 hover:bg-blue-500 text-white focus-visible:ring-blue-400"
+                          className="flex-1 min-w-0 text-xs font-medium h-9 sm:h-10 px-2 sm:px-3 rounded-lg transition-all duration-200  focus-visible:outline-none focus-visible:ring-2 border border-zinc-700 bg-zinc-900 text-zinc-200 hover:bg-zinc-800 focus-visible:ring-yellow-400"
                         >
                           <Link href={`/clubs/${club.id}`} className="flex items-center justify-center gap-1 sm:gap-1.5">
                             <Eye className="h-3 w-3 sm:h-4 sm:w-4 flex-shrink-0" />
-                            <span className="truncate">Check Club</span>
+                            <span className="truncate">View club</span>
                           </Link>
                         </Button>
                         <Button
-                          className={`flex-1 min-w-0 text-xs font-medium h-9 sm:h-10 px-2 sm:px-3 rounded-lg transition-all duration-200 hover:scale-[1.02] hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 ${
+                          className={`flex-1 min-w-0 text-xs font-medium h-9 sm:h-10 px-2 sm:px-3 rounded-lg transition-all duration-200  focus-visible:outline-none focus-visible:ring-2 ${
                             isUserMemberOfClub(club)
                               ? 'bg-green-600 hover:bg-green-500 text-white focus-visible:ring-green-400'
                               : 'bg-yellow-500 hover:bg-yellow-400 text-black focus-visible:ring-yellow-400'
