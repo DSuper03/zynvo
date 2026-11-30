@@ -156,6 +156,12 @@ const nextConfig = {
     return [
       {
         source: '/:path*',
+        has: [{ type: 'host', value: 'www.zynvosocial.com' }],
+        destination: 'https://zynvosocial.com/:path*',
+        permanent: true,
+      },
+      {
+        source: '/:path*',
         has: [
           {
             type: 'host',
@@ -264,7 +270,7 @@ const nextConfig = {
         headers: [
           {
             key: 'Cache-Control',
-            value: 'public, max-age=86400, s-maxage=86400',
+            value: 'public, max-age=3600, s-maxage=3600',
           },
           {
             key: 'Content-Type',
@@ -277,7 +283,7 @@ const nextConfig = {
         headers: [
           {
             key: 'Cache-Control',
-            value: 'public, max-age=86400, s-maxage=86400',
+            value: 'public, max-age=3600, s-maxage=3600',
           },
           {
             key: 'Content-Type',

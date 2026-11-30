@@ -110,78 +110,8 @@ const HeroSkeleton = () => {
   );
 };
 
-const StatsSkeleton = () => {
-  const stats = [
-    { value: '8.5K+', label: 'Students', icon: <Users className="h-4 w-4" />, color: 'text-blue-500', bg: 'bg-blue-50' },
-    { value: '142', label: 'Events', icon: <Calendar className="h-4 w-4" />, color: 'text-pink-500', bg: 'bg-pink-50' },
-    { value: '98%', label: 'Happy', icon: <Heart className="h-4 w-4" />, color: 'text-red-500', bg: 'bg-red-50' },
-    { value: '36', label: 'Campus', icon: <Globe className="h-4 w-4" />, color: 'text-emerald-500', bg: 'bg-emerald-50' },
-  ];
-
-  return (
-    <div className="grid h-full w-full grid-cols-2 gap-3">
-      {stats.map((stat, idx) => (
-        <motion.div
-          key={idx}
-          whileHover={{ scale: 1.05 }}
-          className="flex flex-col justify-center rounded-2xl bg-white p-3 shadow-sm border border-slate-100"
-        >
-          <div className={`mb-2 flex h-8 w-8 items-center justify-center rounded-full ${stat.bg} ${stat.color}`}>
-            {stat.icon}
-          </div>
-          <div className="text-lg font-bold text-slate-900">{stat.value}</div>
-          <div className="text-[10px] font-medium text-slate-500 uppercase tracking-wide">
-            {stat.label}
-          </div>
-        </motion.div>
-      ))}
-    </div>
-  );
-};
-
-const EventSkeleton = () => {
-  return (
-    <motion.div
-      initial={{ y: 0 }}
-      whileHover={{ y: -5 }}
-      className="relative h-full w-full overflow-hidden rounded-3xl bg-slate-900 shadow-lg group"
-    >
-      <Image
-        src="https://ik.imagekit.io/lljhk5qgc/zynvo-Admin/photo_2025-05-23_20-16-14.jpg?updatedAt=1748011606544"
-        alt="Tech Fest"
-        layout="fill"
-        objectFit="cover"
-        className="opacity-80 transition-opacity group-hover:opacity-60"
-      />
-      <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent" />
-      
-      <div className="absolute top-4 right-4 rounded-xl bg-white/10 px-3 py-1 text-center backdrop-blur-md border border-white/20">
-        <p className="text-[10px] font-bold uppercase text-white/80">May</p>
-        <p className="text-lg font-bold text-white">25</p>
-      </div>
-
-      <div className="absolute bottom-0 left-0 right-0 p-5">
-        <div className="mb-2 flex items-center gap-2">
-          <span className="rounded-md bg-yellow-400 px-2 py-0.5 text-[10px] font-bold text-black">
-            FEATURED
-          </span>
-          <span className="text-[10px] font-medium text-white/80 flex items-center gap-1">
-            <Globe className="h-3 w-3" /> Online
-          </span>
-        </div>
-        <h3 className="text-lg font-bold text-white leading-tight">
-          Tech Fest 2025
-        </h3>
-        <p className="mt-1 text-xs text-slate-300 line-clamp-2">
-          Join the biggest campus tech festival. Hackathons, workshops, and networking.
-        </p>
-        <button className="mt-3 w-full rounded-lg bg-white/10 py-2 text-xs font-bold text-white backdrop-blur-sm hover:bg-white hover:text-black transition-colors">
-          Register Now
-        </button>
-      </div>
-    </motion.div>
-  );
-};
+const DiscoveryLinks = () => <div className="grid h-full grid-cols-2 gap-3">{[['Events','Read the details','/events'],['Clubs','Find your circle','/clubs'],['Guides','Plan with a checklist','/guides'],['About','Meet Zynvo','/about']].map(([title,description,href])=><a key={href} href={href} className="flex flex-col justify-center rounded-2xl bg-white p-4 text-zinc-900 hover:bg-yellow-50"><span className="text-lg font-semibold">{title}</span><span className="mt-2 text-xs text-zinc-600">{description}</span></a>)}</div>;
+const EventDiscovery = () => <a href="/events" className="flex h-full flex-col justify-between rounded-3xl bg-yellow-100 p-6 text-zinc-950"><Calendar className="h-10 w-10" /><div><p className="text-xs font-semibold uppercase tracking-widest">Real campus listings</p><h3 className="mt-3 text-2xl font-semibold">Find your next campus moment.</h3><p className="mt-3 text-sm leading-6 text-zinc-700">Read organizer descriptions, dates, and venues before you register.</p><span className="mt-5 inline-block text-sm font-semibold underline underline-offset-4">Browse events ?</span></div></a>;
 
 const FeaturesSkeleton = () => {
   const features = [
@@ -365,13 +295,13 @@ const Features = ({ discoverPosts = fallbackDiscoverPosts }: FeaturesProps) => {
       icon: <Sparkles className="h-4 w-4 text-yellow-600" />,
     },
     {
-      title: 'Campus Pulse',
+      title: 'Explore Zynvo',
       description: (
         <span className="text-sm text-slate-200">
-          Illustrative preview, not live campus data.
+          Public information, useful guides, and clear next steps.
         </span>
       ),
-      header: <StatsSkeleton />,
+      header: <DiscoveryLinks />,
       className: 'md:col-span-1',
       icon: <Activity className="h-4 w-4 text-sky-500" />,
     },
@@ -382,7 +312,7 @@ const Features = ({ discoverPosts = fallbackDiscoverPosts }: FeaturesProps) => {
           All your campus events in one place.
         </span>
       ),
-      header: <EventSkeleton />,
+      header: <EventDiscovery />,
       className: 'md:col-span-1',
       icon: <Calendar className="h-4 w-4 text-pink-500" />,
     },
@@ -412,7 +342,7 @@ const Features = ({ discoverPosts = fallbackDiscoverPosts }: FeaturesProps) => {
       title: 'Your Campus Community',
       description: (
         <span className="text-sm text-slate-200">
-          Thousands of students connecting every day.
+          Discover the people and activities behind campus life.
         </span>
       ),
       header: (
@@ -448,7 +378,7 @@ const Features = ({ discoverPosts = fallbackDiscoverPosts }: FeaturesProps) => {
             </span>
           </motion.div>
 
-          <motion.h1
+          <motion.h2
             initial={{ y: 20, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ delay: 0.1 }}
@@ -459,7 +389,7 @@ const Features = ({ discoverPosts = fallbackDiscoverPosts }: FeaturesProps) => {
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-slate-800 to-slate-600">
               Finally in one place.
             </span>
-          </motion.h1>
+          </motion.h2>
 
           <motion.p
             initial={{ y: 20, opacity: 0 }}

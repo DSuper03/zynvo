@@ -315,14 +315,15 @@ export default function Home() {
             <p className="rounded-full border-2 border-black bg-yellow-200 px-4 py-1.5 font-mono text-xs font-bold uppercase tracking-wide text-black shadow-[4px_4px_0_rgba(0,0,0,0.95)]">
               Discover feed
             </p>
-            <h1 className="text-4xl font-bold tracking-tight text-black md:text-6xl">
+            <h2 className="text-4xl font-bold tracking-tight text-black md:text-6xl">
               Campus moments, everywhere.
-            </h1>
+            </h2>
             <p className="max-w-md text-base font-semibold text-black/80 md:text-lg">
               Live club and community moments from ZynvoSocial Discover, animated in real time.
             </p>
           </div>
         </section>
+        <section aria-labelledby="home-guides-title" className="bg-yellow-200 px-5 py-12 text-zinc-950"><div className="mx-auto max-w-6xl"><p className="text-xs font-bold uppercase tracking-widest">The campus toolkit</p><h2 id="home-guides-title" className="mt-3 text-3xl font-semibold">Good plans make better campus days.</h2><p className="mt-4 max-w-2xl text-sm leading-7">Original guides with practical decisions, checklists, and templates for students and club organizers.</p><div className="mt-6 grid gap-4 sm:grid-cols-3">{[['Plan a college event','A brief, runbook, and clear public information.','planning-a-college-event'],['Choose a club','Questions to ask before committing your time.','choosing-a-college-club'],['Run check-in','Prepare volunteers and record actual attendance.','event-check-in-runbook']].map(([title,summary,slug])=><a key={slug} href={'/guides/'+slug} className="rounded-2xl border border-black/15 bg-white/70 p-5 hover:bg-white"><h3 className="font-semibold">{title}</h3><p className="mt-2 text-sm leading-6 text-zinc-600">{summary}</p><span className="mt-4 inline-block text-xs font-semibold underline">Read the guide</span></a>)}</div><a className="mt-6 inline-block text-sm font-semibold underline underline-offset-4" href="/guides">All campus guides</a></div></section>
         <TopClubs />
         <Hero />
         <section className="mx-auto my-8 max-w-5xl px-6" aria-labelledby="home-campus-discovery">

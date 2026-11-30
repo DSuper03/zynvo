@@ -1,0 +1,108 @@
+﻿const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const Module = require('node:module');
+const ts = require('typescript');
+function loadTs(relative) {
+  const source = path.join(__dirname, relative);
+  const result = ts.transpileModule(fs.readFileSync(source, 'utf8'), {
+    compilerOptions: {
+      module: ts.ModuleKind.CommonJS,
+      target: ts.ScriptTarget.ES2020,
+    },
+  });
+  const loaded = new Module(source, module);
+  loaded.filename = source;
+  loaded.paths = Module._nodeModulePaths(path.dirname(source));
+  loaded._compile(result.outputText, source);
+  return loaded.exports;
+}
+const { publicEvent, publicClub, directorySitemap } = loadTs(
+  '../src/lib/publicDirectoryData.ts'
+);
+const { guides } = loadTs('../src/content/guides.ts');
+test('public event records omit private registrations and contact fields', () => {
+  const record = publicEvent({
+    id: 'event-1',
+    EventName: 'Workshop',
+    description: 'An organizer description',
+    clubId: 'club-1',
+    endDate: '2026-12-01',
+    attendees: [{ email: 'private@example.com' }],
+    contactEmail: 'private@example.com',
+    paymentQRCode: 'secret',
+  });
+  assert.equal(record.name, 'Workshop');
+  assert.equal(record.clubId, 'club-1');
+  assert.equal(record.attendees, undefined);
+  assert.equal(record.contactEmail, undefined);
+  assert.equal(record.paymentQRCode, undefined);
+});
+test('restricted, private, unpublished and malformed listings are excluded', () => {
+  for (const extra of [
+    { coreTeamOnly: true },
+    { published: false },
+    { visibility: 'private' },
+  ])
+    assert.equal(
+      publicEvent({ id: 'e', EventName: 'Private', ...extra }),
+      null
+    );
+  assert.equal(publicEvent({ id: '../private', EventName: 'Wrong' }), null);
+  assert.equal(publicClub({ id: 'c', name: '' }), null);
+  assert.equal(
+    publicClub({ id: 'c', name: 'Hidden', visibility: 'private' }),
+    null
+  );
+});
+test('club normalization keeps public identity and drops member details', () => {
+  const club = publicClub({
+    id: 'c',
+    name: 'Robotics',
+    collegeName: 'College',
+    description: 'Build together',
+    members: [{ email: 'private@example.com' }],
+    founderEmail: 'private@example.com',
+    profilePicUrl: 'javascript:alert(1)',
+  });
+  assert.equal(club.college, 'College');
+  assert.equal(club.members, undefined);
+  assert.equal(club.founderEmail, undefined);
+  assert.equal(club.image, undefined);
+});
+test('sitemap deduplicates canonical records without inventing modification dates', () => {
+  const event = publicEvent({ id: 'e', EventName: 'Event' }),
+    club = publicClub({
+      id: 'c',
+      name: 'Club',
+      updatedAt: '2026-11-29T10:00:00Z',
+    });
+  const entries = directorySitemap([event, event], [club]);
+  assert.equal(entries.length, 2);
+  assert.equal(entries[0].url, 'https://zynvosocial.com/events/e');
+  assert.equal(entries[0].lastModified, undefined);
+  assert.equal(entries[1].lastModified, '2026-11-29T10:00:00Z');
+});
+test('all ten guides have distinct routes and substantive, structured content', () => {
+  assert.equal(guides.length, 10);
+  assert.equal(new Set(guides.map((g) => g.slug)).size, 10);
+  for (const guide of guides) {
+    assert.match(guide.slug, /^[a-z0-9-]+$/);
+    assert.ok(guide.sections.length >= 4);
+    const words = guide.sections
+      .flatMap((s) => [...s.paragraphs, ...(s.checklist || [])])
+      .join(' ')
+      .split(/\s+/);
+    assert.ok(
+      words.length >= 300,
+      guide.slug + ' has incomplete guide content'
+    );
+  }
+});
+test('ads.txt contains the authorized publisher record', () => {
+  assert.equal(
+    fs.readFileSync(path.join(__dirname, '../public/ads.txt'), 'utf8').trim(),
+    'google.com, pub-6745473381903668, DIRECT, f08c47fec0942fa0'
+  );
+});

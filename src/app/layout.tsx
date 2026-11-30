@@ -130,12 +130,7 @@ export default function RootLayout({
       <head>
         {/* Restore the login session before hydration (see lib/sessionRestore). */}
         <script dangerouslySetInnerHTML={{ __html: SESSION_RESTORE_SCRIPT }} />
-        <Script
-          async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6745473381903668"
-          crossOrigin="anonymous"
-          strategy="afterInteractive"
-        />
+        <meta name="google-adsense-account" content="ca-pub-6745473381903668" />
       </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased bg-black`}
