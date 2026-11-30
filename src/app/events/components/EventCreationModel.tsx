@@ -1124,6 +1124,7 @@ const CreateEventModal: React.FC<CreateEventModalProps> = ({
                       <SelectContent className="bg-black text-white">
                         <SelectItem value="hackathon">Hackathon</SelectItem>
                         <SelectItem value="workshop">Workshop</SelectItem>
+                        <SelectItem value="induction">Induction</SelectItem>
                         <SelectItem value="conference">Conference</SelectItem>
                         <SelectItem value="competition">Competition</SelectItem>
                         <SelectItem value="cultural">Cultural</SelectItem>
