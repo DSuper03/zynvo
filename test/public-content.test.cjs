@@ -10,6 +10,7 @@ function loadTs(relative) {
     compilerOptions: {
       module: ts.ModuleKind.CommonJS,
       target: ts.ScriptTarget.ES2020,
+      jsx: ts.JsxEmit.ReactJSX,
     },
   });
   const loaded = new Module(source, module);
@@ -105,4 +106,21 @@ test('ads.txt contains the authorized publisher record', () => {
     fs.readFileSync(path.join(__dirname, '../public/ads.txt'), 'utf8').trim(),
     'google.com, pub-6745473381903668, DIRECT, f08c47fec0942fa0'
   );
+});
+
+test('signed-out server rendering exposes public content without rendering member controls', () => {
+  const React = require('react');
+  const { renderToString } = require('react-dom/server');
+  const Gate = loadTs('../src/components/PublicContentGate.tsx').default;
+  const Private = () => { throw new Error('Member content must not render for a signed-out request'); };
+  const html = renderToString(React.createElement(Gate, { publicContent: React.createElement('article', null, 'Public listing'), children: React.createElement(Private) }));
+  assert.match(html, /Public listing/);
+});
+
+// Public crawler files must bypass session middleware, including on signed-out requests.
+test('plain text and XML assets bypass the broad Clerk matcher', () => {
+  const text = fs.readFileSync(path.join(__dirname, '../proxy.ts'), 'utf8');
+  assert.match(text, /webmanifest\|txt\|xml/);
+  const middleware = fs.readFileSync(path.join(__dirname, '../middleware.ts'), 'utf8');
+  assert.match(middleware, /webmanifest\|txt\|xml/);
 });
