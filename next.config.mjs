@@ -154,12 +154,7 @@ const nextConfig = {
   },
   async redirects() {
     return [
-      {
-        source: '/:path*',
-        has: [{ type: 'host', value: 'www.zynvosocial.com' }],
-        destination: 'https://zynvosocial.com/:path*',
-        permanent: true,
-      },
+      // Vercel manages the apex-to-www redirect. Do not redirect www back here.
       {
         source: '/:path*',
         has: [
