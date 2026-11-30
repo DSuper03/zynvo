@@ -5,6 +5,8 @@ import { Download, Ticket } from 'lucide-react';
 import { toast } from 'sonner';
 import EventBadgeCard from '@/components/ticket';
 import { ticketLock } from '@/lib/ticketAccess';
+import { getEventPhase } from '@/lib/eventRegistration';
+import { useEventClock } from '@/hooks/useEventClock';
 
 interface EventTicketPanelProps {
   eventName: string;
@@ -59,9 +61,12 @@ export default function EventTicketPanel({
       : undefined;
   const checkedInTime = checkedInAt ? new Date(checkedInAt) : null;
   const badgeRef = useRef<HTMLDivElement>(null);
+  const qrDialog = useRef<HTMLDialogElement>(null);
+  const eventNow = useEventClock();
   const [qrCodeDataUrl, setQrCodeDataUrl] = useState<string | null>(null);
   const [isQrGenerating, setIsQrGenerating] = useState(true);
   const [isDownloading, setIsDownloading] = useState(false);
+  const [qrAttempt, setQrAttempt] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -89,18 +94,9 @@ export default function EventTicketPanel({
     return () => {
       cancelled = true;
     };
-  }, [passId, isLocked]);
+  }, [passId, isLocked, qrAttempt]);
 
-  const status = useMemo<'upcoming' | 'active' | 'past'>(() => {
-    const now = Date.now();
-    const start = startDate ? new Date(startDate).getTime() : NaN;
-    // Treat the whole end day as active, like the event page does.
-    const endDay = endDate ? String(endDate).slice(0, 10) : '';
-    const end = endDay ? new Date(`${endDay}T23:59:59.999`).getTime() : NaN;
-    if (!Number.isNaN(end) && now > end) return 'past';
-    if (!Number.isNaN(start) && now < start) return 'upcoming';
-    return Number.isNaN(start) && Number.isNaN(end) ? 'upcoming' : 'active';
-  }, [startDate, endDate]);
+  const status = getEventPhase({ startDate, endDate }, eventNow);
 
   const timings = useMemo(() => {
     if (!startDate) return '';
@@ -168,7 +164,7 @@ export default function EventTicketPanel({
         <button
           type="button"
           onClick={handleDownload}
-          disabled={isDownloading || isQrGenerating}
+          disabled={isDownloading || isQrGenerating || !qrCodeDataUrl}
           className="inline-flex items-center gap-1.5 rounded-lg bg-yellow-400 px-3 py-1.5 text-xs font-semibold text-black transition-colors hover:bg-yellow-500 disabled:opacity-60"
         >
           <Download className="h-3.5 w-3.5" aria-hidden />
@@ -184,9 +180,23 @@ export default function EventTicketPanel({
               checkedInTime && !Number.isNaN(checkedInTime.getTime())
                 ? ` (${checkedInTime.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })})`
                 : ''
-            }. Enjoy the event!`
-          : 'Show this QR code at the venue to check in.'}
+            }${status === 'past' ? '. This event has ended.' : '. Enjoy the event!'}`
+          : status === 'past'
+            ? 'This event has ended. Keep this ticket as a record.'
+            : 'Show this QR code at the venue to check in.'}
       </p>
+      {!isQrGenerating && !qrCodeDataUrl && (
+        <p role="status" className="mb-3 text-xs text-amber-200">
+          The QR code could not be generated.{' '}
+          <button
+            type="button"
+            onClick={() => setQrAttempt((attempt) => attempt + 1)}
+            className="underline underline-offset-2"
+          >
+            Try again
+          </button>
+        </p>
+      )}
       <div ref={badgeRef}>
         <EventBadgeCard
           eventName={eventName || 'Event'}
@@ -195,6 +205,9 @@ export default function EventTicketPanel({
           clubName={clubName || ''}
           profileImage={attendeeAvatar || ''}
           qrCodeImage={qrCodeDataUrl || undefined}
+          onQrClick={
+            qrCodeDataUrl ? () => qrDialog.current?.showModal() : undefined
+          }
           isQrLoading={isQrGenerating}
           status={status}
           attendeeName={attendeeName}
@@ -202,6 +215,32 @@ export default function EventTicketPanel({
           checkInState={checkInState}
         />
       </div>
+      <dialog
+        ref={qrDialog}
+        aria-label="Entry QR code"
+        onClick={(event) => {
+          if (event.target === event.currentTarget) qrDialog.current?.close();
+        }}
+        className="w-[calc(100%_-_2rem)] max-w-sm rounded-2xl border border-zinc-700 bg-zinc-950 p-5 text-white backdrop:bg-black/70"
+      >
+        <div className="flex items-center justify-between gap-3">
+          <h3 className="text-sm font-semibold">Entry QR code</h3>
+          <button
+            type="button"
+            onClick={() => qrDialog.current?.close()}
+            className="min-h-10 rounded-lg px-3 text-xs text-zinc-300 hover:bg-zinc-800"
+          >
+            Close
+          </button>
+        </div>
+        {qrCodeDataUrl && (
+          <img
+            src={qrCodeDataUrl}
+            alt="Entry QR code"
+            className="mx-auto mt-4 h-64 w-64 max-w-full rounded-lg bg-white"
+          />
+        )}
+      </dialog>
     </section>
   );
 }

@@ -31,7 +31,9 @@ import {
 import CollegeSearchSelect from '@/components/colleges/collegeSelect';
 import { FaSchool } from 'react-icons/fa';
 import { HoverBorderGradient } from '@/components/ui/hover-border-gradient';
-import EventBadgeCard from '@/components/ticket';
+import EventTicketPanel from '@/components/EventTicketPanel';
+import SidePanel from '@/components/ui/side-panel';
+import { ticketLock } from '@/lib/ticketAccess';
 import TextWithLinks from '@/components/TextWithLinks';
 import { getSafeErrorMessage } from '@/lib/safe-error';
 import { logger } from '@/lib/logger';
@@ -44,6 +46,10 @@ import ClubLogo from '@/components/ClubLogo';
 interface Event {
   EventName: string;
   startDate: string;
+  endDate?: string;
+  checkedInAt?: string | null;
+  approvalStatus?: string | null;
+  paymentStatus?: string | null;
   id: string;
   passId?: string | null;
 
@@ -106,12 +112,16 @@ export interface ApiResponse {
       };
     }[];
     eventAttended: {
+      checkedInAt?: string | null;
+      approvalStatus?: string | null;
+      paymentStatus?: string | null;
       passId?: string | null;
       uniquePassId?: string | null;
       event: {
         id: string;
         EventName: string;
         startDate: string;
+        endDate?: string;
       };
     }[];
     CreatePost: {
@@ -613,17 +623,16 @@ export default function ZynvoDashboard() {
   >([]);
   const [showTicketModal, setShowTicketModal] = useState(false);
   const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
-  const [ticketData, setTicketData] = useState<any>({});
-  const [qrCodeDataUrl, setQrCodeDataUrl] = useState<string | null>(null);
-  const [isQrGenerating, setIsQrGenerating] = useState(false);
-  const [qrPreviewOpen, setQrPreviewOpen] = useState(false);
+  const [ticketData, setTicketData] = useState<any>(null);
+  const [ticketLoading, setTicketLoading] = useState(false);
+  const [ticketError, setTicketError] = useState('');
+  const ticketRequestId = useRef(0);
   const [profileQuickForm, setProfileQuickForm] = useState({
     profileAvatar: '',
     collegeName: '',
   });
   const [isAvatarUpdating, setIsAvatarUpdating] = useState(false);
   const [isCollegeUpdating, setIsCollegeUpdating] = useState(false);
-  const badgeRef = useRef<HTMLDivElement>(null);
 
   // NEW: compact UI controls
   const [activePane, setActivePane] = useState<'posts' | 'events'>('posts');
@@ -753,6 +762,10 @@ export default function ZynvoDashboard() {
               eventAttended?.map((eve) => ({
                 EventName: eve.event.EventName,
                 startDate: eve.event.startDate,
+                endDate: eve.event.endDate,
+                checkedInAt: eve.checkedInAt,
+                approvalStatus: eve.approvalStatus,
+                paymentStatus: eve.paymentStatus,
                 id: eve.event.id,
                 passId: eve.uniquePassId ?? eve.passId ?? null,
               })) || [];
@@ -1028,134 +1041,48 @@ export default function ZynvoDashboard() {
     setUpdate(true);
   };
 
-  const buildPassUrl = (passId: string) => {
-    if (typeof window !== 'undefined') {
-      return `${window.location.origin}/verify-pass/${encodeURIComponent(passId)}`;
-    }
-    return `/verify-pass/${encodeURIComponent(passId)}`;
+  const closeTicketModal = () => {
+    ticketRequestId.current += 1;
+    setShowTicketModal(false);
   };
 
-  const generateQrCode = async (value: string | null | undefined) => {
-    if (!value) {
-      setQrCodeDataUrl(null);
-      setIsQrGenerating(false);
-      return;
-    }
-    setIsQrGenerating(true);
+  const openTicketModal = async (eventId: string, _passId?: string | null) => {
+    const requestId = ++ticketRequestId.current;
+    setSelectedEventId(eventId);
+    setTicketData(null);
+    setTicketError('');
+    setTicketLoading(true);
+    setShowTicketModal(true);
     try {
-      const QRCode = await import('qrcode');
-      const toDataURL =
-        (QRCode as any).toDataURL || (QRCode as any).default?.toDataURL;
-      if (!toDataURL) {
-        throw new Error('QR toDataURL not available');
+      const headers = { authorization: 'Bearer ' + token };
+      const [userResponse, details] = await Promise.all([
+        axios.get<ApiResponse>('/api/v1/user/getUser', { headers }),
+        axios.get<{ response: any }>('/api/v1/events/event/' + encodeURIComponent(eventId), { headers }).catch(() => null),
+      ]);
+      if (requestId !== ticketRequestId.current) return;
+      const registration = userResponse.data.user.eventAttended?.find(item => item.event.id === eventId);
+      const passId = registration?.uniquePassId ?? registration?.passId;
+      if (!registration || !passId) {
+        setTicketError('A ticket is not available for this registration yet.');
+        return;
       }
-      const dataUrl = await toDataURL(value, {
-        margin: 1,
-        width: 160,
+      const payload = details?.data?.response;
+      const event = registration.event;
+      setTicketData({
+        eventName: event.EventName,
+        startDate: payload?.startDate ?? event.startDate,
+        endDate: payload?.endDate ?? event.endDate,
+        passId,
+        clubName: payload?.clubName ?? payload?.event?.clubName ?? '',
+        collegeName: payload?.collegeName ?? payload?.university ?? '',
+        checkedInAt: registration.checkedInAt,
+        approvalStatus: registration.approvalStatus,
+        paymentStatus: registration.paymentStatus,
       });
-      setQrCodeDataUrl(dataUrl);
-    } catch (e: any) {
-      logger.error(
-        new Error(getSafeErrorMessage(e, 'QR generation failed')),
-        'dashboard.generateQrCode.failed'
-      );
-      toast(getSafeErrorMessage(e, 'Failed to generate QR code. Please try again.'));
-      setQrCodeDataUrl(null);
+    } catch {
+      if (requestId === ticketRequestId.current) setTicketError('Could not refresh your ticket. Close this panel and try again.');
     } finally {
-      setIsQrGenerating(false);
-    }
-  };
-
-  const openTicketModal = async (eventId: string, passId?: string | null) => {
-    if (!passId) {
-      toast('Pass ID not available for this event yet.');
-      return;
-    }
-    try {
-      setSelectedEventId(eventId);
-      setTicketData({});
-      setShowTicketModal(true);
-      setQrPreviewOpen(false);
-      const qrValue = buildPassUrl(passId);
-      await generateQrCode(qrValue);
-      const safeId = encodeURIComponent(eventId);
-      const base = ('').replace(/\/$/, '');
-      const url = base
-        ? `${base}/api/v1/events/event-details?id=${safeId}`
-        : `/api/v1/events/event-details?id=${safeId}`;
-      const headers: Record<string, string> = {};
-      if (typeof window !== 'undefined') {
-        const tok = localStorage.getItem('token');
-        if (tok) headers['authorization'] = `Bearer ${tok}`;
-      }
-      let payload: any = null;
-      try {
-        const resp = await axios.get<{ data: any }>(url, { headers });
-        payload = resp?.data?.data ?? null;
-      } catch (err) {
-        // fall back to local event info
-      }
-
-      const fallback = userData?.events?.find((e) => e.id === eventId);
-      const eventName =
-        payload?.eventName ??
-        payload?.EventName ??
-        payload?.event?.eventName ??
-        payload?.event?.EventName ??
-        fallback?.EventName ??
-        'Event';
-      const clubName =
-        payload?.clubName ??
-        payload?.club?.name ??
-        payload?.event?.clubName ??
-        userData?.clubName ??
-        '';
-      const collegeName =
-        payload?.collegeName ??
-        payload?.university ??
-        payload?.event?.collegeName ??
-        userData?.collegeName ??
-        '';
-      const startDateRaw = payload?.startDate ?? payload?.event?.startDate ?? fallback?.startDate;
-      const profilePic =
-        payload?.profilePic ??
-        payload?.profileAvatar ??
-        payload?.event?.profilePic ??
-        userData?.profileAvatar ??
-        '';
-
-      if (eventName || startDateRaw || clubName || collegeName) {
-        setTicketData({
-          eventName,
-          clubName,
-          collegeName,
-          startDate: startDateRaw ? new Date(startDateRaw).toLocaleString() : '',
-          profilePic,
-        });
-      } else {
-        toast('Unable to load ticket');
-      }
-    } catch (e: any) {
-      logger.error(
-        new Error(getSafeErrorMessage(e, 'Ticket fetch failed')),
-        'dashboard.openTicketModal.failed'
-      );
-      toast(getSafeErrorMessage(e, 'Unable to load ticket'));
-    }
-  };
-
-  const downloadTicket = async () => {
-    if (badgeRef.current) {
-      // Lazy load html-to-image only when needed
-      const htmlToImage = await import('html-to-image');
-      const dataUrl = await htmlToImage.toPng(badgeRef.current, {
-        cacheBust: true,
-        skipFonts: false,
-      });
-      const link = document.createElement('a');
-      link.download = `${ticketData.eventName || 'event-badge'}.png`;
-      link.href = dataUrl;
-      link.click();
+      if (requestId === ticketRequestId.current) setTicketLoading(false);
     }
   };
 
@@ -1752,7 +1679,7 @@ export default function ZynvoDashboard() {
               </div>
               <div>
                 <h3 className="text-base sm:text-lg font-bold text-white">
-                  Events Attended
+                  Your registrations
                 </h3>
                 <p className="text-lg sm:text-xl font-bold text-yellow-400">
                   Total: {userData.events?.length || 0}
@@ -1775,7 +1702,7 @@ export default function ZynvoDashboard() {
                               #{index + 1}
                             </span>
                             <Badge variant="secondary" className="text-xs px-1.5 py-0.5">
-                              Attended
+                              {event.checkedInAt ? 'Checked in' : ticketLock(event.approvalStatus, event.paymentStatus)?.title || 'Registered'}
                             </Badge>
                             <span className="text-[10px] sm:text-xs text-gray-400">
                               Pass ID:{' '}
@@ -1835,70 +1762,11 @@ export default function ZynvoDashboard() {
         )}
       </main>
 
-      {showTicketModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-          <div className="bg-white dark:bg-neutral-950 rounded-2xl w-full max-w-md border border-neutral-800 shadow-xl">
-            <div className="flex items-center justify-between px-4 py-3 border-b border-neutral-800">
-              <div className="text-sm font-semibold text-gray-900 dark:text-white">Your Ticket</div>
-              <button
-                onClick={() => {
-                  setShowTicketModal(false);
-                  setQrPreviewOpen(false);
-                  setIsQrGenerating(false);
-                }}
-                className="text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white"
-              >
-                ✕
-              </button>
-            </div>
-            <div className="p-4">
-              <div ref={badgeRef}>
-                <EventBadgeCard
-                  eventName={ticketData.eventName || 'Event'}
-                  eventTimings={ticketData.startDate || ''}
-                  collegeName={ticketData.collegeName || ''}
-                  clubName={ticketData.clubName || ''}
-                  profileImage={ticketData.profilePic || ''}
-                  qrCodeImage={qrCodeDataUrl || undefined}
-                  onQrClick={qrCodeDataUrl ? () => setQrPreviewOpen(true) : undefined}
-                  isQrLoading={isQrGenerating}
-
-
-                />
-              </div>
-              <div className="mt-3 flex justify-end">
-                <Button onClick={downloadTicket} className="bg-yellow-500 hover:bg-yellow-400 text-black">
-                  Download
-                </Button>
-              </div>
-            </div>
-          </div>
+      {showTicketModal && <SidePanel open title="Your ticket" onClose={closeTicketModal}>
+        <div className="p-5"><div className="flex items-center justify-between"><h2 className="text-lg font-semibold text-white">Your ticket</h2><button type="button" onClick={closeTicketModal} aria-label="Close ticket" className="min-h-10 rounded-lg px-3 text-zinc-400 hover:bg-zinc-800 hover:text-white">Close</button></div>
+        {ticketLoading ? <p role="status" className="py-8 text-sm text-zinc-400">Refreshing ticket status...</p> : ticketError ? <p role="alert" className="py-8 text-sm text-zinc-300">{ticketError}</p> : ticketData && <EventTicketPanel key={selectedEventId} {...ticketData} attendeeName={userData.name || undefined} attendeeCollege={userData.collegeName || undefined} attendeeAvatar={userData.profileAvatar || undefined} />}
         </div>
-      )}
-
-      {qrPreviewOpen && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 p-4">
-          <div className="bg-white dark:bg-neutral-950 rounded-2xl w-full max-w-sm border border-neutral-800 shadow-xl">
-            <div className="flex items-center justify-between px-4 py-3 border-b border-neutral-800">
-              <div className="text-sm font-semibold text-gray-900 dark:text-white">QR Code</div>
-              <button
-                onClick={() => setQrPreviewOpen(false)}
-                className="text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white"
-                aria-label="Close QR Code preview"
-              >
-                X
-              </button>
-            </div>
-            <div className="p-4 flex items-center justify-center">
-              {qrCodeDataUrl ? (
-                <img src={qrCodeDataUrl} alt="QR Code" className="h-64 w-64" />
-              ) : (
-                <div className="text-sm text-gray-500">QR code not available</div>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
+      </SidePanel>}
 
       {/* Feature Request Floating Button */}
       <div className="fixed bottom-6 right-6 z-40">

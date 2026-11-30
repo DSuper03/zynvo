@@ -64,3 +64,18 @@ export function eventRegistrationLabel(state: EventRegistrationState): string {
       return 'View event details';
   }
 }
+
+export type EventPhase = 'upcoming' | 'active' | 'past' | 'unknown';
+
+/** Event progress is separate from whether registrations are open. */
+export function getEventPhase(
+  event: EventRegistrationDates,
+  now = Date.now()
+): EventPhase {
+  const end = boundary(event.endDate, true);
+  const start = boundary(event.startDate, false);
+  if (end !== null && now > end) return 'past';
+  if (start !== null && now < start) return 'upcoming';
+  if (start !== null && end !== null) return 'active';
+  return 'unknown';
+}

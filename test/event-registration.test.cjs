@@ -77,3 +77,45 @@ test('missing or invalid dates do not invent an open registration window', () =>
   assert.equal(label('closed'), 'Registration closed');
   assert.equal(label('not-open'), 'Registration opens soon');
 });
+
+const { getEventPhase } = loaded.exports;
+test('ticket phase and registration state are independent', () => {
+  const event = {
+    startDate: '2026-11-30',
+    endDate: '2026-12-01',
+    applicationStatus: 'closed',
+  };
+  const now = new Date(2026, 10, 30, 12).getTime();
+  assert.equal(state(event, now), 'closed');
+  assert.equal(getEventPhase(event, now), 'active');
+});
+test('tickets change from upcoming to active to past without a grace day', () => {
+  const event = { startDate: '2026-11-30', endDate: '2026-11-30' };
+  assert.equal(
+    getEventPhase(event, new Date(2026, 10, 29, 23).getTime()),
+    'upcoming'
+  );
+  assert.equal(
+    getEventPhase(event, new Date(2026, 10, 30).getTime()),
+    'active'
+  );
+  assert.equal(
+    getEventPhase(event, new Date(2026, 10, 30, 23, 59).getTime()),
+    'active'
+  );
+  assert.equal(getEventPhase(event, new Date(2026, 11, 1).getTime()), 'past');
+});
+test('unknown ticket dates never imply upcoming or indefinite active status', () => {
+  assert.equal(getEventPhase({}), 'unknown');
+  assert.equal(
+    getEventPhase({ startDate: 'invalid', endDate: 'invalid' }),
+    'unknown'
+  );
+  assert.equal(
+    getEventPhase(
+      { startDate: '2026-11-29' },
+      new Date(2026, 10, 30).getTime()
+    ),
+    'unknown'
+  );
+});
