@@ -80,6 +80,7 @@ export interface EventType {
   prizes?: string;
   startDate?: string;
   endDate?: string;
+  applicationStatus?: string;
   applicationStartDate?: string;
   applicationEndDate?: string;
   collegeStudentsOnly?: boolean;
@@ -286,6 +287,7 @@ export interface Response {
 // used in clubs/id
 export interface EventResponse {
   event: {
+    applicationStatus?: string;
     id: string;
     EventName: string;
     clubName: string;

@@ -54,6 +54,8 @@ const LandingHeader = () => {
                 ['For Students', '/for-students'],
                 ['For Clubs', '/for-clubs'],
                 ['For Colleges', '/for-colleges'],
+                ['Guides', '/guides'],
+                ['About', '/about'],
               ].map(([label, href]) => (
                 <Link
                   key={href}

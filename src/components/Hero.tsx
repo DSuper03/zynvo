@@ -38,7 +38,7 @@ const Hero = () => {
             transition={{ duration: 0.55, ease: 'easeOut', delay: 0.05 }}
             className="max-w-xl text-pretty text-sm font-medium leading-relaxed text-gray-900 sm:text-base md:text-lg"
           >
-            Thousands of students, clubs, and communities all in one place. Find
+            Students, clubs, and campus activities in one place. Find
             your people, join the movement, and make college actually worth it.
           </motion.p>
 

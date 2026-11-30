@@ -168,7 +168,7 @@ export default function EventCard({
                   {eventDate(event.endDate) && (
                     <p className="flex items-center gap-2">
                       <CalendarDays className="h-3.5 w-3.5 shrink-0" />
-                      Deadline:{' '}
+                      Ends:{' '}
                       {eventDate(event.endDate)!.toLocaleDateString(undefined, {
                         month: 'short',
                         day: 'numeric',
