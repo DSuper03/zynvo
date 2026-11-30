@@ -1,4 +1,6 @@
 'use client';
+import { getEventRegistrationState, eventRegistrationLabel } from '@/lib/eventRegistration';
+import { useEventClock } from '@/hooks/useEventClock';
 
 import EventRecapPreview from '@/components/EventRecapPreview';
 import { setClubGroup, track } from '@/lib/analytics';
@@ -106,6 +108,7 @@ interface JudgesResponse {
 }
 
 const Eventid = () => {
+  const eventNow = useEventClock();
   const params = useParams();
   const id = params.id as string;
 
@@ -648,7 +651,17 @@ const Eventid = () => {
     }
   };
 
+  const canStartRegistration = () => {
+    const currentState = getEventRegistrationState(data);
+    if (currentState !== 'open' || isEventFull) {
+      toast.error(isEventFull && currentState === 'open' ? 'This event is full' : eventRegistrationLabel(currentState));
+      return false;
+    }
+    return true;
+  };
+
   const handleRegistration = async () => {
+    if (!canStartRegistration()) return;
     if (!token) {
       toast.error('Please login to register for this event');
       return;
@@ -726,6 +739,7 @@ const Eventid = () => {
   };
 
   const proceedWithPaymentOrRegistration = (customAnswers?: CustomAnswer[]) => {
+    if (!canStartRegistration()) return;
     // If it's a paid event, show payment modal instead of registering immediately
     // Check multiple indicators: isPaidEvent flag, paymentQRCode, or paymentAmount > 0
     const hasQRCode =
@@ -785,6 +799,7 @@ const Eventid = () => {
     paymentProofUrl?: string,
     customAnswers?: CustomAnswer[]
   ) => {
+    if (!canStartRegistration()) return;
     try {
       setIsRegistering(true);
       console.log(
@@ -943,15 +958,8 @@ const Eventid = () => {
     [data.venue, data.university, isOnline]
   );
 
-  // Use only the calendar date so the event stays active through the full local day,
-  // even if the backend sends a timestamp.
-  const isEventEnded = useMemo(() => {
-    if (!data.endDate) return false;
-    const dateOnly = String(data.endDate).slice(0, 10);
-    const graceEnd = new Date(`${dateOnly}T23:59:59.999`);
-    graceEnd.setDate(graceEnd.getDate() + 1);
-    return new Date() > graceEnd;
-  }, [data.endDate]);
+  const registrationState = getEventRegistrationState(data, eventNow);
+  const isEventEnded = registrationState === 'ended';
 
   // While the ticket shows "awaiting", re-read the user every 15 s (and when the
   // tab comes back into view) so "Checked in" appears after an organiser scans it.
@@ -1009,8 +1017,8 @@ const Eventid = () => {
   // Check if registration is disabled (event ended or applications closed or full)
   /** Ended / closed only — college rules are handled on click (modal), so wrong-college users can tap Register. */
   const isRegistrationDisabled = useMemo(() => {
-    return isEventEnded || data.applicationStatus !== 'open' || isEventFull;
-  }, [isEventEnded, data.applicationStatus, isEventFull]);
+    return registrationState !== 'open' || isEventFull;
+  }, [registrationState, isEventFull]);
 
   const googleCalendarHref = useMemo(() => {
     // Build a Google Calendar event URL (best-effort if dates exist)
@@ -1158,16 +1166,16 @@ const Eventid = () => {
                 </div>
                 <div
                   className={`inline-flex items-center gap-2 rounded-full px-3 py-1 border text-xs md:text-sm ${
-                    data.applicationStatus === 'open'
+                    registrationState === 'open'
                       ? 'border-yellow-500/30 bg-yellow-500/10 text-yellow-300'
                       : 'border-red-700 bg-red-50 text-red-700'
                   }`}
                 >
-                  {data.applicationStatus === 'open' && (
+                  {registrationState === 'open' && (
                     <CheckSquare className="w-3 h-3" />
                   )}
                   <span>
-                    Applications {data.applicationStatus || 'status TBA'}
+                    {eventRegistrationLabel(registrationState)}
                   </span>
                 </div>
               </div>
@@ -1336,6 +1344,8 @@ const Eventid = () => {
                             ? 'Event Ended'
                             : isEventFull
                               ? 'Event Full'
+                              : registrationState !== 'open'
+                                ? eventRegistrationLabel(registrationState)
                               : data.eventWebsite && !hasConfirmedExternalForm && !isFounder
                                 ? 'Visit Event Website first, then Register'
                                 : 'Register Now'}

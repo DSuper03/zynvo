@@ -1,4 +1,6 @@
 'use client';
+import { getEventRegistrationState, eventRegistrationLabel } from '@/lib/eventRegistration';
+import { useEventClock } from '@/hooks/useEventClock';
 
 import CampusPreviewPlayLink from '@/components/CampusPreviewPlayLink';
 import React, { useState, useEffect, useRef } from 'react';
@@ -113,6 +115,7 @@ export default function ClubPage() {
   const param = useParams();
   const id = param.id as string;
   const router = useRouter();
+  const eventNow = useEventClock();
   const [activeTab, setActiveTab] = useState<'announcements' | 'events' | 'members' | 'social'>('events');
   const [club, setClub] = useState<ClubTypeProps>({
     id: '',
@@ -293,6 +296,11 @@ export default function ClubPage() {
               finalImage: imageUrl
             });
             return {
+              startDate: e.startDate || undefined,
+              endDate: e.endDate instanceof Date ? e.endDate.toISOString() : e.endDate || undefined,
+              applicationStartDate: e.applicationStartDate,
+              applicationEndDate: e.applicationEndDate,
+              applicationStatus: e.applicationStatus,
               id: e.id,
               EventName: e.EventName,
               description: e.description,
@@ -1017,7 +1025,9 @@ useEffect(() => {
                 </div>
               ) : (
                 <div className="space-y-4">
-                  {event.map((eventItem: EventType) => (
+                  {event.map((eventItem: EventType) => {
+                    const registrationState = getEventRegistrationState(eventItem, eventNow);
+                    return (
                     <Link
                       key={eventItem.id}
                       href={`/events/${eventItem.id}`}
@@ -1083,6 +1093,7 @@ useEffect(() => {
                             </div>
 
                             {/* Event Actions - Mobile Optimized */}
+                            <p className={`mb-2 text-xs font-medium ${registrationState === 'open' ? 'text-emerald-300' : 'text-zinc-400'}`}>{eventRegistrationLabel(registrationState)}</p>
                             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-0 pt-3 sm:pt-4">
                               <div className="flex items-center gap-2 sm:gap-3">
                                 <button
@@ -1094,7 +1105,7 @@ useEffect(() => {
                                   className="px-4 py-2 sm:px-6 sm:py-2 bg-yellow-500 hover:bg-yellow-400 text-black rounded-lg sm:rounded-xl font-semibold text-xs sm:text-sm transition-all duration-200 hover:scale-105 active:scale-95 touch-manipulation"
                                 >
                                   <UserPlus className="w-3 h-3 sm:w-4 sm:h-4 inline mr-1 sm:mr-2" />
-                                  RSVP
+                                  {registrationState === 'open' ? 'RSVP' : 'View event'}
                                 </button>
                                 <button
                                   type="button"
@@ -1127,7 +1138,8 @@ useEffect(() => {
                         </div>
                       </div>
                     </Link>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </div>
