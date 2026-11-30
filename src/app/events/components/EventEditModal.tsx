@@ -90,6 +90,7 @@ const EMPTY_EVENT_FORM: EventFormData = {
 const EVENT_TYPE_VALUES = [
   'hackathon',
   'workshop',
+  'induction',
   'conference',
   'competition',
   'cultural',
@@ -1080,6 +1081,7 @@ const EventEditModal: React.FC<EventEditModalProps> = ({
                       <SelectContent className="bg-black text-white">
                         <SelectItem value="hackathon">Hackathon</SelectItem>
                         <SelectItem value="workshop">Workshop</SelectItem>
+                        <SelectItem value="induction">Induction</SelectItem>
                         <SelectItem value="conference">Conference</SelectItem>
                         <SelectItem value="competition">Competition</SelectItem>
                         <SelectItem value="cultural">Cultural</SelectItem>
