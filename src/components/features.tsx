@@ -17,7 +17,7 @@ import {
   Activity,
   Search,
   Zap,
-  Heart
+  Heart,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
@@ -29,189 +29,132 @@ import {
 
 // Custom Skeletons for Bento Grid Items
 
-const HeroSkeleton = () => {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5 }}
-      className="relative flex h-full min-h-[380px] w-full flex-col justify-between overflow-hidden rounded-3xl bg-[#FEF6D6] p-5 text-left shadow-lg transition-shadow hover:shadow-xl"
-    >
-      <div className="flex items-start justify-between">
-        <div className="">
-          <p className="text-xs font-bold uppercase tracking-widest text-yellow-600">
-            Discover
-          </p>
-          <h3 className="text-lg font-bold text-slate-900">Campus Clubs</h3>
-          <p className="text-xs text-slate-600 leading-relaxed">
-            Explore tech, dance, gaming, and more.
-          </p>
-        </div>
-        <div className="flex items-center  rounded-full bg-yellow-400/20 px-2  text-[10px] font-bold text-yellow-700 shrink-0">
-          <Zap className="h-3 w-3" />
-          <span>142 Active</span>
-        </div>
-      </div>
-
-      {/* Search Bar */}
-      <div className=" flex items-center  rounded-xl bg-white/60 p-2 shadow-sm backdrop-blur-sm shrink-0">
-        <Search className="  text-slate-400" />
-        <span className="text-xs text-slate-500">Search clubs…</span>
-      </div>
-
-      {/* Club List - always visible */}
-      <div className=" min-h-[140px] space-y-2 overflow-y-auto pr-1 scrollbar-overlay">
-        {[
-          { name: 'Tech Society', members: '8.2K', accent: 'bg-blue-500', icon: '💻' },
-          { name: 'Dance Club', members: '4.1K', accent: 'bg-pink-500', icon: '💃' },
-          { name: 'Entrepreneurs', members: '2.7K', accent: 'bg-amber-500', icon: '🚀' },
-          { name: 'Gaming Squad', members: '3.8K', accent: 'bg-emerald-500', icon: '🎮' },
-          { name: 'Debate Team', members: '1.2K', accent: 'bg-purple-500', icon: '🎙️' },
-        ].map((club) => (
-          <motion.div
-            key={club.name}
-            whileHover={{ scale: 0.95 }}
-            className="flex items-center justify-between rounded-xl bg-white p-2 shadow-sm"
-          >
-            <div className="flex items-center gap-3">
-              <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${club.accent} text-xs text-white shadow-sm`}>
-                {club.icon}
-              </div>
-              <div>
-                <p className="text-xs font-bold text-slate-800">{club.name}</p>
-                <p className="text-[10px] text-slate-500">{club.members} members</p>
-              </div>
-            </div>
-            <button className="rounded-full bg-slate-100 px-2 py-1 text-[10px] font-bold text-slate-600 hover:bg-yellow-400 hover:text-black transition-colors shrink-0">
-              Join
-            </button>
-          </motion.div>
-        ))}
-      </div>
-      
-      {/* Avatars - 4 only, bigger size */}
-      <div className="mt-3 flex items-center justify-between border-t border-yellow-500/10 pt-3 shrink-0">
-        <div className="flex -space-x-3">
-          {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-16 w-16 overflow-hidden rounded-full border-2 border-[#FEF6D6] bg-white shadow-md">
-              <Image
-                src={`/avatars/avatar${i}.png`}
-                alt="Avatar"
-                width={64}
-                height={64}
-                className="object-cover"
-              />
-            </div>
-          ))}
-        </div>
-        <p className="text-[10px] font-medium text-slate-500">+2.4k joined</p>
-      </div>
-    </motion.div>
-  );
-};
-
-const DiscoveryLinks = () => <div className="grid h-full grid-cols-2 gap-3">{[['Events','Read the details','/events'],['Clubs','Find your circle','/clubs'],['Guides','Plan with a checklist','/guides'],['About','Meet Zynvo','/about']].map(([title,description,href])=><a key={href} href={href} className="flex flex-col justify-center rounded-2xl bg-white p-4 text-zinc-900 hover:bg-yellow-50"><span className="text-lg font-semibold">{title}</span><span className="mt-2 text-xs text-zinc-600">{description}</span></a>)}</div>;
-const EventDiscovery = () => <a href="/events" className="flex h-full flex-col justify-between rounded-3xl bg-yellow-100 p-6 text-zinc-950"><Calendar className="h-10 w-10" /><div><p className="text-xs font-semibold uppercase tracking-widest">Real campus listings</p><h3 className="mt-3 text-2xl font-semibold">Find your next campus moment.</h3><p className="mt-3 text-sm leading-6 text-zinc-700">Read organizer descriptions, dates, and venues before you register.</p><span className="mt-5 inline-block text-sm font-semibold underline underline-offset-4">Browse events ?</span></div></a>;
-
-const FeaturesSkeleton = () => {
-  const features = [
-    { title: 'Club Discovery', icon: <BookOpen className="h-4 w-4" />, color: 'bg-blue-100 text-blue-600' },
-    { title: 'Event Manager', icon: <Calendar className="h-4 w-4" />, color: 'bg-purple-100 text-purple-600' },
-    { title: 'Networking', icon: <Users className="h-4 w-4" />, color: 'bg-green-100 text-green-600' },
-    { title: 'Analytics', icon: <TrendingUp className="h-4 w-4" />, color: 'bg-orange-100 text-orange-600' },
-  ];
-
-  return (
-    <div className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-3xl bg-[#F4ECFF] p-5 shadow-md">
-      <div className="grid grid-cols-2 gap-3">
-        {features.map((feature, idx) => (
-          <motion.div
-            key={idx}
-            whileHover={{ scale: 1.05 }}
-            className="flex flex-col items-center justify-center rounded-2xl bg-white p-3 text-center shadow-sm"
-          >
-            <div className={`mb-2 rounded-full p-2 ${feature.color}`}>
-              {feature.icon}
-            </div>
-            <span className="text-[10px] font-bold text-black leading-tight">
-              {feature.title}
-            </span>
-          </motion.div>
-        ))}
-      </div>
-      
-      {/* Chat Bubble UI */}
-      <div className="mt-4 rounded-2xl bg-white p-3 shadow-sm border border-purple-100">
-        <div className="flex items-center gap-3">
-          <div className="relative">
-            <div className="h-14 w-14 overflow-hidden rounded-full border-2 border-purple-100">
-               <Image
-                  src={`/avatars/avatar1.png`}
-                  alt="Avatar"
-                  width={56}
-                  height={56}
-                />
-            </div>
-            <div className="absolute bottom-0 right-0 h-3 w-3 rounded-full bg-green-500 border-2 border-white"></div>
-          </div>
-          <div className="flex-1">
-             <div className="flex items-center justify-between">
-               <p className="text-xs font-bold text-slate-800">Sarah from Design</p>
-               <span className="text-[10px] text-slate-400">2m</span>
-             </div>
-             <p className="text-[10px] text-slate-500 mt-0.5">Anyone up for a collab?</p>
-          </div>
-        </div>
-      </div>
+const HeroSkeleton = () => (
+  <div className="flex h-full min-h-[380px] flex-col justify-between rounded-3xl bg-[#FEF6D6] p-6 text-left">
+    <div>
+      <p className="text-xs font-bold uppercase tracking-widest text-yellow-700">
+        Find your interests
+      </p>
+      <h3 className="mt-3 text-2xl font-semibold text-zinc-900">
+        There is more than one way to belong.
+      </h3>
+      <p className="mt-3 text-sm leading-6 text-zinc-600">
+        Read club descriptions, explore their public events, and decide where
+        you would like to contribute.
+      </p>
     </div>
-  );
-};
-
-const ClubRoomSkeleton = () => {
-  return (
-    <motion.div
-      initial={{ opacity: 0.8 }}
-      whileHover={{ opacity: 1 }}
-      className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-3xl bg-[#FFECEF] p-6 shadow-md"
+    <ul className="my-6 grid grid-cols-2 gap-3 text-sm text-zinc-800">
+      {[
+        'Technology',
+        'Dance',
+        'Entrepreneurship',
+        'Gaming',
+        'Debate',
+        'Culture',
+      ].map((interest) => (
+        <li
+          key={interest}
+          className="rounded-xl border border-zinc-200 bg-white px-4 py-3"
+        >
+          {interest}
+        </li>
+      ))}
+    </ul>
+    <Link
+      href="/clubs"
+      className="inline-flex min-h-11 items-center justify-center rounded-xl bg-black px-5 text-sm font-semibold text-yellow-300 hover:bg-zinc-800"
     >
-      <div className="flex flex-col items-center text-center">
-        <div className="mb-4 inline-flex h-16 w-16 items-center justify-center rounded-full bg-rose-100 text-rose-500 shadow-inner">
-          <MessageCircle className="h-8 w-8" />
-        </div>
-        <h3 className="text-lg font-bold text-slate-900">Club Rooms</h3>
-        <p className="mt-1 text-xs text-slate-600">
-          Private spaces for your community discussions.
-        </p>
+      Explore real club listings
+    </Link>
+  </div>
+);
+
+const DiscoveryLinks = () => (
+  <div className="grid h-full grid-cols-2 gap-3">
+    {[
+      ['Events', 'Read the details', '/events'],
+      ['Clubs', 'Find your circle', '/clubs'],
+      ['Guides', 'Plan with a checklist', '/guides'],
+      ['About', 'Meet Zynvo', '/about'],
+    ].map(([title, description, href]) => (
+      <a
+        key={href}
+        href={href}
+        className="flex flex-col justify-center rounded-2xl bg-white p-4 text-zinc-900 hover:bg-yellow-50"
+      >
+        <span className="text-lg font-semibold">{title}</span>
+        <span className="mt-2 text-xs text-zinc-600">{description}</span>
+      </a>
+    ))}
+  </div>
+);
+const EventDiscovery = () => (
+  <a
+    href="/events"
+    className="flex h-full flex-col justify-between rounded-3xl bg-yellow-100 p-6 text-zinc-950"
+  >
+    <Calendar className="h-10 w-10" />
+    <div>
+      <p className="text-xs font-semibold uppercase tracking-widest">
+        Real campus listings
+      </p>
+      <h3 className="mt-3 text-2xl font-semibold">
+        Find your next campus moment.
+      </h3>
+      <p className="mt-3 text-sm leading-6 text-zinc-700">
+        Read organizer descriptions, dates, and venues before you register.
+      </p>
+      <span className="mt-5 inline-block text-sm font-semibold underline underline-offset-4">
+        Browse events ?
+      </span>
+    </div>
+  </a>
+);
+
+const FeaturesSkeleton = () => (
+  <div className="flex h-full flex-col justify-center gap-3 rounded-3xl bg-zinc-100 p-6 text-zinc-900">
+    <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-zinc-500">
+      Bring a plan to life
+    </p>
+    {[
+      'Publish clear event details',
+      'Review registration requests',
+      'Prepare entry tickets',
+      'Record check-ins',
+    ].map((task) => (
+      <div
+        key={task}
+        className="flex items-center gap-3 rounded-xl bg-white p-3 text-sm"
+      >
+        <BadgeCheck className="h-4 w-4 shrink-0 text-yellow-700" />
+        {task}
       </div>
-      
-      <div className="mt-4">
-        <div className="flex justify-center -space-x-4">
-          {[1, 2, 3].map((i) => (
-            <motion.div 
-              key={i} 
-              whileHover={{ y: -5, zIndex: 10 }}
-              className="h-16 w-16 overflow-hidden rounded-full border-4 border-white shadow-md"
-            >
-              <Image
-                src={`/avatars/avatar${i}.png`}
-                alt="Avatar"
-                width={64}
-                height={64}
-                className="object-cover"
-              />
-            </motion.div>
-          ))}
-          <div className="flex h-16 w-16 items-center justify-center rounded-full border-4 border-white bg-rose-100 text-xs font-bold text-rose-600 shadow-md">
-            +42
-          </div>
-        </div>
-        <button className="mt-4 w-full rounded-xl bg-rose-500 py-2 text-xs font-bold text-white shadow-md shadow-rose-200 hover:bg-rose-600 transition-colors">
-          Start a Room
-        </button>
-      </div>
-    </motion.div>
-  );
-};
+    ))}
+    <Link
+      className="mt-3 text-sm font-semibold underline underline-offset-4"
+      href="/guides/planning-a-college-event"
+    >
+      Start with a planning guide
+    </Link>
+  </div>
+);
+
+const ClubRoomSkeleton = () => (
+  <div className="flex h-full flex-col justify-center rounded-3xl bg-yellow-50 p-6 text-zinc-900">
+    <Users className="mb-5 h-10 w-10 text-yellow-700" />
+    <h3 className="text-xl font-semibold">Start with something you share.</h3>
+    <p className="mt-3 text-sm leading-7 text-zinc-600">
+      Find a club around an interest, attend an open activity, and get to know
+      the people behind it.
+    </p>
+    <Link
+      href="/guides/choosing-a-college-club"
+      className="mt-5 text-sm font-semibold underline underline-offset-4"
+    >
+      Questions to ask before joining
+    </Link>
+  </div>
+);
 
 type FeaturesProps = {
   discoverPosts?: DiscoverPostPreview[];
@@ -221,7 +164,8 @@ const fallbackDiscoverPosts: DiscoverPostPreview[] = [
   {
     id: 'fallback-1',
     title: 'Campus life on Zynvo',
-    description: 'Discover what students are sharing across clubs, events, and campus communities.',
+    description:
+      'Discover what students are sharing across clubs, events, and campus communities.',
     image: '/posters/1.png',
     authorName: 'Zynvo',
     clubName: 'Discover',
@@ -230,7 +174,8 @@ const fallbackDiscoverPosts: DiscoverPostPreview[] = [
   {
     id: 'fallback-2',
     title: 'Events worth showing up for',
-    description: 'Find the next meetup, hackathon, workshop, or cultural moment from your campus.',
+    description:
+      'Find the next meetup, hackathon, workshop, or cultural moment from your campus.',
     image: '/posters/2.png',
     authorName: 'Zynvo',
     clubName: 'Events',
@@ -328,7 +273,7 @@ const Features = ({ discoverPosts = fallbackDiscoverPosts }: FeaturesProps) => {
       icon: <Users className="h-4 w-4 text-rose-500" />,
     },
     {
-      title: 'Club Chat & Tools',
+      title: 'Organizer tools',
       description: (
         <span className="text-sm text-slate-200 ">
           Powerful tools to manage your community.
@@ -397,8 +342,8 @@ const Features = ({ discoverPosts = fallbackDiscoverPosts }: FeaturesProps) => {
             transition={{ delay: 0.2 }}
             className="mx-auto max-w-2xl text-base font-medium leading-relaxed text-slate-800 sm:text-lg"
           >
-            Discover clubs, register for events, find your community, and make college
-            more than just classes.
+            Discover clubs, register for events, find your community, and make
+            college more than just classes.
           </motion.p>
         </div>
 
