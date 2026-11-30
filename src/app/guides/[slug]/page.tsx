@@ -69,7 +69,7 @@ export default async function GuidePage({
           All guides
         </Link>
         <p className="mt-7 text-xs font-semibold uppercase tracking-wider text-amber-800">
-          Zynvo Guides · Published {GUIDE_PUBLISHED}
+          By Anirban Ghosh ? Published {GUIDE_PUBLISHED}
         </p>
         <h1 className="mt-4 text-3xl font-semibold leading-tight tracking-tight sm:text-5xl">
           {guide.title}
