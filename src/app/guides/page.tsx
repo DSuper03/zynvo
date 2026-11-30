@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   title: 'Campus event and club guides | Zynvo',
   description:
     'Practical, original checklists and templates for planning college events, choosing clubs, registration, check-in, promotion, and handovers.',
-  alternates: { canonical: 'https://zynvosocial.com/guides' },
+  alternates: { canonical: 'https://www.zynvosocial.com/guides' },
 };
 export default function GuidesPage() {
   return (

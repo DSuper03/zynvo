@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 
-const SITE = 'https://zynvosocial.com';
+const SITE = 'https://www.zynvosocial.com';
 const API_CATALOG_PATH = '/.well-known/api-catalog';
 const API_CATALOG_CONTENT_TYPE =
   'application/linkset+json; profile="https://www.rfc-editor.org/info/rfc9727"';

@@ -3,7 +3,7 @@ import { getPublicDirectory } from '@/lib/publicDirectory';
 import { directorySitemap } from '@/lib/publicDirectoryData';
 import { guides, GUIDE_PUBLISHED } from '@/content/guides';
 export const revalidate = 3600;
-const SITE = 'https://zynvosocial.com';
+const SITE = 'https://www.zynvosocial.com';
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const paths = [
     '',

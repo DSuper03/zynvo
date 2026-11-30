@@ -15,9 +15,9 @@ export const metadata: Metadata = {
     title: 'Campus Events App for Students | Zynvo',
     description:
       'Discover clubs, events, and campus life in one feed. Free for students.',
-    url: 'https://zynvosocial.com/for-students',
+    url: 'https://www.zynvosocial.com/for-students',
   },
-  alternates: { canonical: 'https://zynvosocial.com/for-students' },
+  alternates: { canonical: 'https://www.zynvosocial.com/for-students' },
 };
 
 export default function ForStudentsPage() {
@@ -31,8 +31,8 @@ export default function ForStudentsPage() {
           name: 'Zynvo for Students',
           description:
             'Zynvo is a campus events app that helps students discover clubs, fests, and activities in one feed.',
-          url: 'https://zynvosocial.com/for-students',
-          isPartOf: { '@type': 'WebSite', url: 'https://zynvosocial.com' },
+          url: 'https://www.zynvosocial.com/for-students',
+          isPartOf: { '@type': 'WebSite', url: 'https://www.zynvosocial.com' },
         }}
       />
       <AudienceLanding

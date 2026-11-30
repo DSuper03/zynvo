@@ -5,10 +5,10 @@ export const metadata: Metadata = {
   title: 'Child Safety Standards — Zynvo',
   description:
     'Zynvo\u2019s commitment to child safety: our minimum age policy, our zero-tolerance stand against child sexual abuse and exploitation (CSAE), how to report a concern, and how reports are handled.',
-  alternates: { canonical: 'https://zynvosocial.com/child-safety' },
+  alternates: { canonical: 'https://www.zynvosocial.com/child-safety' },
   openGraph: {
     type: 'article',
-    url: 'https://zynvosocial.com/child-safety',
+    url: 'https://www.zynvosocial.com/child-safety',
     title: 'Child Safety Standards — Zynvo',
     description:
       'How Zynvo protects minors on our platform, our CSAE policy, and how to report a concern.',

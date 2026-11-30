@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   title: 'About Zynvo',
   description:
     'What Zynvo does, how campus event and club information is provided, and how to contact the team.',
-  alternates: { canonical: 'https://zynvosocial.com/about' },
+  alternates: { canonical: 'https://www.zynvosocial.com/about' },
 };
 export default function AboutPage() {
   return (

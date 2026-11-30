@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   title: 'Campus events | Zynvo',
   description:
     'Explore public campus events, organizer descriptions, dates, and venues on Zynvo.',
-  alternates: { canonical: 'https://zynvosocial.com/events' },
+  alternates: { canonical: 'https://www.zynvosocial.com/events' },
 };
 export default async function EventsPage() {
   const { events } = await getPublicDirectory();

@@ -15,9 +15,9 @@ export const metadata: Metadata = {
     title: 'Club Management Software for College Societies | Zynvo',
     description:
       'Manage, promote, and run campus club events in one place built for colleges.',
-    url: 'https://zynvosocial.com/for-clubs',
+    url: 'https://www.zynvosocial.com/for-clubs',
   },
-  alternates: { canonical: 'https://zynvosocial.com/for-clubs' },
+  alternates: { canonical: 'https://www.zynvosocial.com/for-clubs' },
 };
 
 export default function ForClubsPage() {
@@ -31,8 +31,8 @@ export default function ForClubsPage() {
           name: 'Zynvo for Clubs',
           description:
             'Club management software for campus societies—profiles, members, announcements, and event promotion.',
-          url: 'https://zynvosocial.com/for-clubs',
-          isPartOf: { '@type': 'WebSite', url: 'https://zynvosocial.com' },
+          url: 'https://www.zynvosocial.com/for-clubs',
+          isPartOf: { '@type': 'WebSite', url: 'https://www.zynvosocial.com' },
         }}
       />
       <AudienceLanding

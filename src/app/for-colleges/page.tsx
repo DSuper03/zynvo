@@ -15,9 +15,9 @@ export const metadata: Metadata = {
     title: 'Student Engagement Platform for Colleges | Zynvo',
     description:
       'Structured visibility into campus clubs, events, and student involvement—beyond the LMS.',
-    url: 'https://zynvosocial.com/for-colleges',
+    url: 'https://www.zynvosocial.com/for-colleges',
   },
-  alternates: { canonical: 'https://zynvosocial.com/for-colleges' },
+  alternates: { canonical: 'https://www.zynvosocial.com/for-colleges' },
 };
 
 export default function ForCollegesPage() {
@@ -31,8 +31,8 @@ export default function ForCollegesPage() {
           name: 'Zynvo for Colleges',
           description:
             'Student engagement platform for colleges—visibility into clubs, events, and campus activity.',
-          url: 'https://zynvosocial.com/for-colleges',
-          isPartOf: { '@type': 'WebSite', url: 'https://zynvosocial.com' },
+          url: 'https://www.zynvosocial.com/for-colleges',
+          isPartOf: { '@type': 'WebSite', url: 'https://www.zynvosocial.com' },
         }}
       />
       <AudienceLanding

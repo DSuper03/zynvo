@@ -15,10 +15,11 @@ export async function generateMetadata({
   const { slug } = await params;
   const guide = guides.find((item) => item.slug === slug);
   if (!guide) return { title: 'Guide not found', robots: { index: false } };
-  const url = 'https://zynvosocial.com/guides/' + guide.slug;
+  const url = 'https://www.zynvosocial.com/guides/' + guide.slug;
   return {
     title: guide.title + ' | Zynvo Guides',
     description: guide.summary,
+    authors: [{ name: 'Anirban Ghosh' }],
     alternates: { canonical: url },
     openGraph: {
       title: guide.title,
@@ -26,7 +27,7 @@ export async function generateMetadata({
       url,
       type: 'article',
       publishedTime: GUIDE_PUBLISHED,
-      authors: ['Zynvo'],
+      authors: ['Anirban Ghosh'],
     },
   };
 }
@@ -45,12 +46,12 @@ export default async function GuidePage({
     description: guide.summary,
     datePublished: GUIDE_PUBLISHED,
     author: {
-      '@type': 'Organization',
-      name: 'Zynvo',
-      url: 'https://zynvosocial.com/about',
+      '@type': 'Person',
+      name: 'Anirban Ghosh',
+      url: 'https://www.zynvosocial.com/about',
     },
     publisher: { '@type': 'Organization', name: 'Zynvo' },
-    mainEntityOfPage: 'https://zynvosocial.com/guides/' + guide.slug,
+    mainEntityOfPage: 'https://www.zynvosocial.com/guides/' + guide.slug,
   };
   return (
     <EditorialShell>
@@ -68,7 +69,7 @@ export default async function GuidePage({
           All guides
         </Link>
         <p className="mt-7 text-xs font-semibold uppercase tracking-wider text-amber-800">
-          Zynvo Guides · Published {GUIDE_PUBLISHED}
+          By Anirban Ghosh ? Published {GUIDE_PUBLISHED}
         </p>
         <h1 className="mt-4 text-3xl font-semibold leading-tight tracking-tight sm:text-5xl">
           {guide.title}

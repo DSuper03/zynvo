@@ -29,7 +29,7 @@ const geistMono = localFont({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'https://zynvosocial.com'),
+  metadataBase: new URL('https://www.zynvosocial.com'),
   title:
     'Zynvo — Campus Events, Club Management & Student Engagement',
   description:
@@ -53,7 +53,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'en_IN',
-    url: 'https://zynvosocial.com',
+    url: 'https://www.zynvosocial.com',
     siteName: 'Zynvo',
     title: 'Zynvo — Behavioral Layer for Campus Life',
     description:

@@ -93,7 +93,7 @@ export function directorySitemap(events: PublicEvent[], clubs: PublicClub[]) {
   ] as const) {
     for (const record of records) {
       const url =
-        'https://zynvosocial.com/' + kind + '/' + encodeURIComponent(record.id);
+        'https://www.zynvosocial.com/' + kind + '/' + encodeURIComponent(record.id);
       unique.set(url, {
         url,
         ...(record.updatedAt ? { lastModified: record.updatedAt } : {}),

@@ -130,7 +130,7 @@ export default function Page() {
   const lock = data ? ticketLock(data.approvalStatus ?? null, data.paymentStatus) : null;
   const qrCodeImage = lock
     ? undefined
-    : `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=https://zynvosocial.com/verify-event/${id}`;
+    : `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=https://www.zynvosocial.com/verify-event/${id}`;
 
   const renderStatusPill =(status?: EventData['status']) => {
     if (!status) return null;
