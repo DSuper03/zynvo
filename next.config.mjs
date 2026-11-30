@@ -163,7 +163,7 @@ const nextConfig = {
             value: 'app.zynvosocial.com',
           },
         ],
-        destination: 'https://zynvosocial.com/application',
+        destination: 'https://www.zynvosocial.com/application',
         permanent: true,
       },
       {

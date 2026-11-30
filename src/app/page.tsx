@@ -114,7 +114,7 @@ export default function Home() {
             name: 'Zynvo',
             description:
               'Behavioral layer for campus life: students discover events and clubs, clubs manage and promote programmes, colleges get structured visibility into campus activity.',
-            url: 'https://zynvosocial.com',
+            url: 'https://www.zynvosocial.com',
             applicationCategory: 'SocialNetworkingApplication',
             operatingSystem: 'Web, iOS, Android',
             offers: {
@@ -125,7 +125,7 @@ export default function Home() {
             creator: {
               '@type': 'Organization',
               name: 'Zynvo',
-              url: 'https://zynvosocial.com/founders',
+              url: 'https://www.zynvosocial.com/founders',
             },
             keywords:
               'campus events app, club management software, student engagement platform, college social network',
@@ -144,7 +144,7 @@ export default function Home() {
               'Shared club resources',
               'Android app on Google Play',
             ],
-            screenshot: 'https://zynvosocial.com/landing%20page.png',
+            screenshot: 'https://www.zynvosocial.com/landing%20page.png',
           }),
         }}
       />
@@ -158,8 +158,8 @@ export default function Home() {
             '@type': 'Organization',
             name: 'Zynvo',
             alternateName: 'Zynvo Social',
-            url: 'https://zynvosocial.com',
-            logo: 'https://zynvosocial.com/zynvo-new-logo.png',
+            url: 'https://www.zynvosocial.com',
+            logo: 'https://www.zynvosocial.com/zynvo-new-logo.png',
             description:
               'Zynvo is the behavioral layer for campus life—connecting students, clubs, and colleges in one activity loop.',
             foundingDate: '2026',
@@ -189,7 +189,7 @@ export default function Home() {
               '@type': 'ContactPoint',
               contactType: 'customer service',
               availableLanguage: 'English',
-              url: 'https://zynvosocial.com/contact',
+              url: 'https://www.zynvosocial.com/contact',
             },
           }),
         }}
@@ -203,7 +203,7 @@ export default function Home() {
             '@context': 'https://schema.org',
             '@type': 'WebSite',
             name: 'Zynvo',
-            url: 'https://zynvosocial.com',
+            url: 'https://www.zynvosocial.com',
             description:
               'Zynvo is a campus behavioral layer for college students in India — discover clubs, join events, and give colleges visibility into campus activity.',
             potentialAction: {
@@ -211,7 +211,7 @@ export default function Home() {
               target: {
                 '@type': 'EntryPoint',
                 urlTemplate:
-                  'https://zynvosocial.com/discover?q={search_term_string}',
+                  'https://www.zynvosocial.com/discover?q={search_term_string}',
               },
               'query-input': 'required name=search_term_string',
             },
@@ -296,7 +296,7 @@ export default function Home() {
         }}
       />
 
-      <link rel="canonical" href="https://zynvosocial.com" />
+      <link rel="canonical" href="https://www.zynvosocial.com" />
 
       {/* LLMs.txt link — helps AI crawlers find the machine-readable product brief */}
       <link rel="llms" type="text/plain" href="/llms.txt" />

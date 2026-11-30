@@ -1,4 +1,5 @@
 ﻿import Link from 'next/link';
+import { getEventPhase } from '@/lib/eventRegistration';
 import type { PublicClub, PublicEvent } from '@/lib/publicDirectoryData';
 import TextWithLinks from '@/components/TextWithLinks';
 import { descriptionToPlainText } from '@/lib/richDescription';
@@ -91,6 +92,23 @@ export function PublicClubOverview({
   club: PublicClub;
   events: PublicEvent[];
 }) {
+  const now = Date.now();
+  const pastEvents = events.filter(
+    (event) => getEventPhase(event, now) === 'past'
+  );
+  const otherEvents = events.filter((event) =>
+    ['upcoming', 'active'].includes(getEventPhase(event, now))
+  );
+  const undatedEvents = events.filter(
+    (event) => getEventPhase(event, now) === 'unknown'
+  );
+  const groups = [
+    { title: 'Upcoming and current events', records: otherEvents },
+    { title: 'Past events', records: pastEvents },
+    ...(undatedEvents.length
+      ? [{ title: 'Other public events', records: undatedEvents }]
+      : []),
+  ];
   return (
     <article className="mx-auto max-w-4xl px-4 py-8 text-zinc-200">
       <Link href="/clubs" className="text-sm text-yellow-300">
@@ -127,38 +145,66 @@ export function PublicClubOverview({
           />
         </div>
       </section>
-      <section className="mt-8">
-        <h2 className="mb-4 text-xl font-semibold text-white">
-          Events from this club
-        </h2>
-        {events.length ? (
-          <ul className="space-y-3">
-            {events.map((event) => (
-              <li key={event.id}>
-                <Link
-                  href={'/events/' + event.id}
-                  className="block rounded-xl border border-zinc-800 p-4 hover:border-zinc-500"
-                >
-                  <h3 className="font-medium text-white">{event.name}</h3>
-                  <p className="mt-1 text-xs text-zinc-400">
-                    {publicDate(event.startDate)} · {event.venue || event.mode}
-                  </p>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="text-sm text-zinc-400">
-            No public events are currently listed for this club.
-          </p>
-        )}
-      </section>
+      <dl className="mt-6 grid grid-cols-2 gap-4 rounded-2xl border border-zinc-800 p-5">
+        <div>
+          <dt className="text-sm text-zinc-400">Public events listed</dt>
+          <dd className="mt-1 text-2xl font-semibold text-white">
+            {events.length}
+          </dd>
+        </div>
+        <div>
+          <dt className="text-sm text-zinc-400">Completed public events</dt>
+          <dd className="mt-1 text-2xl font-semibold text-white">
+            {pastEvents.length}
+          </dd>
+        </div>
+      </dl>
+      <p className="mt-3 text-xs leading-6 text-zinc-400">
+        Counts cover this club's public event listings on Zynvo. Private events
+        and member details are not included.
+      </p>
+      {groups.map(({ title, records }) => (
+        <section key={title} className="mt-8">
+          <h2 className="mb-4 text-xl font-semibold text-white">{title}</h2>
+          {records.length ? (
+            <ul className="space-y-3">
+              {records.map((event) => (
+                <li key={event.id}>
+                  <Link
+                    href={'/events/' + event.id}
+                    className="block rounded-xl border border-zinc-800 p-4 hover:border-zinc-500"
+                  >
+                    <h3 className="font-medium text-white">{event.name}</h3>
+                    <p className="mt-1 text-xs text-zinc-400">
+                      {publicDate(event.startDate)} ?{' '}
+                      {event.venue || event.mode || 'Venue to be announced'}
+                    </p>
+                    {event.description && (
+                      <p className="mt-3 line-clamp-3 text-sm leading-6 text-zinc-300">
+                        {descriptionToPlainText(event.description)}
+                      </p>
+                    )}
+                    <span className="mt-3 inline-block text-xs text-yellow-300">
+                      Read event details ?
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-zinc-400">
+              {title === 'Past events'
+                ? 'No completed public events are listed yet.'
+                : 'No upcoming or current public events are listed yet.'}
+            </p>
+          )}
+        </section>
+      ))}
       <div className="mt-8 flex flex-wrap gap-4">
         <Link
           className={linkClass}
           href={
-            '/auth/signup?redirect_url=' +
-            encodeURIComponent('/clubs/' + club.id)
+            '/auth/signup?returnTo=' + encodeURIComponent('/clubs/' + club.id)
           }
         >
           Create an account to join

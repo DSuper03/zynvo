@@ -81,7 +81,7 @@ test('sitemap deduplicates canonical records without inventing modification date
     });
   const entries = directorySitemap([event, event], [club]);
   assert.equal(entries.length, 2);
-  assert.equal(entries[0].url, 'https://zynvosocial.com/events/e');
+  assert.equal(entries[0].url, 'https://www.zynvosocial.com/events/e');
   assert.equal(entries[0].lastModified, undefined);
   assert.equal(entries[1].lastModified, '2026-11-29T10:00:00Z');
 });

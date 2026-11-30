@@ -12,7 +12,7 @@ Disallow: /verification-mail
 Disallow: /verify-event/
 Disallow: /verify-pass/
 Disallow: /ticket/
-Sitemap: https://zynvosocial.com/sitemap.xml
+Sitemap: https://www.zynvosocial.com/sitemap.xml
 `,
     {
       headers: {

@@ -1,4 +1,4 @@
-const SITE_URL = 'https://zynvosocial.com';
+const SITE_URL = 'https://www.zynvosocial.com';
 
 /**
  * Public link for sharing an event: just /events/<id>.

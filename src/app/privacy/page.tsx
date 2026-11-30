@@ -5,10 +5,10 @@ export const metadata: Metadata = {
   title: 'Privacy Policy — Zynvo',
   description:
     'How Zynvo collects, uses, shares, and protects your information across the website, mobile apps, and backend services. Covers account data, analytics, push notifications, and your privacy rights.',
-  alternates: { canonical: 'https://zynvosocial.com/privacy' },
+  alternates: { canonical: 'https://www.zynvosocial.com/privacy' },
   openGraph: {
     type: 'article',
-    url: 'https://zynvosocial.com/privacy',
+    url: 'https://www.zynvosocial.com/privacy',
     title: 'Privacy Policy — Zynvo',
     description:
       'How Zynvo collects, uses, shares, and protects your information, and the rights you have over your data.',

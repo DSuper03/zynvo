@@ -17,7 +17,7 @@ export async function generateMetadata({
     return { title: 'Club not found', robots: { index: false, follow: false } };
   const title = club.name + ' | Zynvo';
   const description = descriptionToPlainText(club.description).slice(0, 180);
-  const url = 'https://zynvosocial.com/clubs/' + encodeURIComponent(club.id);
+  const url = 'https://www.zynvosocial.com/clubs/' + encodeURIComponent(club.id);
   return {
     title,
     description,

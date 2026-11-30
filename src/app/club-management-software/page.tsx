@@ -15,10 +15,10 @@ export const metadata: Metadata = {
     title: 'Club Management Software for Colleges | Zynvo',
     description:
       'Manage members, announce updates, and promote campus events—purpose-built for college clubs.',
-    url: 'https://zynvosocial.com/club-management-software',
+    url: 'https://www.zynvosocial.com/club-management-software',
   },
   alternates: {
-    canonical: 'https://zynvosocial.com/club-management-software',
+    canonical: 'https://www.zynvosocial.com/club-management-software',
   },
 };
 
@@ -36,7 +36,7 @@ export default function ClubManagementSoftwarePage() {
           offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' },
           description:
             'Club management software for college societies—profiles, members, announcements, and event promotion.',
-          url: 'https://zynvosocial.com/club-management-software',
+          url: 'https://www.zynvosocial.com/club-management-software',
         }}
       />
       <AudienceLanding

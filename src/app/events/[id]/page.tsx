@@ -22,7 +22,7 @@ export async function generateMetadata({
     };
   const title = event.name + ' | Zynvo';
   const description = descriptionToPlainText(event.description).slice(0, 180);
-  const url = 'https://zynvosocial.com/events/' + encodeURIComponent(event.id);
+  const url = 'https://www.zynvosocial.com/events/' + encodeURIComponent(event.id);
   return {
     title,
     description,
@@ -77,7 +77,7 @@ export default async function EventPage({
     '@type': 'Event',
     name: event.name,
     description: descriptionToPlainText(event.description),
-    url: 'https://zynvosocial.com/events/' + event.id,
+    url: 'https://www.zynvosocial.com/events/' + event.id,
     ...(event.startDate ? { startDate: event.startDate } : {}),
     ...(event.endDate ? { endDate: event.endDate } : {}),
     ...(event.poster ? { image: event.poster } : {}),
