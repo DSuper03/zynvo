@@ -117,10 +117,15 @@ test('signed-out server rendering exposes public content without rendering membe
   assert.match(html, /Public listing/);
 });
 
-// Public crawler files must bypass session middleware, including on signed-out requests.
-test('plain text and XML assets bypass the broad Clerk matcher', () => {
-  const text = fs.readFileSync(path.join(__dirname, '../proxy.ts'), 'utf8');
-  assert.match(text, /webmanifest\|txt\|xml/);
-  const middleware = fs.readFileSync(path.join(__dirname, '../middleware.ts'), 'utf8');
-  assert.match(middleware, /webmanifest\|txt\|xml/);
+test('crawler assets bypass Clerk while application and API routes retain middleware', () => {
+  const vm = require('node:vm');
+  for (const relative of ['../proxy.ts','../middleware.ts']) {
+    const source=fs.readFileSync(path.join(__dirname,relative),'utf8');
+    const output=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText;
+    const exports={};
+    vm.runInNewContext(output,{exports,require:(name)=>name.includes('clerk')?{clerkMiddleware:()=>null}:{NextResponse:{}}});
+    const matches=pathname=>exports.config.matcher.some(pattern=>new RegExp('^'+pattern+'$').test(pathname));
+    for(const asset of ['/ads.txt','/robots.txt','/sitemap.xml']) assert.equal(matches(asset),false,relative+': '+asset);
+    for(const app of ['/events/example','/clubs/example','/api/private.xml']) assert.equal(matches(app),true,relative+': '+app);
+  }
 });
