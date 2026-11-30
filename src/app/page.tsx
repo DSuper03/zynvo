@@ -315,9 +315,9 @@ export default function Home() {
             <p className="rounded-full border-2 border-black bg-yellow-200 px-4 py-1.5 font-mono text-xs font-bold uppercase tracking-wide text-black shadow-[4px_4px_0_rgba(0,0,0,0.95)]">
               Discover feed
             </p>
-            <h2 className="text-4xl font-bold tracking-tight text-black md:text-6xl">
+            <h1 className="text-4xl font-bold tracking-tight text-black md:text-6xl">
               Campus moments, everywhere.
-            </h2>
+            </h1>
             <p className="max-w-md text-base font-semibold text-black/80 md:text-lg">
               Live club and community moments from ZynvoSocial Discover, animated in real time.
             </p>
