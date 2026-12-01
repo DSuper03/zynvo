@@ -12,6 +12,9 @@ export type TicketLock = { title: string; message: string; tone: 'pending' | 're
 export function ticketLock(approvalStatus?: string | null, paymentStatus?: string | null): TicketLock | null {
   if (approvalStatus !== undefined) {
     const approval = String(approvalStatus ?? '').trim().toLowerCase();
+    if (approval === 'cancelled') {
+      return { title: 'Event cancelled', message: 'This ticket is no longer valid.', tone: 'rejected' };
+    }
     if (approval === 'rejected' || approval === 'declined') {
       return {
         title: 'Request declined',

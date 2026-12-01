@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 
 type Insights = {
-  settings: { acceptanceBased: boolean; isPaid: boolean; autoApproveSameCollege: boolean; maxParticipants: number | null };
+  settings: { acceptanceBased: boolean; isPaid: boolean; autoApproveSameCollege: boolean; maxParticipants: number | null; canEdit?: boolean };
   counts: Record<string, number>;
   checkedIn: number;
   showUpRate: number | null;
@@ -64,7 +64,7 @@ export default function EventInsights({ eventId, refresh }: { eventId: string; r
       <dl className="mt-3 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
         {metrics.map(([label, value]) => <div key={label}><dt className="text-neutral-400">{label}</dt><dd className="font-semibold text-white">{value}</dd></div>)}
       </dl>
-      {settings.acceptanceBased && !settings.isPaid && (
+      {settings.canEdit !== false && settings.acceptanceBased && !settings.isPaid && (
         <label className="mt-4 flex items-center gap-2 text-sm">
           <input className="accent-yellow-400" type="checkbox" checked={settings.autoApproveSameCollege} disabled={saving}
             onChange={event => void toggle(event.target.checked)} />

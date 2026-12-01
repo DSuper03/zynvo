@@ -7,7 +7,7 @@ import PublicContentGate from '@/components/PublicContentGate';
 import { PublicEventOverview } from '@/components/PublicDirectoryOverview';
 import EventPageClient from './EventPageClient';
 
-export const revalidate = 3600;
+export const revalidate = 300;
 export async function generateMetadata({
   params,
 }: {
@@ -76,6 +76,7 @@ export default async function EventPage({
     '@context': 'https://schema.org',
     '@type': 'Event',
     name: event.name,
+    ...(event.cancelled ? { eventStatus: 'https://schema.org/EventCancelled' } : {}),
     description: descriptionToPlainText(event.description),
     url: 'https://www.zynvosocial.com/events/' + event.id,
     ...(event.startDate ? { startDate: event.startDate } : {}),

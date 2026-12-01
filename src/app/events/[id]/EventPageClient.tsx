@@ -13,6 +13,7 @@ import {
 } from '@/types/global-Interface';
 import axios, { isAxiosError } from 'axios';
 import EventFeedback from './EventFeedback';
+import EventOrganizerTools from './EventOrganizerTools';
 import { PLAY_STORE_URL } from '@/lib/playstore';
 import { useParams, useRouter } from 'next/navigation';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -984,6 +985,7 @@ const Eventid = () => {
 
   const registrationState = getEventRegistrationState(data, eventNow);
   const isEventEnded = registrationState === 'ended';
+  const cancelled = data.applicationStatus === 'cancelled';
 
   // While the ticket shows "awaiting", re-read the user every 15 s (and when the
   // tab comes back into view) so "Checked in" appears after an organiser scans it.
@@ -1163,6 +1165,7 @@ const Eventid = () => {
                 <h1 className="text-3xl md:text-4xl lg:text-[2.75rem] font-bold text-white leading-[1.15] tracking-tight">
                   {data.EventName || 'Event Title'}
                 </h1>
+                {cancelled && <p role="status" className="mt-3 text-sm font-semibold text-red-300">This event was cancelled.</p>}
                 <EventTagChips tags={rawEvent?.tags} className="mt-3" />
               </div>
 
@@ -1336,7 +1339,7 @@ const Eventid = () => {
                     <div className="flex items-center gap-2 px-4 py-2 bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 rounded-lg font-medium">
                       <CheckSquare className="w-4 h-4" />
                       <span>
-                        {(myRegistration.approvalStatus || registrationStatus) === 'waitlisted'
+                        {cancelled ? 'Event cancelled' : (myRegistration.approvalStatus || registrationStatus) === 'waitlisted'
                           ? 'On the waitlist'
                           : (myRegistration.approvalStatus || registrationStatus) === 'pending'
                             ? 'Awaiting approval'
@@ -1484,7 +1487,7 @@ const Eventid = () => {
               </div>
 
               {/* Success notice */}
-              {forkedUpId && (
+              {forkedUpId && !cancelled && (
                 <div className="mt-4 p-4 bg-emerald-50 border border-emerald-700 rounded-lg">
                   <p className="text-emerald-900 font-medium mb-1 text-sm">
                     Registration Successful! 🎉
@@ -1517,13 +1520,13 @@ const Eventid = () => {
                   attendeeCollege={currentUser?.collegeName || undefined}
                   attendeeAvatar={currentUser?.profileAvatar || undefined}
                   checkedInAt={myCheckedInAt}
-                  approvalStatus={myRegistration.approvalStatus}
+                  approvalStatus={cancelled ? 'cancelled' : myRegistration.approvalStatus}
                   paymentStatus={myRegistration.paymentStatus}
                 />
               )}
 
               {/* WhatsApp — hero left column, aligned with poster row */}
-              {data.whatsappLink && isUserAttendingEvent() && ['approved', 'confirmed'].includes(myRegistration.approvalStatus || registrationStatus) && (
+              {!cancelled && data.whatsappLink && isUserAttendingEvent() && ['approved', 'confirmed'].includes(myRegistration.approvalStatus || registrationStatus) && (
                 <div className="mt-4 p-4 bg-gray-900/80 border border-gray-800 rounded-lg">
                   <div className="flex items-start gap-3">
                     <svg
@@ -1555,7 +1558,7 @@ const Eventid = () => {
               )}
 
               {/* Team Section — only for team events after registration */}
-              {isUserAttendingEvent() && eventTeamSize > 1 && ['approved', 'confirmed'].includes(myRegistration.approvalStatus || registrationStatus) && (
+              {!cancelled && isUserAttendingEvent() && eventTeamSize > 1 && ['approved', 'confirmed'].includes(myRegistration.approvalStatus || registrationStatus) && (
                 <TeamSection
                   eventId={id}
                   token={token}
@@ -1610,13 +1613,15 @@ const Eventid = () => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left Column - Main Content */}
         <div className="lg:col-span-2 space-y-6">
-          {activeTab === 'overview' && signedin && isUserAttendingEvent() && isEventEnded && <EventFeedback eventId={String(id)} />}
-          {activeTab === 'overview' && signedin && isUserAttendingEvent() && !isEventEnded && !data.isPaidEvent && !myCheckedInAt && (
+          {activeTab === 'overview' && signedin && <EventOrganizerTools eventId={String(id)} name={data.EventName} ended={isEventEnded}
+            onStatus={applicationStatus => setData(current => ({ ...current, applicationStatus }))} />}
+          {activeTab === 'overview' && signedin && !cancelled && isUserAttendingEvent() && isEventEnded && <EventFeedback eventId={String(id)} />}
+          {activeTab === 'overview' && signedin && !cancelled && isUserAttendingEvent() && !isEventEnded && !data.isPaidEvent && !myCheckedInAt && (
             <button type="button" disabled={withdrawing} onClick={withdrawRegistration} className="text-sm font-medium text-red-300 underline">
               {withdrawing ? 'Withdrawing...' : (myRegistration.approvalStatus || registrationStatus) === 'waitlisted' ? 'Leave waitlist' : 'Withdraw registration'}
             </button>
           )}
-          {activeTab === 'overview' && signedin && isUserAttendingEvent() && !isEventEnded && (
+          {activeTab === 'overview' && signedin && !cancelled && isUserAttendingEvent() && !isEventEnded && (
             <aside className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4">
               <p className="text-sm text-amber-100">Get approval updates, waitlist alerts, and event reminders on your phone.</p>
               <a className="font-semibold text-yellow-300 underline" href={PLAY_STORE_URL} target="_blank" rel="noopener noreferrer">Download Zynvo</a>

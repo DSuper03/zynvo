@@ -14,9 +14,9 @@ const base = () => {
     throw new Error('BACKEND_BASE_URL is required for public content');
   return value.replace(/\/$/, '');
 };
-async function json(path: string) {
+async function json(path: string, revalidate = 3600) {
   const response = await fetch(base() + path, {
-    next: { revalidate: 3600 },
+    next: { revalidate },
     signal: AbortSignal.timeout(12000),
   });
   if (response.status === 404) return null;
@@ -71,7 +71,7 @@ export const getPublicDirectory = unstable_cache(
 
 export const getEventAccess = cache(async (id: string) => {
   if (!/^[a-zA-Z0-9_-]{1,120}$/.test(id)) return { found: false, event: null };
-  const data = await json('/api/v1/events/event/' + encodeURIComponent(id));
+  const data = await json('/api/v1/events/event/' + encodeURIComponent(id), 300);
   return {
     found: Boolean(data?.response),
     event: data ? publicEvent(data.response) : null,

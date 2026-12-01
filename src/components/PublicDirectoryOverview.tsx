@@ -68,13 +68,14 @@ export function PublicEventOverview({ event }: { event: PublicEvent }) {
         before travelling or paying. An account is required for registration and
         ticket management.
       </p>
+      {event.cancelled && <p className="mt-6 font-semibold text-red-300">This event was cancelled.</p>}
       <div className="mt-6 flex flex-wrap gap-3">
-        <Link
+        {!event.cancelled && <Link
           className={linkClass}
           href={'/auth/signin?returnTo=' + encodeURIComponent(path)}
         >
           Sign in for registration details
-        </Link>
+        </Link>}
         <Link
           href="/guides/college-event-registration"
           className="self-center text-sm text-yellow-300"

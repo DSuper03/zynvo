@@ -1,6 +1,7 @@
 ﻿export type EventDateValue = string | Date | null | undefined;
 export type EventRegistrationState =
   | 'open'
+  | 'cancelled'
   | 'ended'
   | 'closed'
   | 'not-open'
@@ -37,6 +38,7 @@ export function getEventRegistrationState(
   event: EventRegistrationDates,
   now = Date.now()
 ): EventRegistrationState {
+  if (event.applicationStatus?.trim().toLowerCase() === 'cancelled') return 'cancelled';
   const end = boundary(event.endDate, true);
   if (end !== null && now > end) return 'ended';
   const status = event.applicationStatus?.trim().toLowerCase();
@@ -52,6 +54,8 @@ export function getEventRegistrationState(
 
 export function eventRegistrationLabel(state: EventRegistrationState): string {
   switch (state) {
+    case 'cancelled':
+      return 'Event cancelled';
     case 'ended':
       return 'Event ended';
     case 'closed':

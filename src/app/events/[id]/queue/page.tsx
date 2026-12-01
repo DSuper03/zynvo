@@ -5,7 +5,6 @@ import { useParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { ChevronDown, ChevronUp, User } from 'lucide-react';
 import EventInsights from './EventInsights';
-import { checkClubRole } from '@/hooks/useClubRole';
 
 // Types based on your provided schema
 interface Question {
@@ -81,34 +80,6 @@ export default function EventQueuePage() {
                     return;
                 }
 
-                // 1. Fetch Event Details to get clubId
-                const eventRes = await fetch(`/api/v1/events/event/${eventId}`, {
-                    headers: {
-                        'Authorization': `Bearer ${token}`
-                    }
-                });
-                const eventData = await eventRes.json();
-
-                if (!eventRes.ok || !eventData.response?.clubId) {
-                    setIsAdmin(false);
-                    setIsCheckingAdmin(false);
-                    return;
-                }
-
-                const clubId = eventData.response.clubId;
-
-                // 2. Head or core member of the event's club (email-based check)
-                const role = await checkClubRole(token, clubId);
-
-                if (!role.authorized) {
-                    setIsAdmin(false);
-                    setIsCheckingAdmin(false);
-                    return;
-                }
-
-                setIsAdmin(true);
-                setIsCheckingAdmin(false);
-
                 // 3. Fetch Event Queue
                 setIsLoadingQueue(true);
                 const queueRes = await fetch(`/api/v1/events/eventQueue/${eventId}`, {
@@ -118,6 +89,7 @@ export default function EventQueuePage() {
                 });
                 const queueData = await queueRes.json();
 
+                setIsAdmin(queueRes.ok);
                 if (queueRes.ok && queueData.queue) {
                     setQueue(queueData.queue);
                 }
@@ -125,6 +97,7 @@ export default function EventQueuePage() {
                 console.error("Error fetching data:", error);
                 setIsAdmin(false);
             } finally {
+                setIsCheckingAdmin(false);
                 setIsLoadingQueue(false);
             }
         };
