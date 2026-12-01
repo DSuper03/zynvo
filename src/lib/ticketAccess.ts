@@ -19,6 +19,9 @@ export function ticketLock(approvalStatus?: string | null, paymentStatus?: strin
         tone: 'rejected',
       };
     }
+    if (approval === 'waitlisted') {
+      return { title: 'On the waitlist', message: 'We will let you know if a place opens up.', tone: 'pending' };
+    }
     if (approval !== 'approved') {
       return {
         title: 'Approval pending',
