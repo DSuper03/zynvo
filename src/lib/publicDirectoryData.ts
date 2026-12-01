@@ -10,6 +10,7 @@
   startDate?: string;
   endDate?: string;
   applicationEndDate?: string;
+  cancelled: boolean;
   poster?: string;
   updatedAt?: string;
 };
@@ -54,6 +55,7 @@ export function publicEvent(value: any): PublicEvent | null {
     startDate: date(value.startDate),
     endDate: date(value.endDate),
     applicationEndDate: date(value.applicationEndDate),
+    cancelled: value.applicationStatus === 'cancelled',
     poster: image(value.posterUrl),
     updatedAt: date(value.updatedAt),
   };

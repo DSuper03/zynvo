@@ -12,6 +12,8 @@ import {
   respnseUseState,
 } from '@/types/global-Interface';
 import axios, { isAxiosError } from 'axios';
+import EventFeedback from './EventFeedback';
+import EventOrganizerTools from './EventOrganizerTools';
 import { PLAY_STORE_URL } from '@/lib/playstore';
 import { useParams, useRouter } from 'next/navigation';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -112,6 +114,7 @@ const Eventid = () => {
   const params = useParams();
   const id = params.id as string;
 
+  const [withdrawing, setWithdrawing] = useState(false);
   const [registrationStatus, setRegistrationStatus] = useState<string>('');
 
   const [data, setData] = useState<
@@ -653,7 +656,7 @@ const Eventid = () => {
 
   const canStartRegistration = () => {
     const currentState = getEventRegistrationState(data);
-    if (currentState !== 'open' || isEventFull) {
+    if (currentState !== 'open' || (isEventFull && data.isPaid)) {
       toast.error(isEventFull && currentState === 'open' ? 'This event is full' : eventRegistrationLabel(currentState));
       return false;
     }
@@ -815,8 +818,9 @@ const Eventid = () => {
 
       const resp = await axios.post<{
         msg: string;
-        ForkedUpId: string;
+        ForkedUpId: string | null;
         approvalStatus: string;
+        paymentStatus?: string;
       }>(
         `/api/v1/events/registerEvent`,
         bodyData,
@@ -847,9 +851,10 @@ const Eventid = () => {
           prev.some((x) => String(x) === sid) ? prev : [...prev, sid]
         );
         // Show celebration modal
-        setShowCelebration(true);
+        if (resp.data.approvalStatus === 'waitlisted') toast.success('You joined the waitlist.');
+        else setShowCelebration(true);
         // Show WhatsApp modal after celebration closes if link is available
-        if (data.whatsappLink) {
+        if (data.whatsappLink && resp.data.approvalStatus === 'confirmed' && resp.data.paymentStatus !== 'PENDING') {
           setTimeout(() => {
             setShowWhatsappModal(true);
           }, 2500);
@@ -903,6 +908,26 @@ const Eventid = () => {
   };
 
   // Helper: user is registered — compare ids as strings (params vs API types differ)
+  async function withdrawRegistration() {
+    if (!window.confirm('Withdraw this registration and release your place?')) return;
+    setWithdrawing(true);
+    try {
+      const token = localStorage.getItem('token');
+      const response = await fetch('/api/v1/events/unregister/' + id, {
+        method: 'DELETE', headers: { Authorization: 'Bearer ' + token },
+      });
+      if (!response.ok) throw new Error('Could not withdraw your registration.');
+      setUserAttendedEventIds(items => items.filter(eventId => String(eventId) !== String(id)));
+      setRegistrationStatus('');
+      setForkedUpId(null);
+      setUserRefreshNonce(n => n + 1);
+      toast.success('Registration withdrawn.');
+    } catch {
+      toast.error('Could not withdraw your registration.');
+    } finally {
+      setWithdrawing(false);
+    }
+  }
   const isUserAttendingEvent = (): boolean => {
     if (!id) return false;
     const sid = String(id);
@@ -960,6 +985,7 @@ const Eventid = () => {
 
   const registrationState = getEventRegistrationState(data, eventNow);
   const isEventEnded = registrationState === 'ended';
+  const cancelled = data.applicationStatus === 'cancelled';
 
   // While the ticket shows "awaiting", re-read the user every 15 s (and when the
   // tab comes back into view) so "Checked in" appears after an organiser scans it.
@@ -1017,8 +1043,8 @@ const Eventid = () => {
   // Check if registration is disabled (event ended or applications closed or full)
   /** Ended / closed only — college rules are handled on click (modal), so wrong-college users can tap Register. */
   const isRegistrationDisabled = useMemo(() => {
-    return registrationState !== 'open' || isEventFull;
-  }, [registrationState, isEventFull]);
+    return registrationState !== 'open' || (isEventFull && Boolean(data.isPaid));
+  }, [registrationState, isEventFull, data.isPaid]);
 
   const googleCalendarHref = useMemo(() => {
     // Build a Google Calendar event URL (best-effort if dates exist)
@@ -1139,6 +1165,7 @@ const Eventid = () => {
                 <h1 className="text-3xl md:text-4xl lg:text-[2.75rem] font-bold text-white leading-[1.15] tracking-tight">
                   {data.EventName || 'Event Title'}
                 </h1>
+                {cancelled && <p role="status" className="mt-3 text-sm font-semibold text-red-300">This event was cancelled.</p>}
                 <EventTagChips tags={rawEvent?.tags} className="mt-3" />
               </div>
 
@@ -1271,15 +1298,13 @@ const Eventid = () => {
               <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 pt-2">
                 {isFounder && (
                   <>
-                    {data.acceptanceBased && (
-                      <Button
-                        onClick={() => router.push(`/events/${id}/queue`)}
-                        className="min-h-11 rounded-lg px-5 py-2.5 font-bold bg-yellow-500 hover:bg-yellow-400 text-black w-full sm:w-auto flex items-center justify-center gap-2"
-                      >
-                        <CheckSquare className="w-4 h-4" />
-                        Approval Queue
-                      </Button>
-                    )}
+                    <Button
+                      onClick={() => router.push("/events/" + id + "/queue")}
+                      className="min-h-11 rounded-lg px-5 py-2.5 font-bold bg-yellow-500 hover:bg-yellow-400 text-black w-full sm:w-auto flex items-center justify-center gap-2"
+                    >
+                      <CheckSquare className="w-4 h-4" />
+                      {data.acceptanceBased ? 'Approvals & Insights' : 'Event Insights'}
+                    </Button>
                     <Button
                       onClick={() => router.push(`/events/${id}/check-in`)}
                       className="min-h-11 rounded-lg px-5 py-2.5 font-medium bg-emerald-600 hover:bg-emerald-700 text-white w-full sm:w-auto flex items-center justify-center gap-2"
@@ -1314,11 +1339,13 @@ const Eventid = () => {
                     <div className="flex items-center gap-2 px-4 py-2 bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 rounded-lg font-medium">
                       <CheckSquare className="w-4 h-4" />
                       <span>
-                        {registrationStatus === 'confirmed'
-                          ? "You're In!"
-                          : registrationStatus === 'pending'
-                            ? 'Almost There!'
-                            : 'Yayyyyy!'}
+                        {cancelled ? 'Event cancelled' : (myRegistration.approvalStatus || registrationStatus) === 'waitlisted'
+                          ? 'On the waitlist'
+                          : (myRegistration.approvalStatus || registrationStatus) === 'pending'
+                            ? 'Awaiting approval'
+                            : (myRegistration.approvalStatus || registrationStatus) === 'rejected'
+                              ? 'Registration declined'
+                              : 'Registered'}
                       </span>
                     </div>
                   ) : (
@@ -1343,7 +1370,7 @@ const Eventid = () => {
                           : isEventEnded
                             ? 'Event Ended'
                             : isEventFull
-                              ? 'Event Full'
+                              ? data.isPaid ? 'Event Full' : 'Join Waitlist'
                               : registrationState !== 'open'
                                 ? eventRegistrationLabel(registrationState)
                               : data.eventWebsite && !hasConfirmedExternalForm && !isFounder
@@ -1460,7 +1487,7 @@ const Eventid = () => {
               </div>
 
               {/* Success notice */}
-              {forkedUpId && (
+              {forkedUpId && !cancelled && (
                 <div className="mt-4 p-4 bg-emerald-50 border border-emerald-700 rounded-lg">
                   <p className="text-emerald-900 font-medium mb-1 text-sm">
                     Registration Successful! 🎉
@@ -1493,13 +1520,13 @@ const Eventid = () => {
                   attendeeCollege={currentUser?.collegeName || undefined}
                   attendeeAvatar={currentUser?.profileAvatar || undefined}
                   checkedInAt={myCheckedInAt}
-                  approvalStatus={myRegistration.approvalStatus}
+                  approvalStatus={cancelled ? 'cancelled' : myRegistration.approvalStatus}
                   paymentStatus={myRegistration.paymentStatus}
                 />
               )}
 
               {/* WhatsApp — hero left column, aligned with poster row */}
-              {data.whatsappLink && isUserAttendingEvent() && (
+              {!cancelled && data.whatsappLink && isUserAttendingEvent() && ['approved', 'confirmed'].includes(myRegistration.approvalStatus || registrationStatus) && (
                 <div className="mt-4 p-4 bg-gray-900/80 border border-gray-800 rounded-lg">
                   <div className="flex items-start gap-3">
                     <svg
@@ -1531,7 +1558,7 @@ const Eventid = () => {
               )}
 
               {/* Team Section — only for team events after registration */}
-              {isUserAttendingEvent() && eventTeamSize > 1 && (
+              {!cancelled && isUserAttendingEvent() && eventTeamSize > 1 && ['approved', 'confirmed'].includes(myRegistration.approvalStatus || registrationStatus) && (
                 <TeamSection
                   eventId={id}
                   token={token}
@@ -1586,6 +1613,20 @@ const Eventid = () => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left Column - Main Content */}
         <div className="lg:col-span-2 space-y-6">
+          {activeTab === 'overview' && signedin && <EventOrganizerTools eventId={String(id)} name={data.EventName} ended={isEventEnded}
+            onStatus={applicationStatus => setData(current => ({ ...current, applicationStatus }))} />}
+          {activeTab === 'overview' && signedin && !cancelled && isUserAttendingEvent() && isEventEnded && <EventFeedback eventId={String(id)} />}
+          {activeTab === 'overview' && signedin && !cancelled && isUserAttendingEvent() && !isEventEnded && !data.isPaidEvent && !myCheckedInAt && (
+            <button type="button" disabled={withdrawing} onClick={withdrawRegistration} className="text-sm font-medium text-red-300 underline">
+              {withdrawing ? 'Withdrawing...' : (myRegistration.approvalStatus || registrationStatus) === 'waitlisted' ? 'Leave waitlist' : 'Withdraw registration'}
+            </button>
+          )}
+          {activeTab === 'overview' && signedin && !cancelled && isUserAttendingEvent() && !isEventEnded && (
+            <aside className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4">
+              <p className="text-sm text-amber-100">Get approval updates, waitlist alerts, and event reminders on your phone.</p>
+              <a className="font-semibold text-yellow-300 underline" href={PLAY_STORE_URL} target="_blank" rel="noopener noreferrer">Download Zynvo</a>
+            </aside>
+          )}
           {activeTab === 'overview' && (
             <div className="rounded-2xl bg-[#111113] border border-zinc-800 p-5 sm:p-6">
               <h2 className="text-xl font-bold text-yellow-400 mb-4">
@@ -2391,14 +2432,14 @@ const Eventid = () => {
 
       {/* Achievement Celebration Modal */}
       <AchievementCelebration
-        isOpen={showCelebration}
+        isOpen={showCelebration && registrationStatus !== 'waitlisted'}
         onClose={() => setShowCelebration(false)}
         eventName={data.EventName || 'Event'}
         status={registrationStatus}
       />
 
       {/* WhatsApp Group Modal */}
-      {showWhatsappModal && data.whatsappLink && (
+      {showWhatsappModal && registrationStatus === 'confirmed' && data.whatsappLink && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
           <div className="bg-[#0B0B0B] border border-gray-800 rounded-xl p-8 max-w-md w-full mx-4">
             <div className="text-center">
