@@ -27,7 +27,21 @@ export async function generateMetadata({
       description,
       url,
       type: 'website',
-      ...(club.image ? { images: [club.image] } : {}),
+      images: [
+        {
+          url: '/clubs/' + encodeURIComponent(club.id) + '/opengraph-image',
+          width: 1200,
+          height: 630,
+          alt: club.name + ' on Zynvo',
+          type: 'image/png',
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: ['/clubs/' + encodeURIComponent(club.id) + '/opengraph-image'],
     },
   };
 }

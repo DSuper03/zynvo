@@ -16,6 +16,7 @@ import PostHogIdentifyBootstrap from '@/components/PostHogIdentifyBootstrap';
 import WebMcpBootstrap from '@/components/WebMcpBootstrap';
 import { ClerkProvider } from '@clerk/nextjs';
 import { SESSION_RESTORE_SCRIPT } from '@/lib/sessionRestore';
+import { organizationJsonLd } from '@/lib/seo/structuredData';
 
 const geistSans = localFont({
   src: './fonts/GeistVF.woff',
@@ -131,6 +132,12 @@ export default function RootLayout({
         {/* Restore the login session before hydration (see lib/sessionRestore). */}
         <script dangerouslySetInnerHTML={{ __html: SESSION_RESTORE_SCRIPT }} />
         <meta name="google-adsense-account" content="ca-pub-6745473381903668" />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(organizationJsonLd).replace(/</g, '\\u003c'),
+          }}
+        />
       </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased bg-black`}

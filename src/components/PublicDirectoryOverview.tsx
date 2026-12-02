@@ -3,6 +3,8 @@ import { getEventPhase } from '@/lib/eventRegistration';
 import type { PublicClub, PublicEvent } from '@/lib/publicDirectoryData';
 import TextWithLinks from '@/components/TextWithLinks';
 import { descriptionToPlainText } from '@/lib/richDescription';
+import { asWebp } from '@/lib/images';
+import Breadcrumbs from '@/components/seo/Breadcrumbs';
 
 export function publicDate(value?: string) {
   if (!value) return 'To be announced';
@@ -19,9 +21,13 @@ export function PublicEventOverview({ event }: { event: PublicEvent }) {
   const path = '/events/' + event.id;
   return (
     <article className="mx-auto max-w-4xl py-6 text-zinc-200">
-      <Link href="/events" className="text-sm text-yellow-300">
-        All events
-      </Link>
+      <Breadcrumbs
+        items={[
+          { name: 'Home', path: '/' },
+          { name: 'Events', path: '/events' },
+          { name: event.name, path },
+        ]}
+      />
       <p className="mt-6 text-xs uppercase tracking-widest text-zinc-400">
         {event.clubName || 'Campus event'}
       </p>
@@ -46,9 +52,10 @@ export function PublicEventOverview({ event }: { event: PublicEvent }) {
       </dl>
       {event.poster && (
         <img
-          src={event.poster}
+          src={asWebp(event.poster)}
           alt={event.name + ' event poster'}
           loading="lazy"
+          decoding="async"
           className="mb-7 max-h-[36rem] w-full rounded-2xl bg-zinc-950 object-contain"
         />
       )}
@@ -112,15 +119,22 @@ export function PublicClubOverview({
   ];
   return (
     <article className="mx-auto max-w-4xl px-4 py-8 text-zinc-200">
-      <Link href="/clubs" className="text-sm text-yellow-300">
-        All clubs
-      </Link>
+      <Breadcrumbs
+        items={[
+          { name: 'Home', path: '/' },
+          { name: 'Clubs', path: '/clubs' },
+          { name: club.name, path: '/clubs/' + club.id },
+        ]}
+      />
       <div className="mt-6 flex items-start gap-5">
         {club.image && (
           <img
-            src={club.image}
-            alt=""
+            src={asWebp(club.image)}
+            alt={club.name + ' logo'}
+            width={80}
+            height={80}
             loading="lazy"
+            decoding="async"
             className="h-20 w-20 rounded-2xl object-cover"
           />
         )}
@@ -229,6 +243,15 @@ export function PublicDirectoryOverview({
 }) {
   return (
     <section className="mx-auto max-w-6xl py-6 text-zinc-200">
+      <Breadcrumbs
+        items={[
+          { name: 'Home', path: '/' },
+          {
+            name: kind === 'events' ? 'Events' : 'Clubs',
+            path: kind === 'events' ? '/events' : '/clubs',
+          },
+        ]}
+      />
       <p className="text-xs uppercase tracking-widest text-yellow-300">
         Explore Zynvo
       </p>
