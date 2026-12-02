@@ -149,52 +149,6 @@ export default function Home() {
         }}
       />
 
-      {/* Additional structured data for organization */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'Organization',
-            name: 'Zynvo',
-            alternateName: 'Zynvo Social',
-            url: 'https://www.zynvosocial.com',
-            logo: 'https://www.zynvosocial.com/zynvo-new-logo.png',
-            description:
-              'Zynvo is the behavioral layer for campus life—connecting students, clubs, and colleges in one activity loop.',
-            foundingDate: '2026',
-            founders: [
-              {
-                '@type': 'Person',
-                name: 'Anirban Ghosh',
-                jobTitle: 'CEO & Founder',
-              },
-              {
-                '@type': 'Person',
-                name: 'Mohak Chakraborty',
-                jobTitle: 'COO',
-              },
-              {
-                '@type': 'Person',
-                name: 'Swarnendu Ghosh',
-                jobTitle: 'CTO',
-              },
-            ],
-            sameAs: [
-              'https://x.com/Zynvonow',
-              'https://www.linkedin.com/company/dsuper03',
-              'https://www.instagram.com/zynvo.social',
-            ],
-            contactPoint: {
-              '@type': 'ContactPoint',
-              contactType: 'customer service',
-              availableLanguage: 'English',
-              url: 'https://www.zynvosocial.com/contact',
-            },
-          }),
-        }}
-      />
-
       {/* WebSite schema — enables sitelinks search box in Google */}
       <script
         type="application/ld+json"

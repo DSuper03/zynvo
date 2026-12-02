@@ -19,6 +19,8 @@ import { useParams, useRouter } from 'next/navigation';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 import Image from 'next/image';
+import { asWebp } from '@/lib/images';
+import Breadcrumbs from '@/components/seo/Breadcrumbs';
 import {
   Calendar as CalendarIcon,
   MapPin,
@@ -1127,6 +1129,16 @@ const Eventid = () => {
           typeof window !== 'undefined' ? window.location.href : undefined
         }
       />
+      <Breadcrumbs
+        items={[
+          { name: 'Home', path: '/' },
+          { name: 'Events', path: '/events' },
+          {
+            name: data.EventName || 'Event',
+            path: '/events/' + String(params.id || ''),
+          },
+        ]}
+      />
       {/* Back Button */}
       <Link
         href="/events"
@@ -1143,8 +1155,11 @@ const Eventid = () => {
           {data.posterUrl && (
             <div className={`w-full bg-gray-950 flex items-center justify-center ${posterOrientation === 'landscape' ? '' : 'py-4'}`}>
               <img
-                src={data.posterUrl}
-                alt="Event Poster"
+                src={asWebp(data.posterUrl)}
+                alt={`${data.EventName || 'Event'} poster`}
+                loading="eager"
+                fetchPriority="high"
+                decoding="async"
                 onLoad={handlePosterLoad}
                 className={
                   posterOrientation === 'landscape'
@@ -1874,12 +1889,13 @@ const Eventid = () => {
                       >
                         <div className="relative w-14 h-14 rounded-lg overflow-hidden bg-gray-800 flex-shrink-0">
                           <Image
-                            src={
+                            src={asWebp(
                               speaker.profilePic ||
-                              'https://i.pravatar.cc/150?img=11'
-                            }
-                            alt={speaker.name}
+                                'https://i.pravatar.cc/150?img=11'
+                            )}
+                            alt={speaker.name ? `${speaker.name}, speaker` : 'Speaker'}
                             fill
+                            sizes="56px"
                             className="object-cover"
                           />
                         </div>
@@ -2266,8 +2282,10 @@ const Eventid = () => {
             <div className="rounded-2xl bg-[#111113] border border-zinc-800 p-3">
               <div className={`rounded-lg overflow-hidden bg-gray-950 w-full flex items-center justify-center ${posterOrientation === 'portrait' ? 'py-2' : ''}`}>
                 <img
-                  src={data.posterUrl}
-                  alt="Event Poster"
+                  src={asWebp(data.posterUrl)}
+                  alt={`${data.EventName || 'Event'} poster`}
+                  loading="lazy"
+                  decoding="async"
                   className={
                     posterOrientation === 'landscape'
                       ? 'w-full max-h-[320px] object-contain block'

@@ -17,6 +17,7 @@ import { track } from '@/lib/analytics';
 import { eventShareUrl } from '@/lib/eventLinks';
 import { descriptionToPlainText } from '@/lib/richDescription';
 import EventTagChips from '@/components/EventTagChips';
+import { asWebp } from '@/lib/images';
 
 interface EventCardProps {
   events?: eventData[] | null;
@@ -102,8 +103,8 @@ export default function EventCard({
                   aria-label={`View ${event.EventName}`}
                 >
                   <Image
-                    src={event.posterUrl || '/zynvo-new-logo.png'}
-                    alt={event.EventName}
+                    src={asWebp(event.posterUrl || '/zynvo-new-logo.png')}
+                    alt={`${event.EventName} poster`}
                     fill
                     sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
                     className="object-cover"

@@ -1,6 +1,7 @@
 ﻿import type { Metadata } from 'next';
 import Link from 'next/link';
 import EditorialShell from '@/components/EditorialShell';
+import Breadcrumbs from '@/components/seo/Breadcrumbs';
 export const metadata: Metadata = {
   title: 'About Zynvo',
   description:
@@ -11,6 +12,13 @@ export default function AboutPage() {
   return (
     <EditorialShell>
       <article className="mx-auto max-w-3xl space-y-7 text-base leading-8 text-zinc-700">
+        <Breadcrumbs
+          tone="light"
+          items={[
+            { name: 'Home', path: '/' },
+            { name: 'About', path: '/about' },
+          ]}
+        />
         <p className="text-xs font-semibold uppercase tracking-widest text-amber-800">
           About Zynvo
         </p>

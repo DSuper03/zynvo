@@ -7,6 +7,8 @@ import CampusPreviewPlayLink from '@/components/CampusPreviewPlayLink';
 import React, { useState, useEffect, useRef } from 'react';
 import Image from 'next/legacy/image';
 import ClubLogo, { clubLogoSrc } from '@/components/ClubLogo';
+import Breadcrumbs from '@/components/seo/Breadcrumbs';
+import { asWebp } from '@/lib/images';
 import Link from 'next/link';
 import {
   CalendarDays,
@@ -676,6 +678,15 @@ useEffect(() => {
 
   return (
     <div className="min-h-screen bg-[#0c0c0e] w-full h-full pointer-events-auto">
+      <div className="mx-auto max-w-7xl px-4 pt-6">
+        <Breadcrumbs
+          items={[
+            { name: 'Home', path: '/' },
+            { name: 'Clubs', path: '/clubs' },
+            { name: club.name || 'Club', path: '/clubs/' + String(param.id || '') },
+          ]}
+        />
+      </div>
       {/* Hero Section - Compact & Minimalist */}
       <div className="relative w-full bg-[#0c0c0e] pointer-events-auto">
         {/* Compact Header with Club Info */}
@@ -1046,10 +1057,11 @@ useEffect(() => {
                         {/* Event Image - Mobile Optimized */}
                         <div className="relative w-full md:w-80 h-40 sm:h-48 md:h-auto overflow-hidden">
                           <Image
-                            src={eventItem.image || '/pic1.jpg'}
-                            alt={eventItem.title || 'Event Image'}
+                            src={asWebp(eventItem.image || '/pic1.jpg')}
+                            alt={eventItem.title ? `${eventItem.title} poster` : 'Event poster'}
                             width={320}
                             height={200}
+                            loading="lazy"
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                           />
                           <div className="absolute inset-0 bg-gradient-to-t md:bg-gradient-to-r from-black/60 via-transparent to-transparent"></div>
