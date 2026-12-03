@@ -1,6 +1,7 @@
 ﻿import 'server-only';
 import { cache } from 'react';
 import { unstable_cache } from 'next/cache';
+import { getBackendBaseUrl } from './server/backend-origin';
 import {
   publicEvent,
   publicClub,
@@ -8,14 +9,8 @@ import {
   type PublicClub,
 } from './publicDirectoryData';
 
-const base = () => {
-  const value = process.env.BACKEND_BASE_URL;
-  if (!value)
-    throw new Error('BACKEND_BASE_URL is required for public content');
-  return value.replace(/\/$/, '');
-};
 async function json(path: string, revalidate = 3600) {
-  const response = await fetch(base() + path, {
+  const response = await fetch(getBackendBaseUrl() + path, {
     next: { revalidate },
     signal: AbortSignal.timeout(12000),
   });

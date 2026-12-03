@@ -6,10 +6,7 @@ import {
 } from '@/lib/server/posthog-telemetry';
 import { distinctIdFromJwt } from '@/lib/server/server-events';
 import { fetchWithRetry } from '@/lib/server/backend-fetch';
-
-const BACKEND_URL =
-  process.env.BACKEND_BASE_URL ||
-  'https://zynvo-backend-worker.anirbanghosh060.workers.dev';
+import { getBackendBaseUrl } from '@/lib/server/backend-origin';
 
 export async function POST(request: NextRequest) {
   after(() => flushServerTelemetry());
@@ -30,7 +27,7 @@ export async function POST(request: NextRequest) {
     // Signing in only verifies credentials, so repeating it after a dropped
     // connection is safe. (Stale keep-alive connections fail with
     // "fetch failed / other side closed" before any response.)
-    const upstream = await fetchWithRetry(`${BACKEND_URL}/api/v1/user/syncWithClerk`, {
+    const upstream = await fetchWithRetry(`${getBackendBaseUrl()}/api/v1/user/syncWithClerk`, {
       method: 'POST',
       headers: {
         'content-type': request.headers.get('content-type') || 'application/json',
