@@ -7,6 +7,7 @@ import React, {
   useEffect,
   ReactNode,
 } from 'react';
+import { usePathname } from 'next/navigation';
 import axios from 'axios';
 import { toast } from 'sonner';
 import { resetAnalytics } from '@/lib/analytics';
@@ -15,6 +16,8 @@ interface UserData {
   name: string | null;
   profileAvatar: string | null;
 }
+
+const EMPTY_USER: UserData = { name: null, profileAvatar: null };
 
 interface WarmupContextType {
   userData: UserData;
@@ -36,99 +39,86 @@ interface WarmupProviderProps {
 }
 
 export const WarmupProvider: React.FC<WarmupProviderProps> = ({ children }) => {
-  const [userData, setUserData] = useState<UserData>({
-    name: null,
-    profileAvatar: null,
-  });
-  const [loading, setLoading] = useState(true);
-  const [token, setToken] = useState<string | null>(null);
+  const pathname = usePathname();
+  const onAuthPage = pathname === '/auth' || pathname?.startsWith('/auth/');
+  const [token, setToken] = useState<string | null>();
+  const [profile, setProfile] = useState<{ token: string; userData: UserData } | null>(null);
 
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const path = window.location.pathname;
-      if (path.startsWith('/auth')) {
-        setToken(null);
-        setLoading(false);
-        return;
-      }
-
-      const storedToken = localStorage.getItem('token');
-      const hasActiveSession = sessionStorage.getItem('activeSession') === 'true';
-
-      if (!storedToken || !hasActiveSession) {
-        setToken(null);
-        setLoading(false);
-        return;
-      }
-
-      setToken(storedToken);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (!token) {
-      setLoading(false);
-      return;
-    }
-
-    let isMounted = true;
-
-    const clearSession = () => {
-      resetAnalytics('session_expired');
-      localStorage.removeItem('token');
-      sessionStorage.removeItem('activeSession');
-      setToken(null);
-      setUserData({
-        name: null,
-        profileAvatar: null,
-      });
+    const syncSession = () => {
+      const active = sessionStorage.getItem('activeSession') === 'true';
+      setToken(onAuthPage || !active ? null : localStorage.getItem('token'));
     };
+
+    // The root provider stays mounted when sign-in navigates into the app.
+    syncSession();
+    window.addEventListener('storage', syncSession);
+    window.addEventListener('focus', syncSession);
+    return () => {
+      window.removeEventListener('storage', syncSession);
+      window.removeEventListener('focus', syncSession);
+    };
+  }, [pathname, onAuthPage]);
+
+  useEffect(() => {
+    if (!token || onAuthPage) return;
+
+    const controller = new AbortController();
 
     const fetchUserData = async () => {
       try {
         const response = await axios.get<{
           msg: string;
-          data: { name: string; profileAvatar: string };
+          data: UserData;
         }>(
           `/api/v1/user/getSidebarUser`,
           {
+            signal: controller.signal,
             headers: {
               Authorization: `Bearer ${token}`,
             },
           }
         );
 
-        if (isMounted && response && response.status === 200) {
-          setUserData({
-            name: response.data.data.name,
-            profileAvatar: response.data.data.profileAvatar,
-          });
+        if (!controller.signal.aborted) {
+          setProfile({ token, userData: response.data.data });
         }
       } catch (error) {
+        if (controller.signal.aborted) return;
+
         if (axios.isAxiosError(error) && error.response?.status === 401) {
-          if (isMounted) clearSession();
+          // A response for an old session must not log out the new account.
+          const storedToken = localStorage.getItem('token');
+          if (storedToken === token) {
+            resetAnalytics('session_expired');
+            localStorage.removeItem('token');
+            sessionStorage.removeItem('activeSession');
+            setToken(null);
+          } else {
+            setToken(
+              sessionStorage.getItem('activeSession') === 'true'
+                ? storedToken
+                : null
+            );
+          }
+          setProfile(null);
           return;
         }
 
         console.error('Failed to fetch user data', error);
-        if (isMounted) {
-          toast.error('Could not load profile data. Please try again.');
-        }
-      } finally {
-        if (isMounted) setLoading(false);
+        setProfile({ token, userData: EMPTY_USER });
+        toast.error('Could not load profile data. Please try again.');
       }
     };
 
-    fetchUserData();
+    void fetchUserData();
+    return () => controller.abort();
+  }, [token, onAuthPage]);
 
-    return () => {
-      isMounted = false;
-    };
-  }, [token]);
-
+  const currentProfile = profile?.token === token ? profile : null;
   const value = {
-    userData,
-    loading,
+    userData: onAuthPage ? EMPTY_USER : currentProfile?.userData ?? EMPTY_USER,
+    loading: !onAuthPage && token !== null && !currentProfile,
   };
 
   return (
