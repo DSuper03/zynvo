@@ -1,6 +1,7 @@
 'use client';
 
 import { setClubGroup, track } from '@/lib/analytics';
+import { indiaCalendarDate } from '@/lib/eventTime';
 import React, { useEffect, useState, useCallback, use } from 'react';
 import {
   X,
@@ -138,15 +139,6 @@ const CreateEventModal: React.FC<CreateEventModalProps> = ({
       cancelled = true;
     };
   }, [isOpen, token]);
-
-  // Helper function to get today's date in YYYY-MM-DD format
-  const getTodayDateString = () => {
-    const today = new Date();
-    const year = today.getFullYear();
-    const month = String(today.getMonth() + 1).padStart(2, '0');
-    const day = String(today.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
-  };
 
   const isValidEmail = (email: string) =>
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
@@ -488,22 +480,14 @@ const CreateEventModal: React.FC<CreateEventModalProps> = ({
         if (!formData.eventEndDate)
           newErrors.eventEndDate = 'Event end date is required';
 
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
+        const today = indiaCalendarDate();
 
-        if (formData.eventStartDate) {
-          const startDate = new Date(formData.eventStartDate);
-          if (startDate < today) {
-            newErrors.eventStartDate = 'Event start date cannot be in the past';
-          }
+        if (formData.eventStartDate && formData.eventStartDate < today) {
+          newErrors.eventStartDate = 'Event start date cannot be in the past';
         }
 
-        if (formData.applicationStartDate) {
-          const appStartDate = new Date(formData.applicationStartDate);
-          if (appStartDate < today) {
-            newErrors.applicationStartDate =
-              'Application start date cannot be in the past';
-          }
+        if (formData.applicationStartDate && formData.applicationStartDate < today) {
+          newErrors.applicationStartDate = 'Application start date cannot be in the past';
         }
 
         if (formData.eventStartDate && formData.eventEndDate) {
@@ -1784,7 +1768,7 @@ const CreateEventModal: React.FC<CreateEventModalProps> = ({
                           type="date"
                           value={formData.eventStartDate}
                           onChange={handleChange}
-                          min={getTodayDateString()}
+                          min={indiaCalendarDate()}
                           className="w-full bg-gray-800 border border-gray-700 focus:border-yellow-500 text-white pl-10 pr-4 py-2 rounded-lg focus:outline-none"
                         />
                       </div>
@@ -1842,7 +1826,7 @@ const CreateEventModal: React.FC<CreateEventModalProps> = ({
                           type="date"
                           value={formData.applicationStartDate}
                           onChange={handleChange}
-                          min={getTodayDateString()}
+                          min={indiaCalendarDate()}
                           className="w-full bg-gray-800 border border-gray-700 focus:border-yellow-500 text-white pl-10 pr-4 py-2 rounded-lg focus:outline-none"
                         />
                       </div>

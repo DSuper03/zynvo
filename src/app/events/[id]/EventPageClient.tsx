@@ -12,6 +12,7 @@ import {
   respnseUseState,
 } from '@/types/global-Interface';
 import axios, { isAxiosError } from 'axios';
+import { formatEventDate } from '@/lib/eventTime';
 import EventFeedback from './EventFeedback';
 import EventOrganizerTools from './EventOrganizerTools';
 import { PLAY_STORE_URL } from '@/lib/playstore';
@@ -961,18 +962,9 @@ const Eventid = () => {
     return mine.checkedInAt ?? null;
   })();
   const formatDateRange = (start?: string, end?: string) => {
-    if (!start && !end) return 'TBD';
-    const s = start ? new Date(start) : null;
-    const e = end ? new Date(end) : null;
-    const fmt = (d: Date) =>
-      d.toLocaleDateString(undefined, {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-      });
-    if (s && e) return `${fmt(s)} → ${fmt(e)}`;
-    if (s) return fmt(s);
-    return fmt(e as Date);
+    const from = formatEventDate(start);
+    const to = formatEventDate(end);
+    return from && to && from !== to ? from + ' \u2192 ' + to : from || to || 'TBD';
   };
 
   const isOnline = useMemo(

@@ -1,3 +1,5 @@
+import { eventTime } from './eventTime';
+
 ﻿export type EventDateValue = string | Date | null | undefined;
 export type EventRegistrationState =
   | 'open'
@@ -14,38 +16,18 @@ export interface EventRegistrationDates {
   applicationStatus?: string | null;
 }
 
-// Date-only fields represent whole local calendar days. Explicit timestamps retain
-// their exact cutoff; neither form gets an extra day of grace.
-function boundary(value: EventDateValue, endOfDay: boolean): number | null {
-  if (!value) return null;
-  if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value.trim())) {
-    const [year, month, day] = value.trim().split('-').map(Number);
-    const date = new Date(year, month - 1, day);
-    if (
-      date.getFullYear() !== year ||
-      date.getMonth() !== month - 1 ||
-      date.getDate() !== day
-    )
-      return null;
-    if (endOfDay) date.setHours(23, 59, 59, 999);
-    return date.getTime();
-  }
-  const time = new Date(value).getTime();
-  return Number.isFinite(time) ? time : null;
-}
-
 export function getEventRegistrationState(
   event: EventRegistrationDates,
   now = Date.now()
 ): EventRegistrationState {
   if (event.applicationStatus?.trim().toLowerCase() === 'cancelled') return 'cancelled';
-  const end = boundary(event.endDate, true);
-  if (end !== null && now > end) return 'ended';
+  const end = eventTime(event.endDate, 'end');
+  if (end !== null && now >= end) return 'ended';
   const status = event.applicationStatus?.trim().toLowerCase();
   if (status && status !== 'open') return 'closed';
-  const deadline = boundary(event.applicationEndDate, true);
-  if (deadline !== null && now > deadline) return 'closed';
-  const opens = boundary(event.applicationStartDate, false);
+  const deadline = eventTime(event.applicationEndDate, 'end');
+  if (deadline !== null && now >= deadline) return 'closed';
+  const opens = eventTime(event.applicationStartDate, 'start');
   if (opens !== null && now < opens) return 'not-open';
   if (end !== null || deadline !== null || opens !== null || status === 'open')
     return 'open';
@@ -76,9 +58,9 @@ export function getEventPhase(
   event: EventRegistrationDates,
   now = Date.now()
 ): EventPhase {
-  const end = boundary(event.endDate, true);
-  const start = boundary(event.startDate, false);
-  if (end !== null && now > end) return 'past';
+  const end = eventTime(event.endDate, 'end');
+  const start = eventTime(event.startDate, 'start');
+  if (end !== null && now >= end) return 'past';
   if (start !== null && now < start) return 'upcoming';
   if (start !== null && end !== null) return 'active';
   return 'unknown';
