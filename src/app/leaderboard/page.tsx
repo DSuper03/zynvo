@@ -1,4 +1,5 @@
 'use client';
+import CampusPageHeader from '@/components/CampusPageHeader';
 
 import { useState } from 'react';
 import Link from 'next/link';
@@ -169,22 +170,11 @@ export default function LeaderboardPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-1 pb-10 pt-16 text-slate-200 md:px-4 md:pt-2">
-      <header className="mb-6 text-center">
-        <p className="mb-2 flex items-center justify-center gap-2 text-sm font-semibold text-yellow-300">
-          <Trophy size={18} aria-hidden /> Campus leaderboard
-        </p>
-        <h1 className="text-3xl font-bold text-white sm:text-4xl">
-          Top {kind} on campus
-        </h1>
-        <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-slate-300">
-          Ranked by eligible registrations.
-          {period === 'all' ? ' Includes every past event.' : ''}
-        </p>
-      </header>
+      <CampusPageHeader eyebrow="Campus leaderboard" title={<>Campus standouts<span className="text-yellow-400">.</span></>} description={<>Top {kind}, ranked by eligible registrations.{period === 'all' ? ' Includes every past event.' : ''}</>} />
 
       <div className="mb-8 flex flex-wrap items-center justify-center gap-3">
         <div
-          className="flex gap-1 rounded-2xl bg-slate-900 p-1"
+          className="flex gap-1 rounded-2xl bg-[#111113] p-1"
           role="group"
           aria-label="Ranked category"
         >
@@ -204,7 +194,7 @@ export default function LeaderboardPage() {
           ))}
         </div>
         <div
-          className="flex gap-1 rounded-2xl bg-slate-900 p-1"
+          className="flex gap-1 rounded-2xl bg-[#111113] p-1"
           role="group"
           aria-label="Ranking period"
         >
@@ -241,7 +231,7 @@ export default function LeaderboardPage() {
       {isPending ? (
         <p
           role="status"
-          className="rounded-2xl border border-slate-800 p-10 text-center"
+          className="rounded-2xl border border-zinc-800 p-10 text-center"
         >
           Loading rankings…
         </p>
@@ -262,7 +252,7 @@ export default function LeaderboardPage() {
       ) : (
         data &&
         (data.entries.length === 0 ? (
-          <div className="rounded-2xl border border-slate-800 p-10 text-center">
+          <div className="rounded-2xl border border-zinc-800 p-10 text-center">
             <h2 className="text-lg font-semibold text-white">No rankings yet</h2>
             <p className="mt-2 text-sm text-slate-300">
               No eligible registrations in this period. Try “All time”.
@@ -273,7 +263,7 @@ export default function LeaderboardPage() {
             {podium.length > 0 && <Podium entries={podium} kind={kind} />}
 
             {rest.length > 0 && (
-              <ol className="divide-y divide-slate-800 overflow-hidden rounded-2xl border border-slate-800 bg-slate-900">
+              <ol className="divide-y divide-slate-800 overflow-hidden rounded-2xl border border-zinc-800 bg-[#111113]">
                 {rest.map((entry) => (
                   <li key={entry.id}>
                     <Link

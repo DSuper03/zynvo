@@ -515,3 +515,13 @@
 .animate-particle {
   animation: particle 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
+
+/* Keep optional motion calm for visitors who request reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

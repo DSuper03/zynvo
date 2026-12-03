@@ -156,22 +156,23 @@ export default function AttendeesTable({
       </div>
 
       <div
-        className={`overflow-auto max-h-[70vh] rounded-lg border border-gray-800 transition-opacity ${isFetching ? 'opacity-60' : ''}`}
+        className={`overflow-auto max-h-[70vh] rounded-xl border border-zinc-700 transition-opacity ${isFetching ? 'opacity-60' : ''}`}
       >
         <table className="min-w-full border-separate border-spacing-0">
+          <caption className="sr-only">Event attendees and registration details</caption>
           <thead className="sticky top-0 z-20">
             <tr>
-              <th className={`${th} sticky left-0 z-30 w-12`}>#</th>
-              <th className={`${th} sticky left-12 z-30`}>Name</th>
-              <th className={th}>Email</th>
-              <th className={th}>College</th>
-              <th className={th}>Course</th>
-              <th className={th}>Year</th>
-              <th className={th}>Joined At</th>
-              <th className={th}>Pass ID</th>
-              {isPaid && <th className={th}>Payment Status</th>}
-              {isPaid && <th className={th}>Payment Screenshot</th>}
-              <th className={th}>Checked In</th>
+              <th scope="col" className={`${th} sticky left-0 z-30 w-12`}>#</th>
+              <th scope="col" className={`${th} sticky left-12 z-30`}>Name</th>
+              <th scope="col" className={th}>Email</th>
+              <th scope="col" className={th}>College</th>
+              <th scope="col" className={th}>Course</th>
+              <th scope="col" className={th}>Year</th>
+              <th scope="col" className={th}>Joined At</th>
+              <th scope="col" className={th}>Pass ID</th>
+              {isPaid && <th scope="col" className={th}>Payment Status</th>}
+              {isPaid && <th scope="col" className={th}>Payment Screenshot</th>}
+              <th scope="col" className={th}>Checked In</th>
               {questionLabels.map((label) => (
                 <th key={label} className={th} title={label}>
                   <span className="inline-block max-w-[16rem] truncate align-bottom">{label}</span>

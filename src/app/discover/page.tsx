@@ -1,4 +1,5 @@
 'use client';
+import CampusPageHeader from '@/components/CampusPageHeader';
 import DiscoverCampusPreviews from '@/components/DiscoverCampusPreviews';
 import axios from 'axios';
 import React, { useEffect, useState, useRef, useCallback } from 'react';
@@ -361,6 +362,7 @@ export default function Feed() {
   return (
     <div className="min-h-screen w-full bg-transparent overflow-y-auto">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
+        <CampusPageHeader eyebrow="Around campus" title="The campus edit." description="People, ideas, and moments worth being part of." />
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-6">
           {/* Column 1-2: Main Content */}
           <div className="lg:col-span-2 space-y-4 sm:space-y-6">
@@ -409,7 +411,7 @@ export default function Feed() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Get Zynvo on Google Play"
-              className="hidden lg:block overflow-hidden rounded-2xl border border-yellow-500/25 shadow-lg shadow-black/30 transition hover:-translate-y-1 hover:border-yellow-400/50"
+              className="hidden lg:block overflow-hidden rounded-2xl border border-yellow-500/25 shadow-lg shadow-black/30 transition-colors hover:border-zinc-500"
             >
               <Image
                 src={PLAY_STORE_PROMO.wide}
@@ -478,7 +480,7 @@ export default function Feed() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Get Zynvo on Google Play"
-              className="lg:hidden block overflow-hidden rounded-2xl border border-yellow-500/25 shadow-lg shadow-black/30 transition hover:-translate-y-1 hover:border-yellow-400/50"
+              className="lg:hidden block overflow-hidden rounded-2xl border border-yellow-500/25 shadow-lg shadow-black/30 transition-colors hover:border-zinc-500"
             >
               <Image
                 src={PLAY_STORE_PROMO.wideAlt}
@@ -566,7 +568,7 @@ export default function Feed() {
           {/* Column 3: Event masonry sidebar */}
           <aside className="hidden lg:block">
             <div className="sticky top-6 max-h-[calc(100vh-3rem)] overflow-y-auto pr-1 scrollbar-thin">
-              <div className="mb-4 rounded-2xl border border-yellow-500/15 bg-gradient-to-br from-yellow-500/10 via-gray-900/70 to-black/70 p-4 shadow-xl shadow-black/30">
+              <div className="mb-4 rounded-2xl border border-zinc-800 bg-[#111113] p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.24em] text-yellow-400/80">
@@ -574,10 +576,10 @@ export default function Feed() {
                       Discover events
                     </p>
                     <h2 className="mt-2 text-xl font-semibold leading-tight text-white">
-                      Pinterest-style picks for your campus week
+                      Your week, looking good.
                     </h2>
                     <p className="mt-2 text-sm leading-relaxed text-gray-400">
-                      Scroll through fresh event ideas, posters, and meetups
+                      Discover events, new ideas, and meetups
                       without leaving the feed.
                     </p>
                   </div>

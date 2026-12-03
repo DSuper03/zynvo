@@ -17,6 +17,7 @@ import { FaUsers } from 'react-icons/fa';
 import { useWarmup } from './WarmupProvider';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/context/authContex';
+import NavigationSearch from './NavigationSearch';
 
 interface SidebarProps {
   isOpen?: boolean;
@@ -60,7 +61,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = true, onClose }) => {
   return (
     <aside
       className={cn(
-        'group relative z-30 h-full min-h-screen shrink-0 border-r border-zinc-900 bg-[#050505] text-white transition-all duration-300 ease-in-out',
+        'relative z-30 h-full min-h-screen shrink-0 border-r border-zinc-800/70 bg-[#09090b] text-white transition-[width] duration-150 motion-reduce:transition-none',
         isOpen ? 'w-56' : 'w-16'
       )}
       aria-label="Primary navigation"
@@ -91,9 +92,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = true, onClose }) => {
                 <p className="truncate text-sm font-bold tracking-tight text-white">
                   Zynvo
                 </p>
-                <p className="truncate text-[11px] text-zinc-500">
-                  Campus OS
-                </p>
+                <p className="truncate text-[11px] text-zinc-500">Campus OS</p>
               </div>
             )}
           </Link>
@@ -142,7 +141,10 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = true, onClose }) => {
           </Link>
         </div>
 
-        <nav className="relative flex-1 space-y-0.5 overflow-y-auto px-2.5 py-1 scrollbar-thin">
+        <div className="px-2.5 pb-4">
+          <NavigationSearch compact={!showText} onNavigate={onClose} />
+        </div>
+        <nav className="relative flex-1 space-y-1 overflow-y-auto px-2.5 py-1 scrollbar-thin">
           {showText && (
             <p className="px-2.5 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-600">
               Navigate
@@ -161,10 +163,10 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = true, onClose }) => {
                 title={!showText ? item.label : undefined}
                 aria-current={isActive ? 'page' : undefined}
                 className={cn(
-                  'relative flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-zinc-500 transition duration-200 hover:bg-zinc-900 hover:text-zinc-100',
+                  'group relative flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-zinc-400 transition-colors duration-150 hover:bg-zinc-900 hover:text-zinc-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-yellow-400',
                   !isOpen && 'justify-center px-0',
                   isActive &&
-                    'bg-zinc-900 text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.04)]',
+                    'bg-yellow-400/[0.08] text-yellow-100 shadow-[inset_0_0_0_1px_rgba(250,204,21,0.12)]',
                   item.accent && !isActive && 'text-zinc-300'
                 )}
               >
@@ -218,7 +220,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = true, onClose }) => {
                 {item.icon}
               </span>
               {showText && (
-                <span className="truncate text-sm font-medium">{item.label}</span>
+                <span className="truncate text-sm font-medium">
+                  {item.label}
+                </span>
               )}
             </Link>
           ))}

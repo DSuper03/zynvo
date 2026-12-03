@@ -464,7 +464,7 @@ const ClubMapPage = () => {
       zoom: 14.8,
       pitch: 48,
       bearing: map.getBearing(),
-      duration: 750,
+      duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 350,
       essential: true,
     });
   }, [mapReady, selectedClub]);
@@ -482,7 +482,7 @@ const ClubMapPage = () => {
       zoom: 11,
       pitch: 42,
       bearing: -26,
-      duration: 750,
+      duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 350,
       essential: true,
     });
   };
@@ -507,12 +507,12 @@ const ClubMapPage = () => {
 
             <div>
               <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
-                College Club Map
+                Find your corner of campus.
               </h1>
               <p className="mt-2 max-w-xl text-sm leading-6 text-zinc-400">
-                Search college club hubs, compare nearby clusters, and jump
+                Explore club hubs, compare nearby clusters, and jump
                 straight to a campus location — tilt and drag the map to explore
-                campuses in 3D.
+                campus locations.
               </p>
             </div>
 

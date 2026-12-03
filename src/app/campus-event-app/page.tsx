@@ -18,9 +18,9 @@ export const metadata: Metadata = {
     title: 'Campus Event App | Zynvo',
     description:
       'Discover and promote college events in one campus-native app.',
-    url: 'https://zynvosocial.com/campus-event-app',
+    url: 'https://www.zynvosocial.com/campus-event-app',
   },
-  alternates: { canonical: 'https://zynvosocial.com/campus-event-app' },
+  alternates: { canonical: 'https://www.zynvosocial.com/campus-event-app' },
 };
 
 export default function CampusEventAppPage() {
@@ -37,7 +37,7 @@ export default function CampusEventAppPage() {
           offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' },
           description:
             'Campus event app for students and clubs—discover, RSVP, and promote college events in one place.',
-          url: 'https://zynvosocial.com/campus-event-app',
+          url: 'https://www.zynvosocial.com/campus-event-app',
         }}
       />
       <AudienceLanding

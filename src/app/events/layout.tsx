@@ -8,7 +8,6 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-
   return (
     <div className="flex flex-col md:flex-row h-screen bg-black">
       {/* Sidebar - hidden on mobile, visible on desktop */}
@@ -19,8 +18,8 @@ export default function RootLayout({
       {/* Main content area - takes remaining width */}
       <main
         className={`
-          flex-1 overflow-auto p-4 md:p-6 
-          bg-gradient-to-br from-black to-gray-900
+          flex-1 overflow-auto p-4 md:p-6
+          min-w-0 bg-[#0c0c0e]
           pb-24 md:pb-6 /* Add padding-bottom for mobile to avoid content behind the tab bar */
         `}
       >

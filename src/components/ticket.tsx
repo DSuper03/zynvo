@@ -1,5 +1,5 @@
-import { AnyARecord } from 'dns';
-import Image from 'next/image';
+
+
 
 type EventBadgeProps = {
 
@@ -11,7 +11,7 @@ type EventBadgeProps = {
   qrCodeImage?: string;
   isQrLoading?: boolean;
   onQrClick?: () => void;
-  status?: 'upcoming' | 'active' | 'past';
+  status?: 'upcoming' | 'active' | 'past' | 'unknown';
   attendeeName?: string;
   attendeeCollege?: string;
   /** Whether an organiser has scanned this pass. Omit when it isn't known. */
@@ -27,12 +27,13 @@ const EventBadgeCard: React.FC<EventBadgeProps> = ({
   qrCodeImage,
   isQrLoading = false,
   onQrClick,
-  status = 'upcoming',
+  status = 'unknown',
   attendeeName,
   attendeeCollege,
   checkInState,
 }) => {
   const badgeStyles: Record<NonNullable<EventBadgeProps['status']>, { label: string; color: string; bg: string }> = {
+    unknown: { label: 'Status unavailable', color: 'text-gray-300', bg: 'bg-gray-500/10' },
     upcoming: { label: 'Upcoming', color: 'text-yellow-300', bg: 'bg-yellow-500/10' },
     active: { label: 'Active', color: 'text-green-300', bg: 'bg-green-500/10' },
     past: { label: 'Past', color: 'text-gray-300', bg: 'bg-gray-500/10' },
@@ -46,9 +47,9 @@ const EventBadgeCard: React.FC<EventBadgeProps> = ({
 
   return (
     <div className="flex items-center justify-center">
-      <div className="relative w-[320px] rounded-3xl bg-gradient-to-b from-black to-[#111] text-white shadow-2xl overflow-hidden ring-2 ring-yellow-500/40">
+      <div className="relative w-full max-w-[340px] rounded-2xl border border-zinc-700 bg-[#111113] text-white overflow-hidden">
         {/* Accent bar */}
-        <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-yellow-400 via-yellow-300 to-yellow-500" />
+        <div className="absolute inset-x-0 top-0 h-1 bg-yellow-400" />
 
         {/* Header */}
         <div className="px-5 pt-6 pb-4 flex items-center justify-between">
@@ -58,12 +59,12 @@ const EventBadgeCard: React.FC<EventBadgeProps> = ({
             </div>
             <div>
               <div className="text-xs uppercase tracking-[0.2em] text-yellow-200">
-                Zynvo Pass
+                Zynvo / Entry pass
               </div>
               <div className="text-lg font-semibold text-white">{clubName}</div>
             </div>
           </div>
-          <span className={`px-3 py-1 text-xs font-semibold rounded-full border border-white/10 ${tone.bg} ${tone.color}`}>
+          <span role="status" className={`shrink-0 px-3 py-1 text-xs font-semibold rounded-full border border-white/10 ${tone.bg} ${tone.color}`}>
             {tone.label}
           </span>
         </div>
@@ -75,7 +76,7 @@ const EventBadgeCard: React.FC<EventBadgeProps> = ({
             <div className="text-sm text-gray-300">{eventTimings}</div>
           </div>
 
-          <div className="rounded-2xl bg-[#0c0c0c] border border-white/5 p-3 flex items-center justify-between">
+          <div className="rounded-xl border-y border-dashed border-zinc-600 py-5 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               {profileImage && (
                 <div className="relative h-12 w-12 rounded-xl overflow-hidden ring-2 ring-yellow-400/70 shadow-lg">
@@ -121,7 +122,7 @@ const EventBadgeCard: React.FC<EventBadgeProps> = ({
             </div>
             <div className="bg-white/5 border border-white/10 rounded-xl p-3">
               <div className="text-yellow-200 font-semibold text-[11px]">Status</div>
-              <div className="text-base font-semibold mt-1 text-white">{tone.label}</div>
+              <div className="text-base font-semibold mt-1 text-white">{badgeStyles[status].label}</div>
             </div>
           </div>
         </div>

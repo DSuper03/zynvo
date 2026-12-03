@@ -12,6 +12,8 @@ import { Button } from './ui/button';
 import { FaInstagramSquare, FaGooglePlay } from 'react-icons/fa';
 import { PLAY_STORE_URL, PLAY_STORE_PROMO } from '@/lib/playstore';
 import Image from 'next/image';
+import Link from 'next/link';
+import Breadcrumbs from '@/components/seo/Breadcrumbs';
 
 const ContactSection = () => {
   const [formState, setFormState] = useState({
@@ -63,6 +65,12 @@ const ContactSection = () => {
       <LandingHeader />
       <BackgroundElements />
       <div className="container mx-auto px-4 lg:px-8 py-12">
+        <Breadcrumbs
+          items={[
+            { name: 'Home', path: '/' },
+            { name: 'Contact', path: '/contact' },
+          ]}
+        />
         {/* Header Section */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -240,9 +248,17 @@ const ContactSection = () => {
               )}
               {submitStatus === 'error' && (
                 <p className="text-red-400 text-center">
-                  Failed to send message. Please try again.
+                  Failed to send message. Please try again, or email zynvosocial@gmail.com.
                 </p>
               )}
+              <p className="text-center text-sm text-gray-400">
+                We use your message to reply. Read how we handle personal
+                information in the{' '}
+                <Link href="/privacy" className="text-yellow-400 hover:underline">
+                  privacy policy
+                </Link>
+                .
+              </p>
             </form>
           </motion.div>
         </div>

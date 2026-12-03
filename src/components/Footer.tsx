@@ -40,6 +40,8 @@ const productLinks = [
   { label: "Get the App", href: APP_DOWNLOAD_PATH },
 ];
 const resourceLinks = [
+  { label: "Campus Guides", href: "/guides" },
+  { label: "About Zynvo", href: "/about" },
   { label: "FAQ", href: "/faq" },
   { label: "Open Roles", href: "/#open-roles" },
   { label: "Founders", href: "/founders" },
@@ -293,7 +295,7 @@ export default function FooterWithSocial() {
         {/* ── Bottom bar ── */}
         <div style={{ marginTop:48, borderTop:"1.5px solid rgba(251,191,36,0.5)", background:"rgba(0,0,0,0.06)" }}>
           <div style={{ maxWidth:1060, margin:"0 auto", padding:"14px 24px", display:"flex", flexWrap:"wrap", alignItems:"center", justifyContent:"space-between", gap:12 }}>
-            <p style={{ fontSize:13, color:"#78350f", fontWeight:700 }}>© 2025 Zynvosocial. All rights reserved.</p>
+            <p style={{ fontSize:13, color:"#78350f", fontWeight:700 }}>© {new Date().getFullYear()} Zynvosocial. All rights reserved.</p>
             <div style={{ display:"flex", gap:20 }}>
               {[
                 { label: "Privacy Policy", href: "/privacy" },

@@ -16,6 +16,7 @@ import PostHogIdentifyBootstrap from '@/components/PostHogIdentifyBootstrap';
 import WebMcpBootstrap from '@/components/WebMcpBootstrap';
 import { ClerkProvider } from '@clerk/nextjs';
 import { SESSION_RESTORE_SCRIPT } from '@/lib/sessionRestore';
+import { organizationJsonLd } from '@/lib/seo/structuredData';
 
 const geistSans = localFont({
   src: './fonts/GeistVF.woff',
@@ -29,7 +30,7 @@ const geistMono = localFont({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'https://zynvosocial.com'),
+  metadataBase: new URL('https://www.zynvosocial.com'),
   title:
     'Zynvo — Campus Events, Club Management & Student Engagement',
   description:
@@ -53,7 +54,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'en_IN',
-    url: 'https://zynvosocial.com',
+    url: 'https://www.zynvosocial.com',
     siteName: 'Zynvo',
     title: 'Zynvo — Behavioral Layer for Campus Life',
     description:
@@ -130,11 +131,12 @@ export default function RootLayout({
       <head>
         {/* Restore the login session before hydration (see lib/sessionRestore). */}
         <script dangerouslySetInnerHTML={{ __html: SESSION_RESTORE_SCRIPT }} />
-        <Script
-          async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6745473381903668"
-          crossOrigin="anonymous"
-          strategy="afterInteractive"
+        <meta name="google-adsense-account" content="ca-pub-6745473381903668" />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(organizationJsonLd).replace(/</g, '\\u003c'),
+          }}
         />
       </head>
       <body
