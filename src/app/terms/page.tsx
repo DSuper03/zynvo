@@ -1,5 +1,9 @@
 import { NextPage } from 'next';
 
+export const metadata = {
+  alternates: { canonical: '/terms' },
+};
+
 const TermsPage: NextPage = () => {
   return (
     <div className="min-h-screen bg-gray-900 text-white">
