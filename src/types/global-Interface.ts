@@ -7,6 +7,7 @@ export type EventMode = 'online' | 'offline' | 'hybrid';
 export type Eventtype =
   | 'hackathon'
   | 'workshop'
+  | 'induction'
   | 'conference'
   | 'competition'
   | 'cultural'
@@ -56,6 +57,7 @@ export interface EventFormData {
   paymentAmount?: number; // Payment amount required for event
   maxParticipants?: number | ''; // Max participation limit (optional)
   customQuestions?: CustomQuestion[];
+  tags?: string[]; // short labels, max 5 (see lib/eventTags)
 }
 
 // this is used in clubs/id/page.tsx where events of colleges are listed
@@ -79,6 +81,7 @@ export interface EventType {
   prizes?: string;
   startDate?: string;
   endDate?: string;
+  applicationStatus?: string;
   applicationStartDate?: string;
   applicationEndDate?: string;
   collegeStudentsOnly?: boolean;
@@ -175,6 +178,17 @@ export interface Club {
   events: Event[];
 }
 
+export interface ClubMembership {
+  clubId: string;
+  joinedAt: string;
+  club: {
+    id: string;
+    name: string;
+    collegeName: string;
+    profilePicUrl: string | null;
+  };
+}
+
 // dashboard and user info ------------------------------------------------------------------------------------------
 export interface User {
   id: string;
@@ -188,8 +202,9 @@ export interface User {
   expiryToken: number;
   ValidFor: number;
   isVerified?: boolean;
-  clubName?: string;
-  clubId?: string;
+  clubName?: string | null;
+  clubId?: string | null;
+  clubMemberships?: ClubMembership[];
   eventAttended: UserEvent[];
   club?: Club;
   CreatePost: CreatePost[];
@@ -273,6 +288,7 @@ export interface Response {
 // used in clubs/id
 export interface EventResponse {
   event: {
+    applicationStatus?: string;
     id: string;
     EventName: string;
     clubName: string;
@@ -435,6 +451,7 @@ export interface Attendee {
 // all-events response ,  saare venets show krne wala page
 export interface eventData {
   attendees: Attendee[];
+  tags?: string[];
   description: string;
   id: string;
   clubName: string;
@@ -459,6 +476,7 @@ export interface respnseUseState {
   EventName: string;
   description: string;
   EventMode: string;
+  EventType?: string;
   startDate: any;
   endDate: any;
   prizes?: string;
@@ -466,16 +484,32 @@ export interface respnseUseState {
   contactPhone: string;
   university: string;
   venue?: string;
+  Venue?: string;
+  tagline?: string;
+  TeamSize?: number;
   collegeStudentsOnly: boolean;
+  coreTeamOnly?: boolean;
   applicationStatus: string;
+  applicationStartDate?: string;
+  applicationEndDate?: string;
   posterUrl?: string;
   eventHeader?: string;
   whatsappLink?: string;
   eventWebsite?: string;
+  EventUrl?: string;
   form?: string;
+  Form?: string;
+  registrationForm?: string;
+  link1?: string;
+  link2?: string;
+  link3?: string;
   isPaidEvent?: boolean;
+  isPaid?: boolean;
   paymentQRCode?: string;
+  qrCodeUrl?: string;
   paymentAmount?: number;
+  Fees?: string;
+  participationFee?: boolean;
   acceptanceBased?: boolean;
   maxParticipants?: number;
   customQuestions?: CustomQuestion[];
@@ -522,10 +556,13 @@ export interface EventByIdResponse {
     EventName: string;
     description: string;
     prizes: string;
+    tagline?: string;
     TeamSize: number;
     Venue: string;
     EventUrl?: string;
     applicationStatus: 'open' | 'closed';
+    applicationStartDate?: string;
+    applicationEndDate?: string;
     clubName: string;
     clubId: string;
     university: string;
@@ -533,7 +570,12 @@ export interface EventByIdResponse {
     startDate: string;
     endDate?: string;
     collegeStudentsOnly: boolean;
+    coreTeamOnly?: boolean;
     participationFee: boolean;
+    Fees?: string;
+    link1?: string;
+    link2?: string;
+    link3?: string;
     contactEmail: string;
     contactPhone: string;
     whatsappLink?: string; // Optional WhatsApp group link

@@ -20,7 +20,7 @@ export default function RootLayout({
       {/* Main content area - takes remaining width */}
       <main
         className={`
-          flex-1 overflow-auto p-4 md:p-6 
+          min-w-0 flex-1 overflow-auto p-4 md:p-6
           bg-black
           pb-24 md:pb-6 /* Add padding-bottom for mobile to avoid content behind the tab bar */
         `}

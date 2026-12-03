@@ -11,10 +11,13 @@ import {
   LogOut,
   Trophy,
   MapPinned,
+  Sparkles,
 } from 'lucide-react';
 import { FaUsers } from 'react-icons/fa';
 import { useWarmup } from './WarmupProvider';
 import { cn } from '@/lib/utils';
+import { useAuth } from '@/context/authContex';
+import NavigationSearch from './NavigationSearch';
 
 interface SidebarProps {
   isOpen?: boolean;
@@ -28,12 +31,12 @@ type SidebarMenuItem = {
   accent?: boolean;
 };
 
-const ZYNVO_LOGO_URL =
-  'https://ik.imagekit.io/3toclb9et/2.png?updatedAt=1759691211226&v=3';
+const ZYNVO_LOGO_URL = '/zynvo-new-logo.png';
 
 export const Sidebar: React.FC<SidebarProps> = ({ isOpen = true, onClose }) => {
   const pathname = usePathname();
   const { userData, loading } = useWarmup();
+  const { hardLogout } = useAuth();
   const { name, profileAvatar: profile } = userData;
 
   const menuItems: SidebarMenuItem[] = [
@@ -44,6 +47,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = true, onClose }) => {
     // { icon: <FaBahai size={20} />, label: 'AI', href: '/ai', accent: true },
     // { icon: <MapPinCheck size={22} />, label: 'Campus Map', href: '/cmap' },
     { icon: <MapPinned size={22} />, label: 'Club Map', href: '/club-map' },
+    { icon: <Sparkles size={22} />, label: 'Brands', href: '/brands' },
     { icon: <Trophy size={22} />, label: 'Leaderboard', href: '/leaderboard' },
     { icon: <User size={22} />, label: 'Profile', href: '/dashboard' },
   ];
@@ -57,7 +61,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = true, onClose }) => {
   return (
     <aside
       className={cn(
-        'group relative z-30 h-full min-h-screen shrink-0 border-r border-zinc-900 bg-[#050505] text-white transition-all duration-300 ease-in-out',
+        'relative z-30 h-full min-h-screen shrink-0 border-r border-zinc-800/70 bg-[#09090b] text-white transition-[width] duration-150 motion-reduce:transition-none',
         isOpen ? 'w-56' : 'w-16'
       )}
       aria-label="Primary navigation"
@@ -88,9 +92,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = true, onClose }) => {
                 <p className="truncate text-sm font-bold tracking-tight text-white">
                   Zynvo
                 </p>
-                <p className="truncate text-[11px] text-zinc-500">
-                  Campus OS
-                </p>
+                <p className="truncate text-[11px] text-zinc-500">Campus OS</p>
               </div>
             )}
           </Link>
@@ -139,7 +141,10 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = true, onClose }) => {
           </Link>
         </div>
 
-        <nav className="relative flex-1 space-y-0.5 overflow-y-auto px-2.5 py-1 scrollbar-thin">
+        <div className="px-2.5 pb-4">
+          <NavigationSearch compact={!showText} onNavigate={onClose} />
+        </div>
+        <nav className="relative flex-1 space-y-1 overflow-y-auto px-2.5 py-1 scrollbar-thin">
           {showText && (
             <p className="px-2.5 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-600">
               Navigate
@@ -158,10 +163,10 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = true, onClose }) => {
                 title={!showText ? item.label : undefined}
                 aria-current={isActive ? 'page' : undefined}
                 className={cn(
-                  'relative flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-zinc-500 transition duration-200 hover:bg-zinc-900 hover:text-zinc-100',
+                  'group relative flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-zinc-400 transition-colors duration-150 hover:bg-zinc-900 hover:text-zinc-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-yellow-400',
                   !isOpen && 'justify-center px-0',
                   isActive &&
-                    'bg-zinc-900 text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.04)]',
+                    'bg-yellow-400/[0.08] text-yellow-100 shadow-[inset_0_0_0_1px_rgba(250,204,21,0.12)]',
                   item.accent && !isActive && 'text-zinc-300'
                 )}
               >
@@ -183,9 +188,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = true, onClose }) => {
                     {item.label}
                   </span>
                 )}
-                {showText && item.accent && (
-                  <span className="rounded-full bg-zinc-800 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-zinc-400">
-                    AI
+                {showText && item.label === 'Brands' && (
+                  <span className="rounded-full bg-yellow-500/20 border border-yellow-500/30 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-yellow-400">
+                    NEW
                   </span>
                 )}
               </Link>
@@ -204,8 +209,10 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = true, onClose }) => {
                 !isOpen && 'justify-center px-0'
               )}
               onClick={() => {
-                sessionStorage.removeItem('activeSession');
+                // Real logout: the session is now restored from the stored
+                // token on every visit, so the token must go too.
                 sessionStorage.removeItem('founder');
+                void hardLogout();
                 onClose?.();
               }}
             >
@@ -213,7 +220,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = true, onClose }) => {
                 {item.icon}
               </span>
               {showText && (
-                <span className="truncate text-sm font-medium">{item.label}</span>
+                <span className="truncate text-sm font-medium">
+                  {item.label}
+                </span>
               )}
             </Link>
           ))}

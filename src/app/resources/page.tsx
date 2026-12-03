@@ -1,4 +1,5 @@
 'use client';
+import CampusPageHeader from '@/components/CampusPageHeader';
 import React, { useState } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -33,18 +34,16 @@ const ResourcesPage = () => {
 
   return (
     <div className="min-h-screen bg-transparent py-10 px-4">
-      <h1 className="text-3xl font-bold text-yellow-400 mb-8 text-center">
-        Zynvo Tutorials & Resources
-      </h1>
+      <div className="mx-auto max-w-6xl"><CampusPageHeader eyebrow="The campus toolkit" title="A little help getting started." description="Guides to finding your people and bringing your campus plans to life." /></div>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto">
         {tutorials.map((tutorial, idx) => (
           <Card
             key={tutorial.name}
-            className="bg-gray-900 border-yellow-500/30 hover:border-yellow-500/60 transition-colors shadow-lg cursor-pointer"
+            className="bg-[#111113] border-zinc-800 hover:border-zinc-600 rounded-2xl transition-colors cursor-pointer"
             onClick={() => setOpenIndex(idx)}
           >
             <CardHeader>
-              <CardTitle className="text-yellow-400 text-lg">
+              <CardTitle className="text-zinc-100 text-lg">
                 {tutorial.name}
               </CardTitle>
             </CardHeader>

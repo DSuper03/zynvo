@@ -1,4 +1,5 @@
-'use client';
+import type { Metadata } from 'next';
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 import { Sidebar } from '@/components/Sidebar';
 import MobileTabBar from '@/components/MobileTabBar';
@@ -19,8 +20,8 @@ export default function RootLayout({
       {/* Main content area - takes remaining width */}
       <main
         className={`
-          flex-1 overflow-auto p-4 md:p-6 
-          bg-black
+          min-w-0 flex-1 overflow-auto p-4 md:p-6
+          bg-[#0c0c0e]
           pb-24 md:pb-6 /* Add padding-bottom for mobile to avoid content behind the tab bar */
         `}
       >

@@ -1,20 +1,36 @@
 'use client';
+import CampusPageHeader from '@/components/CampusPageHeader';
+import DiscoverCampusPreviews from '@/components/DiscoverCampusPreviews';
 import axios from 'axios';
 import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
-import { CalendarDays, Flame, MapPin, MessageCircle, PenSquare, Sparkles, X } from 'lucide-react';
+import {
+  CalendarDays,
+  Flame,
+  MapPin,
+  MessageCircle,
+  Download,
+  PenSquare,
+  Sparkles,
+  X,
+} from 'lucide-react';
 
 import CreatePostButton from './components/CreatePostButton';
-import CreatePostModal from './components/CreatePostModal';
 import { PostData } from '@/types/global-Interface';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { setPostCache } from '@/lib/postCache';
 import ProfileHeaderCompact from '@/components/ProfileHeaderCompact';
 import { NotificationDropdown } from '@/components/notifications';
-import { EmptyState, ErrorState, FeedPostSkeleton } from '@/components/feedback';
+import {
+  EmptyState,
+  ErrorState,
+  FeedPostSkeleton,
+} from '@/components/feedback';
 import { FeedPostCard } from '@/components/discover/FeedPostCard';
+import { PLAY_STORE_URL, PLAY_STORE_PROMO } from '@/lib/playstore';
+import { track } from '@/lib/analytics';
 
 interface ApiResponse {
   msg: string;
@@ -37,7 +53,8 @@ const discoverEventPins: DiscoverEventPin[] = [
     category: 'Cultural',
     date: 'Jun 04',
     location: 'Main Auditorium',
-    image: 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?q=80&w=900&auto=format&fit=crop',
+    image:
+      'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?q=80&w=900&auto=format&fit=crop',
     heightClass: 'h-64',
     accent: 'from-pink-500/80 via-purple-500/40',
   },
@@ -46,7 +63,8 @@ const discoverEventPins: DiscoverEventPin[] = [
     category: 'Hackathon',
     date: 'Jun 08',
     location: 'Innovation Lab',
-    image: 'https://images.unsplash.com/photo-1519389950473-47ba0277781c?q=80&w=900&auto=format&fit=crop',
+    image:
+      'https://images.unsplash.com/photo-1519389950473-47ba0277781c?q=80&w=900&auto=format&fit=crop',
     heightClass: 'h-80',
     accent: 'from-cyan-500/80 via-blue-500/40',
   },
@@ -55,7 +73,8 @@ const discoverEventPins: DiscoverEventPin[] = [
     category: 'Meetup',
     date: 'Jun 10',
     location: 'Cafe Court',
-    image: 'https://images.unsplash.com/photo-1521334884684-d80222895322?q=80&w=900&auto=format&fit=crop',
+    image:
+      'https://images.unsplash.com/photo-1521334884684-d80222895322?q=80&w=900&auto=format&fit=crop',
     heightClass: 'h-56',
     accent: 'from-amber-500/80 via-orange-500/40',
   },
@@ -64,7 +83,8 @@ const discoverEventPins: DiscoverEventPin[] = [
     category: 'Networking',
     date: 'Jun 14',
     location: 'Incubation Cell',
-    image: 'https://images.unsplash.com/photo-1515187029135-18ee286d815b?q=80&w=900&auto=format&fit=crop',
+    image:
+      'https://images.unsplash.com/photo-1515187029135-18ee286d815b?q=80&w=900&auto=format&fit=crop',
     heightClass: 'h-72',
     accent: 'from-emerald-500/80 via-teal-500/40',
   },
@@ -73,7 +93,8 @@ const discoverEventPins: DiscoverEventPin[] = [
     category: 'Workshop',
     date: 'Jun 16',
     location: 'Design Studio',
-    image: 'https://images.unsplash.com/photo-1556761175-b413da4baf72?q=80&w=900&auto=format&fit=crop',
+    image:
+      'https://images.unsplash.com/photo-1556761175-b413da4baf72?q=80&w=900&auto=format&fit=crop',
     heightClass: 'h-60',
     accent: 'from-violet-500/80 via-fuchsia-500/40',
   },
@@ -82,7 +103,8 @@ const discoverEventPins: DiscoverEventPin[] = [
     category: 'Photography',
     date: 'Jun 18',
     location: 'College Gate',
-    image: 'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?q=80&w=900&auto=format&fit=crop',
+    image:
+      'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?q=80&w=900&auto=format&fit=crop',
     heightClass: 'h-80',
     accent: 'from-yellow-500/80 via-lime-500/40',
   },
@@ -111,7 +133,9 @@ function EventPinCard({
           sizes={sizes}
           className="object-cover transition-transform duration-500 group-hover:scale-110"
         />
-        <div className={`absolute inset-0 bg-gradient-to-t ${event.accent} to-transparent opacity-85`} />
+        <div
+          className={`absolute inset-0 bg-gradient-to-t ${event.accent} to-transparent opacity-85`}
+        />
         <div className="absolute inset-x-0 bottom-0 p-3">
           <div className="mb-2 inline-flex items-center gap-1 rounded-full border border-white/15 bg-black/45 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-white backdrop-blur-md">
             <Sparkles className="h-3 w-3 text-yellow-300" />
@@ -138,7 +162,6 @@ function EventPinCard({
 
 export default function Feed() {
   const [posts, setPost] = useState<PostData[]>([]);
-  const [isPostModalOpen, setIsPostModalOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -151,9 +174,14 @@ export default function Feed() {
 
   // Image modal state
   const [isImageModalOpen, setIsImageModalOpen] = useState(false);
-  const [selectedImage, setSelectedImage] = useState<{ src: string; alt: string } | null>(null);
+  const [selectedImage, setSelectedImage] = useState<{
+    src: string;
+    alt: string;
+  } | null>(null);
 
   const router = useRouter();
+  const downloadDialogRef = useRef<HTMLDialogElement>(null);
+  const openDownloadDialog = () => downloadDialogRef.current?.showModal();
 
   // Shared event pins power the desktop masonry sidebar and mobile scroller.
   const sliderEvents = discoverEventPins;
@@ -216,42 +244,50 @@ export default function Feed() {
     };
   }, [isImageModalOpen, closeImageModal]);
 
-
   // Function to handle post sharing - memoized
-  const handleSharePost = useCallback(async (postId: string, postTitle: string) => {
-    try {
-      const postUrl = `${window.location.origin}/post/${postId}`;
-
-      // Check if Web Share API is supported (mobile devices)
-      if (navigator.share) {
-        await navigator.share({
-          title: postTitle,
-          text: `Check out this post: ${postTitle}`,
-          url: postUrl,
-        });
-        toast('Post shared successfully!');
-      } else {
-        // Fallback to clipboard copy
-        await navigator.clipboard.writeText(postUrl);
-        toast('Post link copied to clipboard!');
-      }
-    } catch (error) {
-      // Error already surfaced via toast fallbacks
-      // Fallback method for older browsers
+  const handleSharePost = useCallback(
+    async (postId: string, postTitle: string) => {
       try {
         const postUrl = `${window.location.origin}/post/${postId}`;
-        const textArea = document.createElement('textarea');
-        textArea.value = postUrl;
-        document.body.appendChild(textArea);
-        textArea.select();
-        document.execCommand('copy');
-        document.body.removeChild(textArea);
-        toast('Post link copied to clipboard!');
-      } catch (fallbackError) {
-        toast('Unable to copy link. Please try again.');
+
+        track('post_shared', {
+          post_id: postId,
+          method:
+            typeof navigator.share === 'function' ? 'native' : 'clipboard',
+          source: 'discover_feed',
+        });
+        // Check if Web Share API is supported (mobile devices)
+        if (navigator.share) {
+          await navigator.share({
+            title: postTitle,
+            text: `Check out this post: ${postTitle}`,
+            url: postUrl,
+          });
+          toast('Post shared successfully!');
+        } else {
+          // Fallback to clipboard copy
+          await navigator.clipboard.writeText(postUrl);
+          toast('Post link copied to clipboard!');
+        }
+      } catch (error) {
+        // Error already surfaced via toast fallbacks
+        // Fallback method for older browsers
+        try {
+          const postUrl = `${window.location.origin}/post/${postId}`;
+          const textArea = document.createElement('textarea');
+          textArea.value = postUrl;
+          document.body.appendChild(textArea);
+          textArea.select();
+          document.execCommand('copy');
+          document.body.removeChild(textArea);
+          toast('Post link copied to clipboard!');
+        } catch (fallbackError) {
+          toast('Unable to copy link. Please try again.');
+        }
       }
-    }
-  }, []);
+    },
+    []
+  );
 
   const sliderEventsLength = sliderEvents.length;
 
@@ -300,13 +336,13 @@ export default function Feed() {
   // Infinite scroll handler with debouncing
   useEffect(() => {
     let ticking = false;
-    
+
     const handleScroll = () => {
       if (!ticking) {
         window.requestAnimationFrame(() => {
           if (
             window.innerHeight + window.scrollY >=
-            document.body.offsetHeight - 200 &&
+              document.body.offsetHeight - 200 &&
             hasMore &&
             !isLoading &&
             !isFetchingMore
@@ -318,7 +354,7 @@ export default function Feed() {
         ticking = true;
       }
     };
-    
+
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, [hasMore, isLoading, isFetchingMore]);
@@ -326,48 +362,66 @@ export default function Feed() {
   return (
     <div className="min-h-screen w-full bg-transparent overflow-y-auto">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
+        <CampusPageHeader eyebrow="Around campus" title="The campus edit." description="People, ideas, and moments worth being part of." />
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-6">
           {/* Column 1-2: Main Content */}
           <div className="lg:col-span-2 space-y-4 sm:space-y-6">
             {/* Responsive buttons/actions row */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              {/* Mobile View - Profile Header and Create Post Button */}
+              {/* Mobile View - Profile Header and Create Post */}
               <div className="flex sm:hidden items-center justify-between gap-3 w-full">
                 {/* Profile Header Compact - Left side */}
                 <div className="flex-1 min-w-0">
                   <ProfileHeaderCompact />
                 </div>
-                
+
                 {/* Right side actions */}
                 <div className="flex items-center gap-2 flex-shrink-0">
                   {/* Notification Dropdown */}
                   <NotificationDropdown />
-                  
-                  {/* Circular Create Post Button */}
+
                   <Button
-                    onClick={() => setIsPostModalOpen(true)}
-                    className="w-12 h-12 rounded-full flex items-center justify-center shadow-[0_8px_30px_rgb(0,0,0,0.12)] hover:shadow-[0_10px_35px_rgb(0,0,0,0.18)] transition-all duration-300 transform hover:scale-105 bg-gradient-to-br from-yellow-500 via-yellow-400 to-amber-300 hover:from-yellow-500 hover:via-yellow-500 hover:to-yellow-400 border border-yellow-300/40 relative overflow-hidden"
+                    type="button"
+                    onClick={openDownloadDialog}
+                    aria-haspopup="dialog"
+                    aria-label="Create Post"
+                    className="h-12 w-12 rounded-full bg-yellow-400 text-black hover:bg-yellow-300"
                   >
-                    <span className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
-                      <span className="absolute -inset-[120%] bg-white/20 rotate-12 translate-x-[-20%] group-hover:translate-x-[60%] transition-transform duration-700 ease-out" />
-                    </span>
-                    <PenSquare className="h-5 w-5 text-black" />
+                    <PenSquare aria-hidden className="h-5 w-5" />
                   </Button>
                 </div>
               </div>
 
-              {/* Desktop View - Create Post Button and Notifications */}
+              {/* Desktop View - Create Post and Notifications */}
               <div className="hidden sm:flex items-center gap-3">
                 <NotificationDropdown />
                 <CreatePostButton
-                  onClick={() => setIsPostModalOpen(true)}
+                  onClick={openDownloadDialog}
                   className="w-full sm:w-auto"
                 />
               </div>
-
-              {/* Tab navigation - Hidden on mobile */}
-              
             </div>
+
+            <DiscoverCampusPreviews />
+
+            {/* Desktop top Play Store promo (prominent) */}
+            <a
+              data-app-download="discover_top"
+              href={PLAY_STORE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Get Zynvo on Google Play"
+              className="hidden lg:block overflow-hidden rounded-2xl border border-yellow-500/25 shadow-lg shadow-black/30 transition-colors hover:border-zinc-500"
+            >
+              <Image
+                src={PLAY_STORE_PROMO.wide}
+                alt="Zynvo is available on Google Play — download the app"
+                width={1440}
+                height={520}
+                className="h-auto w-full"
+                sizes="(max-width: 1280px) 60vw, 800px"
+              />
+            </a>
 
             {/* Mobile event pins */}
             <div className="lg:hidden mt-2">
@@ -389,7 +443,10 @@ export default function Feed() {
                   View all
                 </Button>
               </div>
-              <div className="relative w-full overflow-hidden rounded-2xl" ref={sliderRef}>
+              <div
+                className="relative w-full overflow-hidden rounded-2xl"
+                ref={sliderRef}
+              >
                 <div
                   className="flex transition-transform duration-700"
                   style={{ transform: `translateX(-${slideIdx * 100}%)` }}
@@ -415,6 +472,25 @@ export default function Feed() {
                 </div>
               </div>
             </div>
+
+            {/* Mobile Play Store promo - top of feed for visibility */}
+            <a
+              data-app-download="discover_feed"
+              href={PLAY_STORE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Get Zynvo on Google Play"
+              className="lg:hidden block overflow-hidden rounded-2xl border border-yellow-500/25 shadow-lg shadow-black/30 transition-colors hover:border-zinc-500"
+            >
+              <Image
+                src={PLAY_STORE_PROMO.wideAlt}
+                alt="Zynvo is available on Google Play — download the app"
+                width={1440}
+                height={520}
+                className="h-auto w-full"
+                sizes="100vw"
+              />
+            </a>
 
             {/* Posts Display */}
             <div className="space-y-4 sm:space-y-6">
@@ -467,10 +543,11 @@ export default function Feed() {
                   >
                     <Button
                       type="button"
-                      onClick={() => setIsPostModalOpen(true)}
+                      onClick={openDownloadDialog}
+                      aria-haspopup="dialog"
                       className="min-h-11 bg-yellow-500 hover:bg-yellow-400 text-black px-6 font-medium"
                     >
-                      Create post
+                      Create Post
                     </Button>
                   </EmptyState>
                 </div>
@@ -491,7 +568,7 @@ export default function Feed() {
           {/* Column 3: Event masonry sidebar */}
           <aside className="hidden lg:block">
             <div className="sticky top-6 max-h-[calc(100vh-3rem)] overflow-y-auto pr-1 scrollbar-thin">
-              <div className="mb-4 rounded-2xl border border-yellow-500/15 bg-gradient-to-br from-yellow-500/10 via-gray-900/70 to-black/70 p-4 shadow-xl shadow-black/30">
+              <div className="mb-4 rounded-2xl border border-zinc-800 bg-[#111113] p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.24em] text-yellow-400/80">
@@ -499,10 +576,11 @@ export default function Feed() {
                       Discover events
                     </p>
                     <h2 className="mt-2 text-xl font-semibold leading-tight text-white">
-                      Pinterest-style picks for your campus week
+                      Your week, looking good.
                     </h2>
                     <p className="mt-2 text-sm leading-relaxed text-gray-400">
-                      Scroll through fresh event ideas, posters, and meetups without leaving the feed.
+                      Discover events, new ideas, and meetups
+                      without leaving the feed.
                     </p>
                   </div>
                   <Button
@@ -526,15 +604,88 @@ export default function Feed() {
                   />
                 ))}
               </div>
+
+              {/* Desktop Play Store promo */}
+              <div className="sticky bottom-0 z-10 mt-4 pt-2 bg-gradient-to-t from-black/90 via-black/60 to-transparent pb-2">
+                <a
+                  data-app-download="discover_bottom"
+                  href={PLAY_STORE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Get Zynvo on Google Play"
+                  className="block overflow-hidden rounded-2xl border-2 border-yellow-400/40 bg-black/90 shadow-[0_16px_40px_rgba(0,0,0,0.5)] backdrop-blur-md transition hover:-translate-y-1 hover:border-yellow-400/60"
+                >
+                  <Image
+                    src={PLAY_STORE_PROMO.portrait}
+                    alt="Zynvo is available on Google Play — download the app"
+                    width={800}
+                    height={1000}
+                    className="h-auto w-full"
+                    sizes="(max-width: 1280px) 15vw, 240px"
+                  />
+                </a>
+              </div>
             </div>
           </aside>
         </div>
       </div>
 
-      <CreatePostModal
-        isOpen={isPostModalOpen}
-        onClose={() => setIsPostModalOpen(false)}
-      />
+      <dialog
+        ref={downloadDialogRef}
+        aria-labelledby="download-to-post-title"
+        aria-describedby="download-to-post-description"
+        onClick={(event) => {
+          if (event.target !== event.currentTarget) return;
+          const bounds = event.currentTarget.getBoundingClientRect();
+          if (
+            event.clientX < bounds.left ||
+            event.clientX > bounds.right ||
+            event.clientY < bounds.top ||
+            event.clientY > bounds.bottom
+          ) {
+            event.currentTarget.close();
+          }
+        }}
+        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-yellow-400/20 bg-gray-950 p-6 text-white shadow-2xl backdrop:bg-black/80"
+      >
+        <div className="mb-5 flex items-center justify-between">
+          <Download aria-hidden className="h-7 w-7 text-yellow-400" />
+          <button
+            type="button"
+            autoFocus
+            aria-label="Close"
+            onClick={() => downloadDialogRef.current?.close()}
+            className="rounded-full p-2 text-gray-400 hover:bg-white/10 hover:text-white"
+          >
+            <X aria-hidden className="h-5 w-5" />
+          </button>
+        </div>
+        <h2 id="download-to-post-title" className="text-2xl font-bold">
+          Create posts on the Zynvo app
+        </h2>
+        <p
+          id="download-to-post-description"
+          className="mt-3 text-sm leading-6 text-gray-300"
+        >
+          Download Zynvo for Android to share posts with your campus. Posting is
+          available in the app.
+        </p>
+        <a
+          href={PLAY_STORE_URL}
+          data-app-download="discover_create_post_modal"
+          className="mt-6 flex items-center justify-center gap-2 rounded-xl bg-yellow-400 px-5 py-3 font-semibold text-black hover:bg-yellow-300"
+        >
+          <Download aria-hidden className="h-5 w-5" />
+          Download Android
+        </a>
+        <button
+          type="button"
+          onClick={() => downloadDialogRef.current?.close()}
+          className="mt-3 w-full rounded-xl border border-white/10 px-5 py-3 text-sm text-gray-300 hover:bg-white/5"
+        >
+          Maybe later
+        </button>
+      </dialog>
 
       {/* Image Modal - click backdrop to close */}
       {isImageModalOpen && selectedImage && (

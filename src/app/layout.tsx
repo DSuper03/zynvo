@@ -5,14 +5,18 @@ import Script from 'next/script';
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import { Toaster } from '@/components/ui/sonner';
+import MutationProgress from '@/components/MutationProgress';
 import { WarmupProvider } from '@/components/WarmupProvider';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import PerformanceMonitor from '@/components/PerformanceMonitor';
 import { QueryProvider } from '@/providers/QueryProvider';
 import { ClerkKeyDebug } from '@/components/ClerkKeyDebug';
 import ClientTelemetryBootstrap from '@/components/ClientTelemetryBootstrap';
+import PostHogIdentifyBootstrap from '@/components/PostHogIdentifyBootstrap';
 import WebMcpBootstrap from '@/components/WebMcpBootstrap';
 import { ClerkProvider } from '@clerk/nextjs';
+import { SESSION_RESTORE_SCRIPT } from '@/lib/sessionRestore';
+import { organizationJsonLd } from '@/lib/seo/structuredData';
 
 const geistSans = localFont({
   src: './fonts/GeistVF.woff',
@@ -26,8 +30,7 @@ const geistMono = localFont({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'https://zynvosocial.com'),
-  manifest: "/manifest.json",
+  metadataBase: new URL('https://www.zynvosocial.com'),
   title:
     'Zynvo — Campus Events, Club Management & Student Engagement',
   description:
@@ -51,7 +54,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'en_IN',
-    url: 'https://zynvosocial.com',
+    url: 'https://www.zynvosocial.com',
     siteName: 'Zynvo',
     title: 'Zynvo — Behavioral Layer for Campus Life',
     description:
@@ -80,25 +83,25 @@ export const metadata: Metadata = {
   icons: {
     icon: [
       {
-        url: 'https://ik.imagekit.io/3toclb9et/2.png?updatedAt=1759691211226&v=2',
+        url: '/icons/icon-32x32.png',
         type: 'image/png',
         sizes: '32x32',
       },
       {
-        url: 'https://ik.imagekit.io/3toclb9et/2.png?updatedAt=1759691211226&v=2',
+        url: '/icons/icon-192x192.png',
         type: 'image/png',
         sizes: '192x192',
       },
     ],
     shortcut: [
       {
-        url: 'https://ik.imagekit.io/3toclb9et/2.png?updatedAt=1759691211226&v=2',
+        url: '/zynvo-new-logo.png',
         type: 'image/png',
       },
     ],
     apple: [
       {
-        url: 'https://ik.imagekit.io/3toclb9et/2.png?updatedAt=1759691211226&v=2',
+        url: '/icons/icon-180x180.png',
         type: 'image/png',
         sizes: '180x180',
       },
@@ -126,11 +129,14 @@ export default function RootLayout({
     >
     <html lang="en" suppressHydrationWarning>
       <head>
-        <Script
-          async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6745473381903668"
-          crossOrigin="anonymous"
-          strategy="afterInteractive"
+        {/* Restore the login session before hydration (see lib/sessionRestore). */}
+        <script dangerouslySetInnerHTML={{ __html: SESSION_RESTORE_SCRIPT }} />
+        <meta name="google-adsense-account" content="ca-pub-6745473381903668" />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(organizationJsonLd).replace(/</g, '\\u003c'),
+          }}
         />
       </head>
       <body
@@ -148,8 +154,28 @@ export default function RootLayout({
             gtag('config', 'G-0E7B1VF3JX');
           `}
         </Script>
+        <Script id="retire-service-worker" strategy="afterInteractive">
+          {`
+            if ('serviceWorker' in navigator) {
+              (async () => {
+                const registrations = await navigator.serviceWorker.getRegistrations();
+                const retired = registrations.filter((registration) => {
+                  const worker = registration.active || registration.waiting || registration.installing;
+                  return worker && new URL(worker.scriptURL).pathname === '/sw.js';
+                });
+                if (!retired.length) return;
+                await Promise.all(retired.map((registration) => registration.unregister()));
+                if ('caches' in window) {
+                  const names = await caches.keys();
+                  await Promise.all(names.map((name) => caches.delete(name)));
+                }
+              })().catch(() => {});
+            }
+          `}
+        </Script>
         <ClerkKeyDebug />
         <ClientTelemetryBootstrap />
+        <PostHogIdentifyBootstrap />
         <WebMcpBootstrap />
         <ErrorBoundary>
           <QueryProvider>
@@ -161,6 +187,7 @@ export default function RootLayout({
           <SpeedInsights />
           <PerformanceMonitor />
           <Toaster />
+          <MutationProgress />
         </ErrorBoundary>
       </body>
     </html>

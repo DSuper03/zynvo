@@ -1,5 +1,5 @@
 'use client';
-import posthog from 'posthog-js';
+import { identifyFromToken, setCollegeGroup, track } from '@/lib/analytics';
 import React, { useState, useCallback, useEffect } from 'react';
 import Link from 'next/link';
 import Head from 'next/head';
@@ -15,7 +15,7 @@ import {
 } from 'react-icons/fi';
 import { FaGoogle, FaApple, FaFacebook } from 'react-icons/fa';
 import DiceBearAvatar from '@/components/DicebearAvatars';
-import { collegesWithClubs } from '@/components/colleges/college';
+import { collegesWithClubs, isAcceptableCollegeName } from '@/components/colleges/college';
 import axios from 'axios';
 import { useRouter } from 'next/navigation';
 import { signupRes } from '@/types/global-Interface';
@@ -79,6 +79,14 @@ export default function SignUp() {
     const r = params.get('returnTo');
     if (r) persistReturnTo(r);
     else clearStoredReturnTo();
+    // Core-team invite links prefill the invited address; the invite only
+    // converts when the account is created and verified with this email.
+    const invitedEmail = params.get('email');
+    if (invitedEmail) {
+      setFormData((prev) =>
+        prev.email ? prev : { ...prev, email: invitedEmail.trim().toLowerCase() }
+      );
+    }
     setSigninHref(`/auth/signin${window.location.search}`);
     setHasAppSession(
       Boolean(
@@ -183,6 +191,7 @@ export default function SignUp() {
       return;
     }
     setPasswordError('');
+    track('signup_started', { auth_method: 'email' });
     setCurrentStep(2);
   };
 
@@ -231,13 +240,14 @@ export default function SignUp() {
 
     if (!agreeToTerms) return;
 
-    // Validate college is selected from the actual list — blocks browser-autofilled garbage values
-    const validCollege = collegesWithClubs.some(
-      (c) => c.college === formData.collegeName
-    );
-    if (!formData.collegeName.trim() || !validCollege) {
-      setCollegeError('Please select your college/university from the list');
-      toast.error('Please select your college/university from the list');
+    // Allow listed colleges or a custom name entered via "Other"
+    if (!isAcceptableCollegeName(formData.collegeName)) {
+      setCollegeError(
+        'Please select your college from the list, or choose Other and enter the name'
+      );
+      toast.error(
+        'Please select your college from the list, or choose Other and enter the name'
+      );
       return;
     }
     setCollegeError('');
@@ -407,6 +417,7 @@ export default function SignUp() {
         `/api/v2/user/auth/clerkLogin`,
         {
           clerkId,
+          clerkToken: token,
           collegeName: college,
           college,
           college_name: college,
@@ -424,14 +435,20 @@ export default function SignUp() {
       // 5. Save custom JWT & redirect
       localStorage.setItem('token', res.data.token);
       sessionStorage.setItem('activeSession', 'true');
-      posthog.identify(formData.email, {
+      identifyFromToken(res.data.token, {
         name: formData.name,
         college: formData.collegeName,
       });
-      posthog.capture('user_signed_up', { auth_method: 'email' });
+      setCollegeGroup(formData.collegeName);
+      track('user_signed_up', { auth_method: 'email', college: formData.collegeName });
       toast.success('Account created successfully!');
       router.push(consumeBrowserPostAuthRedirect());
     } catch (err: any) {
+      track('auth_failed', {
+        auth_method: 'email',
+        stage: 'signup_sync',
+        status: err?.response?.status ?? null,
+      });
       console.error(
         'Post-verification sync failed:',
         JSON.stringify(err, null, 2)
@@ -455,7 +472,10 @@ export default function SignUp() {
       return;
     }
     try {
+      // Must match the page origin. Production Clerk rejects localhost unless
+      // http://localhost:3000 is allowlisted (or use pk_test_ keys locally).
       const origin = window.location.origin;
+      track('signup_started', { auth_method: 'google' });
       setSsoIntentBeforeOAuth('signup');
       const rt = peekReturnTo();
       const callbackQs = new URLSearchParams({ intent: 'signup' });
@@ -466,14 +486,26 @@ export default function SignUp() {
         redirectUrl: `${origin}${callbackPath}`,
         redirectUrlComplete: `${origin}${callbackPath}`,
       });
-    } catch (err) {
+    } catch (err: any) {
       console.error('SSO redirect error', err);
       const clerkError = err as {
-        errors?: { code?: string }[];
+        errors?: { code?: string; meta?: { param_name?: string } }[];
         code?: string;
         message?: string;
       };
       const clerkCode = clerkError.errors?.[0]?.code || clerkError.code;
+
+      if (
+        clerkCode === 'form_param_value_invalid' &&
+        clerkError.errors?.[0]?.meta?.param_name === 'redirect_url'
+      ) {
+        toast.error(
+          'Clerk blocked this redirect. Add http://localhost:3000 to Allowed redirect URLs in the Clerk production dashboard, or use development (pk_test_) keys locally.',
+          { duration: 10000 }
+        );
+        return;
+      }
+
       if (
         clerkCode === 'session_exists' ||
         /session.*exist/i.test(clerkError.message || '')
@@ -706,6 +738,7 @@ export default function SignUp() {
                         type="text"
                         id="name"
                         name="name"
+                        autoComplete="name"
                         value={formData.name}
                         onChange={handleChange}
                         className="bg-gray-800 text-white w-full py-3 px-10 rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-500 transition-all duration-200"
@@ -715,7 +748,8 @@ export default function SignUp() {
                     </div>
                   </div>
 
-                  {/* DiceBear Avatar Component */}
+                  {/* Optional customization; a default avatar is generated automatically. */}
+                  <p className="text-sm text-gray-300">Avatar customization is optional. You can change it later.</p>
                   <DiceBearAvatar
                     name={formData.name}
                     onAvatarChange={handleAvatarChange}
@@ -734,6 +768,7 @@ export default function SignUp() {
                         type="email"
                         id="email"
                         name="email"
+                        autoComplete="email"
                         value={formData.email}
                         onChange={handleChange}
                         className="bg-gray-800 text-white w-full py-3 px-10 rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-500 transition-all duration-200"
@@ -757,6 +792,7 @@ export default function SignUp() {
                         type="tel"
                         id="phone"
                         name="phone"
+                        autoComplete="tel"
                         value={formData.phone}
                         onChange={handleChange}
                         className="bg-gray-800 text-white w-full py-3 px-10 rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-500 transition-all duration-200"
@@ -778,6 +814,7 @@ export default function SignUp() {
                         type={showPassword ? 'text' : 'password'}
                         id="password"
                         name="password"
+                        autoComplete="new-password"
                         value={formData.password}
                         onChange={handleChange}
                         className={`bg-gray-800 text-white w-full py-3 px-10 rounded-lg focus:outline-none focus:ring-2 transition-all duration-200 ${

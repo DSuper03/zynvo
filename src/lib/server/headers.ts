@@ -12,7 +12,8 @@ const FORWARD_REQUEST_HEADERS = new Set([
   'content-type',
   'accept',
   'accept-language',
-  'accept-encoding',
+  // accept-encoding is deliberately not forwarded: the browser may offer zstd,
+  // which Cloudflare honours but Node's fetch cannot decode.
   'user-agent',
   'x-request-id',
 ]);
@@ -44,6 +45,7 @@ export function buildUpstreamHeaders(
   requestId: string,
   authToken: string | null,
   proxySecret: string,
+  clientIp?: string,
 ): Record<string, string> {
   const out: Record<string, string> = {};
 
@@ -58,6 +60,9 @@ export function buildUpstreamHeaders(
   // Always inject
   out['x-request-id'] = requestId;
   out['x-internal-proxy-secret'] = proxySecret;
+  // The backend sees every request coming from this server's IP; it trusts
+  // this header (alongside the proxy secret) to rate-limit per real client.
+  if (clientIp) out['x-zynvo-client-ip'] = clientIp;
 
   if (authToken) {
     out['authorization'] = authToken;
@@ -90,10 +95,10 @@ export function applySecurityHeaders(headers: Headers): void {
  * Sensitive backend infrastructure headers are stripped.
  */
 const SAFE_RESPONSE_HEADERS = new Set([
+  // content-length / content-encoding are omitted: fetch has already
+  // decompressed the body, so the upstream values no longer apply.
   'content-type',
-  'content-length',
   'content-disposition',
-  'content-encoding',
   'cache-control',
   'etag',
   'last-modified',

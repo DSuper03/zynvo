@@ -1,4 +1,5 @@
 'use client';
+import { discoveryStoreUrl, PLAY_STORE_URL } from '@/lib/playstore';
 import { useEffect, useState, useRef } from 'react';
 import {
   Calendar,
@@ -22,6 +23,7 @@ import { FaUserGraduate } from 'react-icons/fa';
 import TextWithLinks from '@/components/TextWithLinks';
 import { UserBadgesDisplay } from '@/components/UserBadgesDisplay';
 import { getSafeErrorMessage } from '@/lib/safe-error';
+import { formatEventDate } from '@/lib/formatEventDate';
 
 interface Event {
   EventName: string;
@@ -47,6 +49,8 @@ export interface UserData {
   instagram: string | null;
   linkedin: string | null;
 }
+
+type ProfileClub = { id: string | null; name: string; logo: string | null };
 
 export interface ApiResponse {
   msg: string;
@@ -211,7 +215,8 @@ export default function PublicUserProfile() {
   const [showTicketModal, setShowTicketModal] = useState(false);
   const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
   const [ticketData, setTicketData] = useState<any>({});
-  const [clubId, setClubId] = useState<string | null>(null);
+  // Every club this person belongs to (UserClubMembership + legacy clubName).
+  const [clubs, setClubs] = useState<ProfileClub[]>([]);
   const [isFounder, setIsFounder] = useState(false);
   const [isMember, setIsMember] = useState(false);
   /** Logged-in user's id (from getUser); used so only the profile owner can open tickets. */
@@ -223,7 +228,7 @@ export default function PublicUserProfile() {
       const tok = localStorage.getItem('token');
       if (tok) setToken(tok);
       if (sessionStorage.getItem('activeSession') !== 'true') {
-        toast('Login required', {
+        toast('Login required', { id: 'login-required',
           action: {
             label: 'Sign in',
             onClick: () => router.push('/auth/signin'),
@@ -304,32 +309,32 @@ export default function PublicUserProfile() {
 
           setPosts(response.data.user.CreatePost);
 
-          if (clubName) {
-            try {
-              const clubsResponse = await axios.get<any>(
-                `/api/v1/clubs/getAll?page=1&limit=1000`,
-                { headers: token ? { authorization: `Bearer ${token}` } : {} }
-              );
-              const clubs = clubsResponse.data?.resp || clubsResponse.data?.clubs || [];
-              const matchingClub = clubs.find(
-                (club: any) => club.name?.toLowerCase() === clubName.toLowerCase()
-              );
-              if (matchingClub?.id) {
-                setClubId(matchingClub.id);
-                if (matchingClub.founderEmail && email) {
-                  const isUserFounder =
-                    email.toLowerCase() === matchingClub.founderEmail.toLowerCase();
-                  setIsFounder(isUserFounder);
-                  setIsMember(!isUserFounder);
-                } else {
-                  setIsMember(true);
-                }
-              } else {
-                setIsMember(true);
-              }
-            } catch {
-              setIsMember(true);
-            }
+          const memberships: any[] = (response.data.user as any).clubMemberships ?? [];
+          const list: ProfileClub[] = memberships
+            .filter((m) => m?.club?.id)
+            .map((m) => ({ id: m.club.id, name: m.club.name, logo: m.club.profilePicUrl ?? null }));
+          const legacy = clubName?.trim();
+          if (legacy && !list.some((c) => c.name.toLowerCase() === legacy.toLowerCase())) {
+            list.unshift({ id: null, name: legacy, logo: null });
+          }
+          setClubs(list);
+          setIsMember(list.length > 0);
+
+          // Founder badge: check only this person's clubs (not every club on Zynvo).
+          const withId = list.filter((c) => c.id).slice(0, 5);
+          if (email && withId.length > 0) {
+            const founderOf = await Promise.all(
+              withId.map((c) =>
+                axios
+                  .get<any>(`/api/v1/clubs/${c.id}`)
+                  .then((r) => String(r.data?.club?.founderEmail ?? '').toLowerCase() === email.toLowerCase())
+                  .catch(() => false)
+              )
+            );
+            const founder = founderOf.some(Boolean);
+            setIsFounder(founder);
+            // A founder also counts as a member only if they're in another club too.
+            setIsMember(founder ? list.length > 1 : list.length > 0);
           }
         } else {
           setIsNotFound(true);
@@ -348,6 +353,14 @@ export default function PublicUserProfile() {
     fetchUserData();
   }, [isClient, userId, token]);
 
+  const [showConversationStarter, setShowConversationStarter] = useState(false);
+  const publicInterests = userData?.tags?.map((tag) => tag.trim()).filter(Boolean) ?? [];
+  const firstInterest = publicInterests[0];
+  const conversationStarter = publicInterests.some((tag) => /death\s*note/i.test(tag))
+    ? 'If you were L, when would you have figured it out?'
+    : firstInterest
+      ? `I saw ?${firstInterest}? on your profile. What got you into it?`
+      : 'What is one campus event you would recommend to someone who has never been?';
   const isOwnProfile = Boolean(viewerUserId && viewerUserId === userId);
 
   useEffect(() => {
@@ -565,22 +578,28 @@ export default function PublicUserProfile() {
                 )}
               </div>
 
-              {/* Club badge */}
-              {userData.clubName?.trim() && (
-                <div className="mb-1">
-                  {clubId ? (
-                    <Link
-                      href={`/clubs/${clubId}`}
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-yellow-500/10 hover:bg-yellow-500/20 border border-yellow-500/30 hover:border-yellow-500/50 text-yellow-400 transition-all text-xs font-semibold group"
-                    >
-                      <FaUserGraduate className="w-3 h-3 group-hover:scale-110 transition-transform" />
-                      {userData.clubName.trim()}
-                    </Link>
-                  ) : (
-                    <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-yellow-500/10 border border-yellow-500/30 text-yellow-400 text-xs font-semibold">
-                      <FaUserGraduate className="w-3 h-3" />
-                      {userData.clubName.trim()}
-                    </div>
+              {/* Club badges — every club this person belongs to */}
+              {clubs.length > 0 && (
+                <div className="mb-1 flex flex-wrap justify-center gap-1.5">
+                  {clubs.map((club) =>
+                    club.id ? (
+                      <Link
+                        key={club.id}
+                        href={`/clubs/${club.id}`}
+                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-yellow-500/10 hover:bg-yellow-500/20 border border-yellow-500/30 hover:border-yellow-500/50 text-yellow-400 transition-all text-xs font-semibold group"
+                      >
+                        <FaUserGraduate className="w-3 h-3 group-hover:scale-110 transition-transform" />
+                        {club.name}
+                      </Link>
+                    ) : (
+                      <div
+                        key={`legacy-${club.name}`}
+                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-yellow-500/10 border border-yellow-500/30 text-yellow-400 text-xs font-semibold"
+                      >
+                        <FaUserGraduate className="w-3 h-3" />
+                        {club.name}
+                      </div>
+                    )
                   )}
                 </div>
               )}
@@ -633,12 +652,63 @@ export default function PublicUserProfile() {
             </div>
 
             {/* Skill tags */}
+            {!isOwnProfile && (
+              <section className="mb-4 rounded-xl border border-gray-700 p-4">
+                <button
+                  type="button"
+                  aria-expanded={showConversationStarter}
+                  onClick={() => setShowConversationStarter((shown) => !shown)}
+                  className="text-sm font-semibold text-yellow-300"
+                >
+                  How do I start a conversation?
+                </button>
+                {showConversationStarter && (
+                  <div className="mt-3 space-y-3">
+                    <p className="text-sm text-gray-200">{conversationStarter}</p>
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          try {
+                            await navigator.clipboard.writeText(conversationStarter);
+                            toast.success('Conversation starter copied');
+                          } catch {
+                            toast.error('Could not copy. Select the text to copy it.');
+                          }
+                        }}
+                        className="rounded-full border border-white/20 px-4 py-2 text-sm text-white"
+                      >
+                        Copy opener
+                      </button>
+                      <a
+                        data-app-download="profile_opener"
+                        href={PLAY_STORE_URL + '&referrer=' + encodeURIComponent('utm_source=zynvo_web&utm_medium=profile_opener&utm_campaign=campus_discovery')}
+                        className="rounded-full bg-yellow-400 px-4 py-2 text-sm font-semibold text-black"
+                      >
+                        Get Zynvo on Google Play
+                      </a>
+                    </div>
+                  </div>
+                )}
+              </section>
+            )}
+
             {userData.tags && userData.tags.length > 0 && (
               <div className="flex flex-wrap gap-2 mb-4">
                 {userData.tags.map((tag, idx) => (
                   <SkillTag key={idx} skill={tag} onClick={() => handleSkillClick(tag)} />
                 ))}
               </div>
+            )}
+
+            {!isOwnProfile && (
+              <aside className="mb-4 rounded-xl border border-yellow-400/20 bg-yellow-400/5 p-4">
+                <h2 className="font-semibold text-white">Find more people you have something in common with</h2>
+                <p className="mt-1 text-sm text-gray-300">Add your interests and explore student profiles on Zynvo for Android.</p>
+                <a data-app-download="public_profile" href={discoveryStoreUrl('public_profile')} className="mt-3 inline-block rounded-full bg-yellow-400 px-4 py-2 text-sm font-semibold text-black hover:bg-yellow-300">
+                  Get Zynvo on Google Play
+                </a>
+              </aside>
             )}
 
             {/* Social links */}
@@ -701,7 +771,7 @@ export default function PublicUserProfile() {
                 isFounder={isFounder}
                 isMember={isMember}
                 attendedEventCount={attendedEventCount}
-                clubName={userData.clubName || ''}
+                clubName={clubs.map((c) => c.name).join(', ') || userData.clubName || ''}
                 userName={userData.name || 'User'}
               />
             </SectionCard>
@@ -792,11 +862,7 @@ export default function PublicUserProfile() {
                                 {event.EventName}
                               </h4>
                               <p className="text-xs text-gray-500 mt-0.5">
-                                {new Date(event.startDate).toLocaleDateString('default', {
-                                  year: 'numeric',
-                                  month: 'long',
-                                  day: 'numeric',
-                                })}
+                                {formatEventDate(event.startDate)}
                               </p>
                               {isOwnProfile && (
                                 <div className="flex flex-wrap gap-2 mt-1.5">
@@ -875,7 +941,7 @@ export default function PublicUserProfile() {
                   profileImage={ticketData.profilePic || ''}
                   qrCodeImage={
                     selectedEventId
-                      ? `https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=https://zynvosocial.com/verify-event/${selectedEventId}`
+                      ? `https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=https://www.zynvosocial.com/verify-event/${selectedEventId}`
                       : undefined
                   }
                 />

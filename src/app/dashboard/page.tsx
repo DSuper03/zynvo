@@ -1,5 +1,7 @@
 'use client';
-import { useEffect, useState, useRef } from 'react';
+import CampusPageHeader from '@/components/CampusPageHeader';
+import CampusPassport from '@/components/CampusPassport';
+import { useEffect, useState, useRef, useMemo } from 'react';
 import {
   Calendar,
   BarChart2,
@@ -7,9 +9,7 @@ import {
   X,
   Menu,
   School,
-  UserCheck,
   Settings,
-  Building,
   Lock,
   LogOut,
 } from 'lucide-react';
@@ -31,20 +31,28 @@ import {
 import CollegeSearchSelect from '@/components/colleges/collegeSelect';
 import { FaSchool } from 'react-icons/fa';
 import { HoverBorderGradient } from '@/components/ui/hover-border-gradient';
-import EventBadgeCard from '@/components/ticket';
+import EventTicketPanel from '@/components/EventTicketPanel';
+import SidePanel from '@/components/ui/side-panel';
+import { ticketLock } from '@/lib/ticketAccess';
 import TextWithLinks from '@/components/TextWithLinks';
 import { getSafeErrorMessage } from '@/lib/safe-error';
 import { logger } from '@/lib/logger';
 import DiceBearAvatar from '@/components/DicebearAvatars';
 import { collegesWithClubs } from '@/components/colleges/college';
+import { identifyFromToken, resetAnalytics, setCollegeGroup, track } from '@/lib/analytics';
+import ClubLogo from '@/components/ClubLogo';
 
 
 interface Event {
   EventName: string;
   startDate: string;
+  endDate?: string;
+  checkedInAt?: string | null;
+  approvalStatus?: string | null;
+  paymentStatus?: string | null;
   id: string;
   passId?: string | null;
-  
+
 }
 
 export interface UserData {
@@ -64,6 +72,16 @@ export interface UserData {
   instagram: string | null;
   linkedin: string | null;
   clubId: string | null;
+  clubMemberships?: {
+    clubId: string;
+    joinedAt: string;
+    club: {
+      id: string;
+      name: string;
+      collegeName: string;
+      profilePicUrl: string | null;
+    };
+  }[];
 }
 export interface ApiResponse {
   user: {
@@ -83,13 +101,27 @@ export interface ApiResponse {
     instagram: string | null;
     linkedin: string | null;
     clubId: string | null;
+    clubMemberships?: {
+      clubId: string;
+      joinedAt: string;
+      club: {
+        id: string;
+        name: string;
+        collegeName: string;
+        profilePicUrl: string | null;
+      };
+    }[];
     eventAttended: {
+      checkedInAt?: string | null;
+      approvalStatus?: string | null;
+      paymentStatus?: string | null;
       passId?: string | null;
       uniquePassId?: string | null;
       event: {
         id: string;
         EventName: string;
         startDate: string;
+        endDate?: string;
       };
     }[];
     CreatePost: {
@@ -102,6 +134,9 @@ export interface ApiResponse {
 interface isAdminResponse {
   msg : string;
   founder : string;
+  role?: 'founder' | 'core';
+  clubId?: string;
+  clubName?: string;
 }
 
 const sortedCollegesWithClubs = [...collegesWithClubs].sort((a, b) =>
@@ -129,7 +164,7 @@ const LegoSkillBlock = ({
     'bg-indigo-500 hover:bg-indigo-400',
     'bg-teal-500 hover:bg-teal-400',
   ];
-  
+
   return (
     <div
       onClick={onClick}
@@ -588,17 +623,16 @@ export default function ZynvoDashboard() {
   >([]);
   const [showTicketModal, setShowTicketModal] = useState(false);
   const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
-  const [ticketData, setTicketData] = useState<any>({});
-  const [qrCodeDataUrl, setQrCodeDataUrl] = useState<string | null>(null);
-  const [isQrGenerating, setIsQrGenerating] = useState(false);
-  const [qrPreviewOpen, setQrPreviewOpen] = useState(false);
+  const [ticketData, setTicketData] = useState<any>(null);
+  const [ticketLoading, setTicketLoading] = useState(false);
+  const [ticketError, setTicketError] = useState('');
+  const ticketRequestId = useRef(0);
   const [profileQuickForm, setProfileQuickForm] = useState({
     profileAvatar: '',
     collegeName: '',
   });
   const [isAvatarUpdating, setIsAvatarUpdating] = useState(false);
   const [isCollegeUpdating, setIsCollegeUpdating] = useState(false);
-  const badgeRef = useRef<HTMLDivElement>(null);
 
   // NEW: compact UI controls
   const [activePane, setActivePane] = useState<'posts' | 'events'>('posts');
@@ -606,13 +640,54 @@ export default function ZynvoDashboard() {
   const [viewAllEvents, setViewAllEvents] = useState(false);
   const [showAllProfileTags, setShowAllProfileTags] = useState(false);
   const [founder , setFounder] = useState<string>('false')
+  // Club the user heads or is a core member of (from GET /isClubAdmin, matched by email).
+  const [adminClub, setAdminClub] = useState<{ clubId: string; clubName?: string; role?: string } | null>(null)
+  const [leavingClubId, setLeavingClubId] = useState<string | null>(null)
+
+  // Every club the user belongs to. Joining creates a UserClubMembership row
+  // (getUser -> clubMemberships); older accounts may only have the legacy
+  // single-club pointer (clubId/clubName), so that one is merged in.
+  const myClubs = useMemo(() => {
+    if (!userData) return [] as { id: string; name: string; logo: string | null; legacy?: boolean }[];
+    const list = (userData.clubMemberships ?? [])
+      .filter((m) => m?.club?.id)
+      .map((m) => ({ id: m.club.id, name: m.club.name, logo: m.club.profilePicUrl }));
+    if (userData.clubId && !list.some((c) => c.id === userData.clubId)) {
+      list.unshift({ id: userData.clubId, name: userData.clubName || 'Your club', logo: null, legacy: true } as any);
+    }
+    return list as { id: string; name: string; logo: string | null; legacy?: boolean }[];
+  }, [userData])
+
+  const leaveClub = async (club: { id: string; name: string }) => {
+    if (!token || leavingClubId) return;
+    if (!window.confirm(`Leave ${club.name}?`)) return;
+    setLeavingClubId(club.id);
+    try {
+      await axios.post(`/api/v1/user/leaveClub/${club.id}`, {}, { headers: { authorization: `Bearer ${token}` } });
+      track('club_left', { club_id: club.id, source: 'dashboard' });
+      setUserData((prev) =>
+        prev
+          ? {
+              ...prev,
+              clubMemberships: (prev.clubMemberships ?? []).filter((m) => m.club?.id !== club.id),
+              ...(prev.clubId === club.id ? { clubId: null, clubName: null } : {}),
+            }
+          : prev
+      );
+      toast.success(`You left ${club.name}`);
+    } catch (error: any) {
+      toast.error(getSafeErrorMessage(error, 'Could not leave the club'));
+    } finally {
+      setLeavingClubId(null);
+    }
+  }
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const tok = localStorage.getItem('token');
       if (tok) setToken(tok);
       else {
-         toast('Login required', {
+         toast('Login required', { id: 'login-required',
           action: {
             label: 'Sign in',
             onClick: () => navigate.push('/auth/signin'),
@@ -622,7 +697,7 @@ export default function ZynvoDashboard() {
       }
 
       if (sessionStorage.getItem('activeSession') != 'true') {
-         toast('Login required', {
+         toast('Login required', { id: 'login-required',
           action: {
             label: 'Sign in',
             onClick: () => navigate.push('/auth/signin'),
@@ -679,13 +754,18 @@ export default function ZynvoDashboard() {
               twitter,
               instagram,
               linkedin,
-              clubId
+              clubId,
+              clubMemberships
             } = response.data.user;
 
             const events =
               eventAttended?.map((eve) => ({
                 EventName: eve.event.EventName,
                 startDate: eve.event.startDate,
+                endDate: eve.event.endDate,
+                checkedInAt: eve.checkedInAt,
+                approvalStatus: eve.approvalStatus,
+                paymentStatus: eve.paymentStatus,
                 id: eve.event.id,
                 passId: eve.uniquePassId ?? eve.passId ?? null,
               })) || [];
@@ -706,7 +786,8 @@ export default function ZynvoDashboard() {
               twitter,
               instagram,
               linkedin,
-              clubId
+              clubId,
+              clubMemberships: clubMemberships ?? []
             });
             setId(response.data.user.id);
             setPosts(response.data.user.CreatePost);
@@ -737,6 +818,7 @@ export default function ZynvoDashboard() {
           if (axios.isAxiosError(error) && error.response?.status === 401) {
             localStorage.removeItem('token');
             sessionStorage.removeItem('activeSession');
+            resetAnalytics('session_expired');
             navigate.push('/auth/signin');
             return;
           }
@@ -767,43 +849,40 @@ export default function ZynvoDashboard() {
    if(!isClient) return;
 
    if(!token || !sessionStorage.getItem('activeSession') || sessionStorage.getItem('activeSession') != "true") {
-    toast("please login")
+    toast('Login required', { id: 'login-required' });
     return;
    }
 
-   if(sessionStorage.getItem('founder')) {
-    setFounder(sessionStorage.getItem('founder') as string);
-    return;
-   } 
-
+   // Founder / core-member check by email across all clubs. The old check used
+   // the legacy user.clubId plus a membership row, which many founders lack
+   // (e.g. clubs created before memberships existed, or after a transfer).
    const fetch = async() => {
      try {
-       const isfounder = await axios.get<isAdminResponse>(`/api/v1/user/isClubAdmin`
-        , {
-          headers : {
-            authorization : `Bearer ${token}`
-          }
-        }
-       )
-       if(isfounder.data.founder) {
-        sessionStorage.setItem('founder', isfounder.data.founder )
-        setFounder(isfounder.data.founder);
-      } else {
-        logger.info('dashboard.isClubAdmin.info', isfounder.data.msg);
+       const res = await axios.get<isAdminResponse>(`/api/v1/user/isClubAdmin`, {
+         headers: { authorization: `Bearer ${token}` },
+       })
+       if (res.data.founder === 'true' && res.data.clubId) {
+         setFounder('true');
+         setAdminClub({ clubId: res.data.clubId, clubName: res.data.clubName, role: res.data.role });
+       } else {
+         setFounder('false');
+         setAdminClub(null);
        }
      } catch (error) {
+       setFounder('false');
+       setAdminClub(null);
        if (axios.isAxiosError(error) && error.response?.status === 401) {
          localStorage.removeItem('token');
          sessionStorage.removeItem('activeSession');
+         resetAnalytics('session_expired');
          navigate.push('/auth/signin');
        }
+       // 403 = not a founder or core member of any club
      }
-     return;
    }
 
-   // add this in loader as well ki agar ye set nhi hai toh keep the loader on.
    fetch()
-  },[isClient])
+  },[isClient, token, navigate])
 
   const handleProfileFormChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -832,7 +911,7 @@ export default function ZynvoDashboard() {
     const profileAvatar = profileQuickForm.profileAvatar.trim();
 
     if (!token) {
-      toast('Login required', {
+      toast('Login required', { id: 'login-required',
         action: {
           label: 'Sign in',
           onClick: () => navigate.push('/auth/signin'),
@@ -873,7 +952,7 @@ export default function ZynvoDashboard() {
     const collegeName = profileQuickForm.collegeName.trim();
 
     if (!token) {
-      toast('Login required', {
+      toast('Login required', { id: 'login-required',
         action: {
           label: 'Sign in',
           onClick: () => navigate.push('/auth/signin'),
@@ -913,7 +992,7 @@ export default function ZynvoDashboard() {
   const handleProfileFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!token) {
-       toast('Login required', {
+       toast('Login required', { id: 'login-required',
           action: {
             label: 'Sign in',
             onClick: () => navigate.push('/auth/signin'),
@@ -940,6 +1019,20 @@ export default function ZynvoDashboard() {
     );
 
     if (update.status == 200) {
+      const filledFields = Object.entries(profileForm)
+        .filter(([k, v]) => k !== 'tags' && typeof v === 'string' && v.trim() !== '')
+        .map(([k]) => k);
+      const tagsCount = data.tags.length;
+      track('profile_updated', { fields_filled: filledFields, tags_count: tagsCount });
+      if (['bio', 'course', 'year', 'collegeName'].every((f) => filledFields.includes(f)) && tagsCount > 0) {
+        track('profile_completed');
+      }
+      identifyFromToken(null, {
+        college: profileForm.collegeName || undefined,
+        course: profileForm.course || undefined,
+        year: profileForm.year || undefined,
+      });
+      setCollegeGroup(profileForm.collegeName);
       toast(update.data.msg);
     } else {
       toast('Error on backend');
@@ -948,134 +1041,48 @@ export default function ZynvoDashboard() {
     setUpdate(true);
   };
 
-  const buildPassUrl = (passId: string) => {
-    if (typeof window !== 'undefined') {
-      return `${window.location.origin}/verify-pass/${encodeURIComponent(passId)}`;
-    }
-    return `/verify-pass/${encodeURIComponent(passId)}`;
+  const closeTicketModal = () => {
+    ticketRequestId.current += 1;
+    setShowTicketModal(false);
   };
 
-  const generateQrCode = async (value: string | null | undefined) => {
-    if (!value) {
-      setQrCodeDataUrl(null);
-      setIsQrGenerating(false);
-      return;
-    }
-    setIsQrGenerating(true);
+  const openTicketModal = async (eventId: string, _passId?: string | null) => {
+    const requestId = ++ticketRequestId.current;
+    setSelectedEventId(eventId);
+    setTicketData(null);
+    setTicketError('');
+    setTicketLoading(true);
+    setShowTicketModal(true);
     try {
-      const QRCode = await import('qrcode');
-      const toDataURL =
-        (QRCode as any).toDataURL || (QRCode as any).default?.toDataURL;
-      if (!toDataURL) {
-        throw new Error('QR toDataURL not available');
+      const headers = { authorization: 'Bearer ' + token };
+      const [userResponse, details] = await Promise.all([
+        axios.get<ApiResponse>('/api/v1/user/getUser', { headers }),
+        axios.get<{ response: any }>('/api/v1/events/event/' + encodeURIComponent(eventId), { headers }).catch(() => null),
+      ]);
+      if (requestId !== ticketRequestId.current) return;
+      const registration = userResponse.data.user.eventAttended?.find(item => item.event.id === eventId);
+      const passId = registration?.uniquePassId ?? registration?.passId;
+      if (!registration || !passId) {
+        setTicketError('A ticket is not available for this registration yet.');
+        return;
       }
-      const dataUrl = await toDataURL(value, {
-        margin: 1,
-        width: 160,
+      const payload = details?.data?.response;
+      const event = registration.event;
+      setTicketData({
+        eventName: event.EventName,
+        startDate: payload?.startDate ?? event.startDate,
+        endDate: payload?.endDate ?? event.endDate,
+        passId,
+        clubName: payload?.clubName ?? payload?.event?.clubName ?? '',
+        collegeName: payload?.collegeName ?? payload?.university ?? '',
+        checkedInAt: registration.checkedInAt,
+        approvalStatus: registration.approvalStatus,
+        paymentStatus: registration.paymentStatus,
       });
-      setQrCodeDataUrl(dataUrl);
-    } catch (e: any) {
-      logger.error(
-        new Error(getSafeErrorMessage(e, 'QR generation failed')),
-        'dashboard.generateQrCode.failed'
-      );
-      toast(getSafeErrorMessage(e, 'Failed to generate QR code. Please try again.'));
-      setQrCodeDataUrl(null);
+    } catch {
+      if (requestId === ticketRequestId.current) setTicketError('Could not refresh your ticket. Close this panel and try again.');
     } finally {
-      setIsQrGenerating(false);
-    }
-  };
-
-  const openTicketModal = async (eventId: string, passId?: string | null) => {
-    if (!passId) {
-      toast('Pass ID not available for this event yet.');
-      return;
-    }
-    try {
-      setSelectedEventId(eventId);
-      setTicketData({});
-      setShowTicketModal(true);
-      setQrPreviewOpen(false);
-      const qrValue = buildPassUrl(passId);
-      await generateQrCode(qrValue);
-      const safeId = encodeURIComponent(eventId);
-      const base = ('').replace(/\/$/, '');
-      const url = base
-        ? `${base}/api/v1/events/event-details?id=${safeId}`
-        : `/api/v1/events/event-details?id=${safeId}`;
-      const headers: Record<string, string> = {};
-      if (typeof window !== 'undefined') {
-        const tok = localStorage.getItem('token');
-        if (tok) headers['authorization'] = `Bearer ${tok}`;
-      }
-      let payload: any = null;
-      try {
-        const resp = await axios.get<{ data: any }>(url, { headers });
-        payload = resp?.data?.data ?? null;
-      } catch (err) {
-        // fall back to local event info
-      }
-
-      const fallback = userData?.events?.find((e) => e.id === eventId);
-      const eventName =
-        payload?.eventName ??
-        payload?.EventName ??
-        payload?.event?.eventName ??
-        payload?.event?.EventName ??
-        fallback?.EventName ??
-        'Event';
-      const clubName =
-        payload?.clubName ??
-        payload?.club?.name ??
-        payload?.event?.clubName ??
-        userData?.clubName ??
-        '';
-      const collegeName =
-        payload?.collegeName ??
-        payload?.university ??
-        payload?.event?.collegeName ??
-        userData?.collegeName ??
-        '';
-      const startDateRaw = payload?.startDate ?? payload?.event?.startDate ?? fallback?.startDate;
-      const profilePic =
-        payload?.profilePic ??
-        payload?.profileAvatar ??
-        payload?.event?.profilePic ??
-        userData?.profileAvatar ??
-        '';
-
-      if (eventName || startDateRaw || clubName || collegeName) {
-        setTicketData({
-          eventName,
-          clubName,
-          collegeName,
-          startDate: startDateRaw ? new Date(startDateRaw).toLocaleString() : '',
-          profilePic,
-        });
-      } else {
-        toast('Unable to load ticket');
-      }
-    } catch (e: any) {
-      logger.error(
-        new Error(getSafeErrorMessage(e, 'Ticket fetch failed')),
-        'dashboard.openTicketModal.failed'
-      );
-      toast(getSafeErrorMessage(e, 'Unable to load ticket'));
-    }
-  };
-
-  const downloadTicket = async () => {
-    if (badgeRef.current) {
-      // Lazy load html-to-image only when needed
-      const htmlToImage = await import('html-to-image');
-      const dataUrl = await htmlToImage.toPng(badgeRef.current, {
-        cacheBust: true,
-        skipFonts: false,
-      });
-      const link = document.createElement('a');
-      link.download = `${ticketData.eventName || 'event-badge'}.png`;
-      link.href = dataUrl;
-      link.click();
+      if (requestId === ticketRequestId.current) setTicketLoading(false);
     }
   };
 
@@ -1106,6 +1113,7 @@ export default function ZynvoDashboard() {
   };
 
   const handleLogout = () => {
+    resetAnalytics('logout');
     localStorage.removeItem('token');
     sessionStorage.removeItem('activeSession');
     sessionStorage.removeItem('founder');
@@ -1126,9 +1134,11 @@ export default function ZynvoDashboard() {
   }
 
   return (
-    <div className="min-h-screen h-full bg-black text-gray-100 top-3 ">
+    <div className="min-h-screen h-full bg-[#0c0c0e] text-gray-100">
       {/* Main Content */}
-      <main className="max-w-4xl mx-auto pt-12 sm:pt-16 md:pt-20 pb-10 px-4 sm:px-6">
+      <main className="max-w-4xl mx-auto pt-6 sm:pt-8 pb-10 px-4 sm:px-6">
+        <CampusPageHeader eyebrow="Your campus identity" title="Make it your own." description="Your people, your plans, and the moments you take with you." />
+        <CampusPassport name={userData.name} college={userData.collegeName} bio={userData.bio} hasAvatar={Boolean(userData.profileAvatar)} hasInterests={Boolean(userData.tags?.some(tag => tag.trim()))} clubs={userData.clubMemberships?.length || (userData.clubName ? 1 : 0)} events={userData.events?.length ?? 0} onEdit={() => setShowProfileModal(true)} />
         {/* Dashboard Header - Mobile Responsive */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 sm:mb-8 gap-3 sm:gap-4">
           <div className="flex flex-wrap justify-end gap-2 sm:gap-3 w-full sm:w-auto self-end sm:self-auto">
@@ -1146,7 +1156,7 @@ export default function ZynvoDashboard() {
         </div>
 
         {/* Profile Card - Mobile Responsive */}
-        <div className="bg-gray-900 rounded-2xl shadow-lg mb-8 sm:mb-10 overflow-hidden">
+        <div className="rounded-2xl border border-zinc-800 bg-[#111113] mb-8 sm:mb-10 overflow-hidden">
           <div className="h-24 sm:h-28 md:h-36 relative overflow-hidden">
             <Image
               src="/banners/profilebanner.jpg"
@@ -1176,87 +1186,90 @@ export default function ZynvoDashboard() {
 
             <div className="pt-8 sm:pt-10 md:pt-12 lg:pt-14 xl:pt-16">
               {/* Name Section */}
-              <h1 className="text-2xl sm:text-3xl md:text-4xl font-sans bg-gradient-to-r from-yellow-400 to-pink-500 bg-clip-text text-transparent leading-tight mb-3 sm:mb-4">
+              <h1 className="text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight text-white leading-tight mb-3 sm:mb-4">
                 {userData.name}
               </h1>
 
-              {/* Club Section - Mobile Responsive */}
-              {userData.clubName ? (
-                <div className="mb-4 sm:mb-5">
-                  {/* Club Name Badge with Reset Password Button */}
-                  <div className="flex items-center gap-2 mb-3">
-                    <Link href={`/clubs/${userData.clubId}`}>
-                      <div className="inline-flex items-center gap-2 bg-yellow-500/20 hover:bg-yellow-500/30 border border-yellow-500/50 text-yellow-400 px-4 py-2 rounded-full transition-all duration-200 hover:scale-105 cursor-pointer">
-                        <Building className="w-4 h-4 flex-shrink-0" />
-                        <p className="text-sm sm:text-base font-medium truncate max-w-[200px] sm:max-w-none">
-                          {userData.clubName}
-                        </p>
-                      </div>
-                    </Link>
-                    <Button
-                      onClick={() => navigate.push('/reset-password')}
-                      variant="ghost"
-                      size="icon"
-                      className="h-12 w-12 rounded-full bg-gray-800/50 hover:bg-gray-800 border border-neutral-300 hover:border-yellow-400/50 text-gray-400 hover:text-yellow-400 transition-all duration-200"
-                      aria-label="Reset Password"
-                    >
-                      <Lock className="w-4 h-4" />
-                    </Button>
-                  </div>
-
-                  {/* Action Buttons - Stack on Mobile */}
-                  <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 mt-3">
-                    <Button
-                      onClick={async () => {
-                        try {
-                          const leave = await axios.put<any>(
-                            `/api/v1/user/leaveClub`,
-                            {
-                              clubId: userData.clubId,
-                              clubname: userData.clubName,
-                            },
-                            {
-                              headers: {
-                                authorization: `Bearer ${token}`,
-                              },
-                            }
-                          );
-                          toast.success(leave.data.message || leave.data.msg || 'Successfully left the club');
-                          setTimeout(() => navigate.refresh(), 1000);
-                        } catch (error: any) {
-                          toast.error(getSafeErrorMessage(error, 'Error leaving club'));
-                        }
-                      }}
-                      variant="outline"
-                      className="w-full sm:w-auto bg-red-500/10 hover:bg-red-500/20 border-red-500/50 text-red-400 hover:text-red-300 font-medium py-2 transition-all"
-                    >
-                      <UserCheck className="w-4 h-4 mr-2" />
-                      Leave Club
-                    </Button>
-
-                    {founder === 'true' && (
-                      <Button
-                        onClick={() => navigate.push(`/admin/${userData.clubId}`)}
-                        variant="outline"
-                        className="w-full sm:w-auto bg-blue-500/10 hover:bg-blue-500/20 border-blue-500/50 text-blue-400 hover:text-blue-300 font-medium py-2 transition-all"
-                      >
-                        <Settings className="w-4 h-4 mr-2" />
-                        Admin Controls
-                      </Button>
-                    )}
-                  </div>
+              {/* Clubs — every club the user belongs to */}
+              <div className="mb-4 sm:mb-5">
+                <div className="flex items-center justify-between gap-2 mb-2">
+                  <p className="text-xs uppercase tracking-wide text-gray-400">
+                    {myClubs.length > 0 ? `Your clubs (${myClubs.length})` : 'Clubs'}
+                  </p>
+                  <Button
+                    onClick={() => navigate.push('/reset-password')}
+                    variant="ghost"
+                    size="sm"
+                    className="h-8 px-2 text-xs text-gray-400 hover:text-yellow-400 hover:bg-gray-800/60"
+                    aria-label="Reset Password"
+                  >
+                    <Lock className="w-3.5 h-3.5 mr-1" />
+                    Reset password
+                  </Button>
                 </div>
-              ) : (
-                <div 
-                  className="bg-gray-800 border border-gray-600 rounded-lg px-4 py-3 text-center cursor-pointer hover:bg-gray-700 transition-colors mb-4"
-                  onClick={() => navigate.push('/clubs')}
-                >
-                  <p className="text-gray-300 text-sm sm:text-base">
-                    You haven't joined any club yet
-                  </p>
-                  <p className="text-yellow-400 text-xs sm:text-sm font-medium mt-1 hover:text-yellow-300 transition-colors">
-                    Join fast! →
-                  </p>
+
+                {myClubs.length > 0 ? (
+                  <div className="flex flex-wrap gap-2">
+                    {myClubs.map((club) => (
+                      <div
+                        key={club.id}
+                        className="group inline-flex items-center gap-2 max-w-full bg-yellow-500/15 hover:bg-yellow-500/25 border border-yellow-500/40 rounded-full pl-1 pr-1.5 py-1 transition-colors"
+                      >
+                        <Link href={`/clubs/${club.id}`} className="inline-flex items-center gap-2 min-w-0">
+                          <span className="relative w-7 h-7 rounded-full overflow-hidden bg-gray-800 shrink-0">
+                            <ClubLogo src={club.logo} name={club.name} fill className="object-cover" />
+                          </span>
+                          <span className="text-sm font-medium text-yellow-300 truncate max-w-[180px] sm:max-w-[240px]">
+                            {club.name}
+                          </span>
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() => leaveClub(club)}
+                          disabled={leavingClubId === club.id}
+                          className="ml-1 rounded-full p-1 text-yellow-400/60 hover:text-red-400 hover:bg-red-500/10 disabled:opacity-50"
+                          aria-label={`Leave ${club.name}`}
+                          title="Leave club"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    ))}
+                    <Link
+                      href="/clubs"
+                      className="inline-flex items-center gap-1 rounded-full border border-dashed border-gray-600 px-3 py-1 text-xs text-gray-400 hover:text-yellow-400 hover:border-yellow-500/50"
+                    >
+                      + Join more
+                    </Link>
+                  </div>
+                ) : (
+                  <div
+                    className="bg-gray-800 border border-gray-600 rounded-lg px-4 py-3 text-center cursor-pointer hover:bg-gray-700 transition-colors"
+                    onClick={() => navigate.push('/clubs')}
+                  >
+                    <p className="text-gray-300 text-sm sm:text-base">
+                      You haven't joined any club yet
+                    </p>
+                    <p className="text-yellow-400 text-xs sm:text-sm font-medium mt-1 hover:text-yellow-300 transition-colors">
+                      Join fast! →
+                    </p>
+                  </div>
+                )}
+              </div>
+              {/* Manage club — for founders and core members, independent of the legacy club badge */}
+              {adminClub && (
+                <div className="mb-4 sm:mb-5">
+                  <Button
+                    onClick={() => navigate.push(`/admin/${adminClub.clubId}`)}
+                    variant="outline"
+                    className="w-full sm:w-auto bg-blue-500/10 hover:bg-blue-500/20 border-blue-500/50 text-blue-400 hover:text-blue-300 font-medium py-2 transition-all"
+                  >
+                    <Settings className="w-4 h-4 mr-2" />
+                    Manage {adminClub.clubName || 'club'}
+                    {adminClub.role === 'core' && (
+                      <span className="ml-2 text-[10px] uppercase tracking-wide text-blue-300/80">Core team</span>
+                    )}
+                  </Button>
                 </div>
               )}
               <p className="text-gray-100 mb-3 text-sm sm:text-base font-serif line-clamp-2 leading-relaxed">
@@ -1336,7 +1349,7 @@ export default function ZynvoDashboard() {
                     </div>
                   </form>
                 </div>
-                
+
                 {/* Complete Profile Button - Contextually placed */}
                 {  (
                   <div className="mt-3">
@@ -1358,7 +1371,7 @@ export default function ZynvoDashboard() {
                   </h3>
                   <div className="h-px bg-gradient-to-r from-yellow-400/20 to-transparent flex-1 ml-3"></div>
                 </div>
-                
+
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                   {/* Twitter/X Link */}
                   {userData.twitter && (
@@ -1666,7 +1679,7 @@ export default function ZynvoDashboard() {
               </div>
               <div>
                 <h3 className="text-base sm:text-lg font-bold text-white">
-                  Events Attended
+                  Your registrations
                 </h3>
                 <p className="text-lg sm:text-xl font-bold text-yellow-400">
                   Total: {userData.events?.length || 0}
@@ -1689,7 +1702,7 @@ export default function ZynvoDashboard() {
                               #{index + 1}
                             </span>
                             <Badge variant="secondary" className="text-xs px-1.5 py-0.5">
-                              Attended
+                              {event.checkedInAt ? 'Checked in' : ticketLock(event.approvalStatus, event.paymentStatus)?.title || 'Registered'}
                             </Badge>
                             <span className="text-[10px] sm:text-xs text-gray-400">
                               Pass ID:{' '}
@@ -1749,70 +1762,11 @@ export default function ZynvoDashboard() {
         )}
       </main>
 
-      {showTicketModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-          <div className="bg-white dark:bg-neutral-950 rounded-2xl w-full max-w-md border border-neutral-800 shadow-xl">
-            <div className="flex items-center justify-between px-4 py-3 border-b border-neutral-800">
-              <div className="text-sm font-semibold text-gray-900 dark:text-white">Your Ticket</div>
-              <button
-                onClick={() => {
-                  setShowTicketModal(false);
-                  setQrPreviewOpen(false);
-                  setIsQrGenerating(false);
-                }}
-                className="text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white"
-              >
-                ✕
-              </button>
-            </div>
-            <div className="p-4">
-              <div ref={badgeRef}>
-                <EventBadgeCard
-                  eventName={ticketData.eventName || 'Event'}
-                  eventTimings={ticketData.startDate || ''}
-                  collegeName={ticketData.collegeName || ''}
-                  clubName={ticketData.clubName || ''}
-                  profileImage={ticketData.profilePic || ''}
-                  qrCodeImage={qrCodeDataUrl || undefined}
-                  onQrClick={qrCodeDataUrl ? () => setQrPreviewOpen(true) : undefined}
-                  isQrLoading={isQrGenerating}
-                  
-                 
-                />
-              </div>
-              <div className="mt-3 flex justify-end">
-                <Button onClick={downloadTicket} className="bg-yellow-500 hover:bg-yellow-400 text-black">
-                  Download
-                </Button>
-              </div>
-            </div>
-          </div>
+      {showTicketModal && <SidePanel open title="Your ticket" onClose={closeTicketModal}>
+        <div className="p-5"><div className="flex items-center justify-between"><h2 className="text-lg font-semibold text-white">Your ticket</h2><button type="button" onClick={closeTicketModal} aria-label="Close ticket" className="min-h-10 rounded-lg px-3 text-zinc-400 hover:bg-zinc-800 hover:text-white">Close</button></div>
+        {ticketLoading ? <p role="status" className="py-8 text-sm text-zinc-400">Refreshing ticket status...</p> : ticketError ? <p role="alert" className="py-8 text-sm text-zinc-300">{ticketError}</p> : ticketData && <EventTicketPanel key={selectedEventId} {...ticketData} attendeeName={userData.name || undefined} attendeeCollege={userData.collegeName || undefined} attendeeAvatar={userData.profileAvatar || undefined} />}
         </div>
-      )}
-
-      {qrPreviewOpen && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 p-4">
-          <div className="bg-white dark:bg-neutral-950 rounded-2xl w-full max-w-sm border border-neutral-800 shadow-xl">
-            <div className="flex items-center justify-between px-4 py-3 border-b border-neutral-800">
-              <div className="text-sm font-semibold text-gray-900 dark:text-white">QR Code</div>
-              <button
-                onClick={() => setQrPreviewOpen(false)}
-                className="text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white"
-                aria-label="Close QR Code preview"
-              >
-                X
-              </button>
-            </div>
-            <div className="p-4 flex items-center justify-center">
-              {qrCodeDataUrl ? (
-                <img src={qrCodeDataUrl} alt="QR Code" className="h-64 w-64" />
-              ) : (
-                <div className="text-sm text-gray-500">QR code not available</div>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
+      </SidePanel>}
 
       {/* Feature Request Floating Button */}
       <div className="fixed bottom-6 right-6 z-40">

@@ -1,6 +1,6 @@
 'use client';
 
-import posthog from 'posthog-js';
+import { track } from '@/lib/analytics';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Icons } from './Icons';
@@ -9,7 +9,11 @@ import LandingHeader from './landingHeader';
 import axios from 'axios';
 import { toast } from 'sonner';
 import { Button } from './ui/button';
-import { FaInstagramSquare } from 'react-icons/fa';
+import { FaInstagramSquare, FaGooglePlay } from 'react-icons/fa';
+import { PLAY_STORE_URL, PLAY_STORE_PROMO } from '@/lib/playstore';
+import Image from 'next/image';
+import Link from 'next/link';
+import Breadcrumbs from '@/components/seo/Breadcrumbs';
 
 const ContactSection = () => {
   const [formState, setFormState] = useState({
@@ -33,7 +37,7 @@ const ContactSection = () => {
         formState
       );
       if (submit.status == 200) {
-        posthog.capture('contact_form_submitted', {
+        track('contact_form_submitted', {
           subject: formState.subject,
         });
         setSubmitStatus('success');
@@ -61,6 +65,12 @@ const ContactSection = () => {
       <LandingHeader />
       <BackgroundElements />
       <div className="container mx-auto px-4 lg:px-8 py-12">
+        <Breadcrumbs
+          items={[
+            { name: 'Home', path: '/' },
+            { name: 'Contact', path: '/contact' },
+          ]}
+        />
         {/* Header Section */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -93,7 +103,7 @@ const ContactSection = () => {
               <div className="space-y-6">
                 <div className="flex items-center space-x-4 text-gray-300">
                   <Icons.Email />
-                  <span>dsuper03.dev@gmail.com</span>
+                  <span>zynvosocial@gmail.com</span>
                 </div>
                 <div className="flex items-center space-x-4 text-gray-300">
                   <Icons.Discord />
@@ -107,6 +117,16 @@ const ContactSection = () => {
                   <FaInstagramSquare />
                   <span>Follow us on Instagram</span>
                 </div>
+                <a
+                  data-app-download="contact_banner"
+                  href={PLAY_STORE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center space-x-4 text-gray-300 transition-colors hover:text-yellow-400"
+                >
+                  <FaGooglePlay />
+                  <span>Get the Zynvo app on Google Play</span>
+                </a>
               </div>
 
               <div className="mt-8">
@@ -115,6 +135,24 @@ const ContactSection = () => {
                 </h3>
                 <p className="text-gray-300">We are always open to help you.</p>
               </div>
+
+              <a
+                data-app-download="contact_button"
+                href={PLAY_STORE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Get Zynvo on Google Play"
+                className="mt-8 block overflow-hidden rounded-2xl border border-yellow-500/30 transition hover:-translate-y-1 hover:border-yellow-400/60"
+              >
+                <Image
+                  src={PLAY_STORE_PROMO.wide}
+                  alt="Zynvo is available on Google Play — download the app"
+                  width={720}
+                  height={260}
+                  className="h-auto w-full"
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                />
+              </a>
             </div>
           </motion.div>
 
@@ -210,9 +248,17 @@ const ContactSection = () => {
               )}
               {submitStatus === 'error' && (
                 <p className="text-red-400 text-center">
-                  Failed to send message. Please try again.
+                  Failed to send message. Please try again, or email zynvosocial@gmail.com.
                 </p>
               )}
+              <p className="text-center text-sm text-gray-400">
+                We use your message to reply. Read how we handle personal
+                information in the{' '}
+                <Link href="/privacy" className="text-yellow-400 hover:underline">
+                  privacy policy
+                </Link>
+                .
+              </p>
             </form>
           </motion.div>
         </div>

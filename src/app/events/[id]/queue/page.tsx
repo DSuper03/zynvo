@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { ChevronDown, ChevronUp, User } from 'lucide-react';
+import EventInsights from './EventInsights';
 
 // Types based on your provided schema
 interface Question {
@@ -58,6 +59,10 @@ export default function EventQueuePage() {
     const [isAdmin, setIsAdmin] = useState(false);
     
     const [queue, setQueue] = useState<QueueEntry[]>([]);
+    const [selected, setSelected] = useState<string[]>([]);
+    const [notice, setNotice] = useState('');
+    const [refresh, setRefresh] = useState(0);
+    const [busy, setBusy] = useState(false);
     const [isLoadingQueue, setIsLoadingQueue] = useState(false);
     const [actionLoading, setActionLoading] = useState<Record<string, boolean>>({});
     
@@ -68,31 +73,14 @@ export default function EventQueuePage() {
         const verifyAdminAndFetchQueue = async () => {
             try {
                 const token = localStorage.getItem('token');
-                
+
                 if (!token) {
                     setIsAdmin(false);
                     setIsCheckingAdmin(false);
                     return;
                 }
 
-                // 1. Check Admin Status
-                const adminRes = await fetch(`/api/v1/user/isClubAdmin`, {
-                    headers: {
-                        'Authorization': `Bearer ${token}`
-                    }
-                });
-                const adminData = await adminRes.json();
-
-                if (!adminRes.ok || !adminData.founder) {
-                    setIsAdmin(false);
-                    setIsCheckingAdmin(false);
-                    return;
-                }
-
-                setIsAdmin(true);
-                setIsCheckingAdmin(false);
-
-                // 2. Fetch Event Queue
+                // 3. Fetch Event Queue
                 setIsLoadingQueue(true);
                 const queueRes = await fetch(`/api/v1/events/eventQueue/${eventId}`, {
                     headers: {
@@ -101,6 +89,7 @@ export default function EventQueuePage() {
                 });
                 const queueData = await queueRes.json();
 
+                setIsAdmin(queueRes.ok);
                 if (queueRes.ok && queueData.queue) {
                     setQueue(queueData.queue);
                 }
@@ -108,6 +97,7 @@ export default function EventQueuePage() {
                 console.error("Error fetching data:", error);
                 setIsAdmin(false);
             } finally {
+                setIsCheckingAdmin(false);
                 setIsLoadingQueue(false);
             }
         };
@@ -117,32 +107,38 @@ export default function EventQueuePage() {
         }
     }, [eventId]);
 
-    const handleAction = async (userId: string, accepted: boolean) => {
-        setActionLoading((prev) => ({ ...prev, [userId]: true }));
-
+    const handleAction = async (ids: string[], accepted: boolean) => {
+        if (!ids.length || busy) return;
+        if (ids.length > 1 && !window.confirm((accepted ? 'Approve ' : 'Decline ') + ids.length + ' registrations?')) return;
+        setBusy(true);
+        setActionLoading(Object.fromEntries(ids.map(id => [id, true])));
+        setNotice('');
         try {
             const token = localStorage.getItem('token');
-            
-            const res = await fetch(`/api/v1/events/eventQueue/${eventId}/approve`, {
-                method: 'PUT',
-                headers: { 
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${token}`
-                },
-                body: JSON.stringify({ userId, accepted }),
+            const endpoint = '/api/v1/events/eventQueue/' + eventId;
+            const headers = { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' };
+            const res = await fetch(endpoint + '/approve', {
+                method: 'PUT', headers,
+                body: JSON.stringify(ids.length === 1 ? { userId: ids[0], accepted } : { userIds: ids, accepted }),
             });
-
-            if (res.ok) {
-                // Optimistically remove the user from the queue upon success
-                setQueue((prev) => prev.filter((entry) => entry.userId !== userId));
-            } else {
-                console.error("Failed to update participant status");
-                alert("Failed to process request. Please try again.");
+            const result = await res.json();
+            if (!res.ok) throw new Error(result.msg || 'Could not update registrations.');
+            const updated = new Set<string>(result.updatedUserIds ?? ids);
+            setQueue(items => items.filter(item => !updated.has(item.userId)));
+            setSelected(items => items.filter(id => !updated.has(id)));
+            setNotice((accepted ? 'Approved ' : 'Declined ') + updated.size + ' of ' + ids.length + '. ' + (result.capacityBlocked ? 'Some registrations remain pending because there are no seats or the event ended.' : ''));
+            setRefresh(n => n + 1);
+            const latest = await fetch(endpoint, { headers });
+            if (latest.ok) {
+                const data = await latest.json();
+                setQueue(data.queue);
+                setSelected(items => items.filter(id => data.queue.some((row: QueueEntry) => row.userId === id)));
             }
         } catch (error) {
-            console.error("Error updating participant:", error);
+            setNotice(error instanceof Error ? error.message : 'Could not update registrations.');
         } finally {
-            setActionLoading((prev) => ({ ...prev, [userId]: false }));
+            setBusy(false);
+            setActionLoading({});
         }
     };
 
@@ -189,6 +185,18 @@ export default function EventQueuePage() {
                     </span>
                 </div>
 
+                <EventInsights eventId={eventId} refresh={refresh} />
+                {notice && <p role="status" className="mb-4 text-sm text-yellow-300">{notice}</p>}
+                {queue.length > 0 && (
+                    <div className="mb-5 flex flex-wrap items-center gap-3">
+                        <button type="button" disabled={busy} className="rounded-lg border border-neutral-700 px-3 py-2" onClick={() => setSelected(selected.length === queue.length ? [] : queue.map(row => row.userId))}>
+                            {selected.length === queue.length ? 'Clear selection' : 'Select all'}
+                        </button>
+                        <span className="text-sm text-neutral-400">{selected.length} selected</span>
+                        <button type="button" disabled={busy || !selected.length} className="rounded-lg bg-yellow-400 px-3 py-2 text-black disabled:opacity-40" onClick={() => handleAction(selected, true)}>Approve selected</button>
+                        <button type="button" disabled={busy || !selected.length} className="rounded-lg border border-red-700 px-3 py-2 text-red-300 disabled:opacity-40" onClick={() => handleAction(selected, false)}>Decline selected</button>
+                    </div>
+                )}
                 {queue.length === 0 ? (
                     <div className="text-center py-20 border border-dashed border-neutral-700 rounded-lg">
                         <p className="text-neutral-400 text-lg">The queue is currently empty.</p>
@@ -209,6 +217,10 @@ export default function EventQueuePage() {
                                     {/* Left Side: Participant Info & Collapsible Content */}
                                     <div className="flex-1 w-full flex flex-col justify-between">
                                         <div className="flex items-start gap-4">
+                                            <input type="checkbox" aria-label={"Select " + userName} checked={selected.includes(entry.userId)} disabled={busy} className="mt-5 h-4 w-4 accent-yellow-400" onChange={(event) => {
+                                                const checked = event.currentTarget.checked;
+                                                setSelected(ids => checked ? [...ids, entry.userId] : ids.filter(id => id !== entry.userId));
+                                            }} />
                                             {/* Avatar */}
                                             <div className="w-14 h-14 bg-neutral-800 rounded-full overflow-hidden shrink-0 border border-neutral-700 flex items-center justify-center">
                                                 <Image 
@@ -307,15 +319,15 @@ export default function EventQueuePage() {
                                     {/* Right Side: Actions */}
                                     <div className="flex flex-row md:flex-col gap-3 w-full md:w-auto md:min-w-[140px] pt-4 md:pt-0 border-t border-neutral-800 md:border-t-0 md:border-l md:pl-6 justify-center">
                                         <button
-                                            onClick={() => handleAction(entry.userId, true)}
-                                            disabled={isProcessing}
+                                            onClick={() => handleAction([entry.userId], true)}
+                                            disabled={busy}
                                             className="flex-1 md:flex-none bg-yellow-500 hover:bg-yellow-400 text-black font-bold py-3 px-4 rounded transition disabled:opacity-50 disabled:cursor-not-allowed shadow-md shadow-yellow-500/10"
                                         >
                                             {isProcessing ? 'Processing...' : 'Accept'}
                                         </button>
                                         <button
-                                            onClick={() => handleAction(entry.userId, false)}
-                                            disabled={isProcessing}
+                                            onClick={() => handleAction([entry.userId], false)}
+                                            disabled={busy}
                                             className="flex-1 md:flex-none bg-transparent border border-neutral-700 hover:border-red-500/50 hover:bg-red-500/10 text-neutral-400 hover:text-red-400 font-bold py-3 px-4 rounded transition disabled:opacity-50 disabled:cursor-not-allowed"
                                         >
                                             {isProcessing ? 'Processing...' : 'Reject'}

@@ -1,6 +1,6 @@
 'use client';
 
-import posthog from 'posthog-js';
+import { identifyFromToken, track } from '@/lib/analytics';
 import { useState, useEffect, ChangeEvent, useCallback } from 'react';
 import Link from 'next/link';
 import Head from 'next/head';
@@ -113,6 +113,8 @@ export default function SignIn() {
     }
     try {
       console.log('Starting Google OAuth redirect...');
+      // Must match the page origin. Production Clerk rejects localhost unless
+      // http://localhost:3000 is allowlisted (or use pk_test_ keys locally).
       const origin = window.location.origin;
       setSsoIntentBeforeOAuth('signin');
       const rt = peekReturnTo();
@@ -127,7 +129,20 @@ export default function SignIn() {
     } catch (err: any) {
       console.error('SSO redirect error:', err);
       console.error('SSO error details:', JSON.stringify(err?.errors, null, 2));
+
       const clerkCode = err?.errors?.[0]?.code || err?.code;
+
+      if (
+        clerkCode === 'form_param_value_invalid' &&
+        err?.errors?.[0]?.meta?.param_name === 'redirect_url'
+      ) {
+        toast.error(
+          'Clerk blocked this redirect. Add http://localhost:3000 to Allowed redirect URLs in the Clerk production dashboard, or use development (pk_test_) keys locally.',
+          { duration: 10000 }
+        );
+        return;
+      }
+
       if (
         clerkCode === 'session_exists' ||
         /session.*exist/i.test(err?.message || '')
@@ -203,17 +218,24 @@ export default function SignIn() {
       if (res.data.msg === 'login success') {
         localStorage.setItem('token', res.data.token);
         sessionStorage.setItem('activeSession', 'true');
-        posthog.identify(formData.email);
-        posthog.capture('user_signed_in', { auth_method: 'email' });
+        identifyFromToken(res.data.token);
+        track('user_signed_in', { auth_method: 'email' });
         toast.success('Login successful!');
         router.push(consumeBrowserPostAuthRedirect());
         return;
       }
 
+      track('auth_failed', { auth_method: 'email', stage: 'signin', reason: 'unexpected_response' });
       toast.error(
         toSafeUserMessage(res.data.msg, 'Login failed. Please try again.')
       );
     } catch (error: any) {
+      track('auth_failed', {
+        auth_method: 'email',
+        stage: 'signin',
+        status: error?.response?.status ?? null,
+        reason: error?.response ? 'http_error' : error?.request ? 'network' : 'client',
+      });
       if (error.response) {
         const errorMsg = error.response.data?.msg || 'Login failed';
         if (error.response.status === 404) {

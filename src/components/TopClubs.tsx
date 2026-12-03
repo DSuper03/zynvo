@@ -22,6 +22,16 @@ type TopClubApiItem = {
   profilePic?: string | null;
   image?: string | null;
   logo?: string | null;
+  clubLogo?: string | null;
+  type?: string | null;
+  wings?: string[] | null;
+  instagram?: string | null;
+  twitter?: string | null;
+  linkedin?: string | null;
+};
+
+type PublicClubsResponse = {
+  clubs?: TopClubApiItem[];
 };
 
 type CachedTopClubsPayload = {
@@ -50,8 +60,10 @@ const DEFAULT_CLUB_IMAGE =
       </text>
     </svg>
   `);
-const BACKEND_BASE_URL = ('').replace(/\/$/, '');
-const TOP_CLUBS_CACHE_KEY = 'zynvo.topclubs.cache.v1';
+const BACKEND_BASE_URL = (
+  process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_BACKEND_URL || ''
+).replace(/\/$/, '');
+const TOP_CLUBS_CACHE_KEY = 'zynvo.topclubs.cache.v2';
 
 const resolveClubImageUrl = (url?: string | null) => {
   if (!url || typeof url !== 'string') return DEFAULT_CLUB_IMAGE;
@@ -71,7 +83,7 @@ const resolveClubImageUrl = (url?: string | null) => {
 const buildClubFallbackLogo = (clubName: string) =>
   `https://api.dicebear.com/9.x/initials/svg?seed=${encodeURIComponent(clubName)}&fontSize=42&backgroundColor=111827,facc15,1f2937&textColor=facc15,ffffff`;
 
-const fallbackClubs: TopClub[] = kolkataCollegeClubs.slice(0, 8).map((club) => ({
+const fallbackClubs: TopClub[] = kolkataCollegeClubs.map((club) => ({
   id: club.id,
   name: club.clubName,
   collegeName: club.collegeName,
@@ -80,19 +92,22 @@ const fallbackClubs: TopClub[] = kolkataCollegeClubs.slice(0, 8).map((club) => (
 }));
 
 const mapApiClubToTopClub = (club: TopClubApiItem, index: number): TopClub => {
+  const name = club.name || club.clubName || 'Unnamed club';
   const imageCandidate =
     club.profilePicUrl ||
     club.profilePic ||
     club.image ||
     club.logo ||
-    DEFAULT_CLUB_IMAGE;
+    club.clubLogo;
 
   return {
     id: club.id || `club-${index}`,
-    name: club.name || club.clubName || 'Unnamed club',
+    name,
     collegeName: club.collegeName || null,
     description: club.description || null,
-    profilePicUrl: resolveClubImageUrl(imageCandidate),
+    profilePicUrl: imageCandidate
+      ? resolveClubImageUrl(imageCandidate)
+      : buildClubFallbackLogo(name),
   };
 };
 
@@ -104,7 +119,6 @@ const readCachedTopClubs = (): TopClub[] => {
     const parsed = JSON.parse(raw) as CachedTopClubsPayload;
     if (!Array.isArray(parsed?.clubs)) return [];
     return parsed.clubs
-      .slice(0, 8)
       .map((club, index) => mapApiClubToTopClub(club as TopClubApiItem, index));
   } catch {
     return [];
@@ -115,7 +129,7 @@ const writeCachedTopClubs = (clubs: TopClub[]) => {
   if (typeof window === 'undefined') return;
   try {
     const payload: CachedTopClubsPayload = {
-      clubs: clubs.slice(0, 8),
+      clubs,
       cachedAt: Date.now(),
     };
     localStorage.setItem(TOP_CLUBS_CACHE_KEY, JSON.stringify(payload));
@@ -127,7 +141,6 @@ const writeCachedTopClubs = (clubs: TopClub[]) => {
 export default function TopClubs() {
   const [clubs, setClubs] = useState<TopClub[]>(fallbackClubs);
   const [isLoaded, setIsLoaded] = useState(false);
-  const [authRequiredForLogos, setAuthRequiredForLogos] = useState(false);
 
   useEffect(() => {
     const fetchClubs = async () => {
@@ -138,26 +151,16 @@ export default function TopClubs() {
       }
 
       try {
-        const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
-        const hasActiveSession = typeof window !== 'undefined' ? sessionStorage.getItem('activeSession') === 'true' : false;
-        const headers =
-          token && hasActiveSession ? { authorization: `Bearer ${token}` } : undefined;
+        const response = await axios.get<PublicClubsResponse>(
+          `${BACKEND_BASE_URL}/api/v1/clubs/public?page=1&limit=12`,
+        );
 
-        const response = await axios.get<{ resp: TopClubApiItem[] }>('/api/public/top-clubs', {
-          headers,
-        });
-
-        const fetchedClubs = response.data?.resp || [];
+        const fetchedClubs = response.data?.clubs || [];
         const mappedClubs = fetchedClubs
-          .slice(0, 8)
           .map((club, index) => mapApiClubToTopClub(club, index));
-        setAuthRequiredForLogos(false);
         setClubs(mappedClubs);
         writeCachedTopClubs(mappedClubs);
       } catch (error) {
-        if (axios.isAxiosError(error) && error.response?.status === 401) {
-          setAuthRequiredForLogos(true);
-        }
         console.warn('Failed to load top clubs from backend, using fallback clubs.', error);
         if (cachedClubs.length === 0) {
           setClubs(fallbackClubs);
@@ -187,11 +190,6 @@ export default function TopClubs() {
           <p style={{ margin: 0, fontSize: 15, color: '#4b5563', lineHeight: 1.7 }}>
             Discover the most active clubs on Zynvo, with live photos and college names fetched directly from the backend.
           </p>
-          {authRequiredForLogos && (
-            <p style={{ marginTop: 10, fontSize: 12, fontWeight: 700, color: '#92400e' }}>
-              Official logos are restricted by backend auth right now. Sign in to unlock them.
-            </p>
-          )}
         </div>
       </div>
 
@@ -212,7 +210,7 @@ export default function TopClubs() {
                   loading="lazy"
                   onError={(event) => {
                     event.currentTarget.onerror = null;
-                    event.currentTarget.src = DEFAULT_CLUB_IMAGE;
+                    event.currentTarget.src = buildClubFallbackLogo(club.name);
                   }}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />

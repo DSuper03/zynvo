@@ -14,6 +14,7 @@ import { proxyAuthenticatedRequest, proxyPublicRequest } from '@/lib/server/prox
 const PUBLIC_V2_PREFIXES = [
   '/api/v2/user/auth/checkUserExists',
   '/api/v2/user/auth/clerkLogin',
+  '/api/v2/user/auth/syncWithClerk',
 ];
 
 function isPublicV2Path(method: string, path: string): boolean {
@@ -31,9 +32,8 @@ async function directFetch(
   backendPath: string,
 ): Promise<NextResponse> {
   const base = (
-    process.env.NEXT_PUBLIC_BACKEND_URL ||
     process.env.BACKEND_BASE_URL ||
-    'https://zynvosocial-be-274792984950.asia-south1.run.app'
+    'https://zynvo-backend-worker.anirbanghosh060.workers.dev'
   ).replace(/\/$/, '');
 
   const upstreamUrl = new URL(backendPath, base);

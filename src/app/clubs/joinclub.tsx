@@ -1,8 +1,8 @@
 'use client';
 
-import posthog from 'posthog-js';
+import { setClubGroup, track } from '@/lib/analytics';
 import React, { useEffect, useState } from 'react';
-import { X, Info, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { X, Info, CheckCircle2, AlertTriangle, Loader2 } from 'lucide-react';
 import Image from 'next/legacy/image';
 import { JoinClubModalProps } from '@/types/global-Interface';
 import axios from 'axios';
@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useRouter } from 'next/navigation';
 import { getSafeErrorMessage, toSafeUserMessage } from '@/lib/safe-error';
+import { notifyDataChanged } from '@/lib/dataEvents';
 
 const JoinClubModal: React.FC<JoinClubModalProps> = ({
   isOpen,
@@ -26,13 +27,14 @@ const JoinClubModal: React.FC<JoinClubModalProps> = ({
   });
   const [token, setToken] = useState<string | null>('');
   const [showCriteriaModal, setShowCriteriaModal] = useState(false);
+  const [isJoining, setIsJoining] = useState(false);
   const router = useRouter();
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const storedToken = localStorage.getItem('token');
       setToken(storedToken);
       if (sessionStorage.getItem('activeSession') != 'true') {
-        toast('Login required', {
+        toast('Login required', { id: 'login-required',
           action: {
             label: 'Sign in',
             onClick: () => router.push('/auth/signin'),
@@ -57,8 +59,9 @@ const JoinClubModal: React.FC<JoinClubModalProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isJoining) return;
     if (!token) {
-      toast('Login required', {
+      toast('Login required', { id: 'login-required',
         action: {
           label: 'Sign in',
           onClick: () => router.push('/auth/signin'),
@@ -66,6 +69,7 @@ const JoinClubModal: React.FC<JoinClubModalProps> = ({
       });
       return;
     }
+    setIsJoining(true);
     try {
       const res = await axios.post<{ msg: string }>(
         `/api/v1/user/joinClub/${clubId}`,
@@ -77,10 +81,12 @@ const JoinClubModal: React.FC<JoinClubModalProps> = ({
         }
       );
       if (res.status == 200) {
-        posthog.capture('club_joined', { club_name: clubName });
+        setClubGroup(clubId, { name: clubName });
+        track('club_joined', { club_id: clubId, club_name: clubName });
         toast.success(
           toSafeUserMessage(res.data.msg, 'Successfully joined club.')
         );
+        notifyDataChanged('club');
         onClose();
         onSuccess?.();
       } else {
@@ -92,11 +98,19 @@ const JoinClubModal: React.FC<JoinClubModalProps> = ({
         );
       }
     } catch (error: unknown) {
-      toast.error(
-        getSafeErrorMessage(error, 'Failed to join club. Please try again.')
-      );
+      const errorMsg = getSafeErrorMessage(error, 'Failed to join club. Please try again.');
+      track('club_join_failed', {
+        club_id: clubId,
+        already_member: errorMsg.toLowerCase().includes('already a member of this club'),
+      });
+      if (errorMsg.toLowerCase().includes('already a member of this club')) {
+        toast.error('You are already a member of this club');
+      } else {
+        toast.error(errorMsg);
+      }
+    } finally {
+      setIsJoining(false);
     }
-    // console.log('Join request data:', formData);
   };
 
   if (!isOpen) return null;
@@ -113,18 +127,12 @@ const JoinClubModal: React.FC<JoinClubModalProps> = ({
           </Button>
         </div>
 
-        {/* Warning Banner */}
-        <div className="bg-yellow-500/10 border-l-4 border-yellow-500 px-4 py-3 mx-4 mt-4 rounded-r-lg flex items-center gap-3">
-          <AlertTriangle className="w-5 h-5 text-yellow-400 flex-shrink-0" />
-          <p className="text-sm text-yellow-300 font-medium">
-            You can join only 1 club at a time
-          </p>
-        </div>
+
 
         <div className="flex flex-col items-center pt-6 gap-4">
           <div className="relative w-32 h-32 rounded-full overflow-hidden border-4 border-yellow-500/50 shadow-lg shadow-yellow-500/20">
             <Image
-              src={clubImage || '/logozynvo.jpg'}
+              src={clubImage || '/zynvo-new-logo.png'}
               alt={clubName}
               layout="fill"
               className="w-full h-full object-cover"
@@ -174,9 +182,12 @@ const JoinClubModal: React.FC<JoinClubModalProps> = ({
             </Button>
             <Button
               type="submit"
-              className="px-6 py-2 bg-yellow-500 hover:bg-yellow-400 text-black rounded-lg font-medium transition-colors"
+              disabled={isJoining}
+              aria-busy={isJoining}
+              className="px-6 py-2 bg-yellow-500 hover:bg-yellow-400 text-black rounded-lg font-medium transition-colors disabled:opacity-70 disabled:cursor-not-allowed inline-flex items-center gap-2"
             >
-              Zync in
+              {isJoining && <Loader2 className="w-4 h-4 animate-spin" />}
+              {isJoining ? 'Joining…' : 'Zync in'}
             </Button>
           </div>
         </form>
