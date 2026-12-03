@@ -674,47 +674,6 @@ const EventEditModal: React.FC<EventEditModalProps> = ({
 
     try {
     const mergedForm = mergeEventForm(formData, originalFormData);
-    const datesUnchanged =
-      Boolean(originalFormData) &&
-      mergedForm.eventStartDate === originalFormData?.eventStartDate &&
-      mergedForm.eventEndDate === originalFormData?.eventEndDate &&
-      mergedForm.applicationStartDate === originalFormData?.applicationStartDate &&
-      mergedForm.applicationEndDate === originalFormData?.applicationEndDate;
-
-    // Server-side date conflict check (skip when dates were not edited)
-    if (!datesUnchanged) {
-    try {
-      const dateCheckRes = await axios.post(
-        `/api/v1/events/checkEventDates`,
-        {
-          eventStartDate: mergedForm.eventStartDate,
-          eventEndDate: mergedForm.eventEndDate,
-          applicationStartDate: mergedForm.applicationStartDate,
-          applicationEndDate: mergedForm.applicationEndDate,
-        },
-        {
-          headers: { authorization: `Bearer ${token}` },
-        }
-      );
-      const { isValid, errors: dateErrors, warnings, existingEvents } = dateCheckRes.data;
-
-      if (!isValid && dateErrors?.length) {
-        dateErrors.forEach((msg: string) => toast.error(msg));
-        setIsSubmitting(false);
-        return;
-      }
-
-      if (warnings?.length) {
-        warnings.forEach((msg: string) => toast(msg, { duration: 5000 }));
-      }
-
-      if (existingEvents?.length) {
-        toast(`${existingEvents.length} event(s) already scheduled in this period. Double-check your dates.`, { duration: 6000 });
-      }
-    } catch {
-      // Non-blocking: if the check endpoint fails, proceed with update
-    }
-    }
     let imageLink = originalPosterUrl;
     if (img) {
       const maxBytes = 2 * 1024 * 1024;
