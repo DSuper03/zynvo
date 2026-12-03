@@ -3,12 +3,12 @@
  * Never import from client code. Never use NEXT_PUBLIC_ for backend URLs.
  */
 import { z } from 'zod';
+import { getBackendBaseUrl } from './backend-origin';
 
 const schema = z.object({
   BACKEND_BASE_URL: z
     .string()
-    .url('BACKEND_BASE_URL must be a valid URL')
-    .default('https://zynvo-backend-worker.anirbanghosh060.workers.dev'),
+    .url('BACKEND_BASE_URL must be a valid URL'),
   INTERNAL_PROXY_SECRET: z
     .string()
     .min(16, 'INTERNAL_PROXY_SECRET must be at least 16 characters'),
@@ -27,7 +27,7 @@ const PLACEHOLDER_PROXY_SECRETS = new Set([
 
 function parseServerEnv() {
   const result = schema.safeParse({
-    BACKEND_BASE_URL: process.env.BACKEND_BASE_URL,
+    BACKEND_BASE_URL: getBackendBaseUrl(),
     INTERNAL_PROXY_SECRET: process.env.INTERNAL_PROXY_SECRET,
     PROXY_TIMEOUT: process.env.PROXY_TIMEOUT,
     NODE_ENV: process.env.NODE_ENV,

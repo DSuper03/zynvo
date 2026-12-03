@@ -5,6 +5,7 @@
  * In production:  goes through the secure proxy (Clerk auth, rate-limit, etc.).
  */
 import { type NextRequest, NextResponse } from 'next/server';
+import { getBackendBaseUrl } from '@/lib/server/backend-origin';
 import { proxyAuthenticatedRequest, proxyPublicRequest } from '@/lib/server/proxy';
 
 /**
@@ -31,12 +32,7 @@ async function directFetch(
   request: NextRequest,
   backendPath: string,
 ): Promise<NextResponse> {
-  const base = (
-    process.env.BACKEND_BASE_URL ||
-    'https://zynvo-backend-worker.anirbanghosh060.workers.dev'
-  ).replace(/\/$/, '');
-
-  const upstreamUrl = new URL(backendPath, base);
+  const upstreamUrl = new URL(backendPath, getBackendBaseUrl());
   request.nextUrl.searchParams.forEach((v, k) => upstreamUrl.searchParams.set(k, v));
 
   const hasBody = request.method !== 'GET' && request.method !== 'HEAD';

@@ -152,7 +152,7 @@ export default function TopClubs() {
 
       try {
         const response = await axios.get<PublicClubsResponse>(
-          `${BACKEND_BASE_URL}/api/v1/clubs/public?page=1&limit=12`,
+          '/api/v1/clubs/public?page=1&limit=12',
         );
 
         const fetchedClubs = response.data?.clubs || [];
