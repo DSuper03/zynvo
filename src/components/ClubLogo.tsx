@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
+import { asWebp } from '@/lib/images';
 
 const BACKEND_BASE_URL = (
   process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_BACKEND_URL || ''
@@ -23,7 +24,7 @@ export function clubLogoSrc(url: string | null | undefined, clubName?: string | 
   if (!value || ['none', 'null', 'undefined'].includes(value.toLowerCase())) {
     return clubFallbackLogo(clubName);
   }
-  if (/^https?:\/\//i.test(value) || /^(data|blob):/i.test(value)) return value;
+  if (/^https?:\/\//i.test(value) || /^(data|blob):/i.test(value)) return asWebp(value);
   if (value.startsWith('//')) return `https:${value}`;
   if (value.startsWith('/') && !BACKEND_BASE_URL) return value; // site asset
   if (BACKEND_BASE_URL) return `${BACKEND_BASE_URL}/${value.replace(/^\/+/, '')}`;
@@ -54,7 +55,7 @@ export default function ClubLogo({ src, name, className, priority, ...size }: Cl
       src={current}
       alt={name}
       className={className}
-      priority={priority}
+      {...(priority ? { priority: true } : { loading: 'lazy' as const })}
       unoptimized
       onError={() => {
         const fallback = clubFallbackLogo(name);

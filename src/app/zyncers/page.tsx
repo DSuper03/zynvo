@@ -1,4 +1,5 @@
 'use client';
+import CampusPageHeader from '@/components/CampusPageHeader';
 import { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
@@ -17,43 +18,6 @@ import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import axios from 'axios';
 import { discoveryStoreUrl } from '@/lib/playstore';
-
-// Floating particles animation component - FIXED Z-INDEX
-const FloatingParticles = () => {
-  return (
-    <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
-      {[...Array(20)].map((_, i) => (
-        <div
-          key={i}
-          className="absolute w-1 h-1 bg-yellow-400/20 rounded-full animate-float"
-          style={{
-            left: `${Math.random() * 100}%`,
-            top: `${Math.random() * 100}%`,
-            animationDelay: `${Math.random() * 20}s`,
-            animationDuration: `${15 + Math.random() * 10}s`,
-          }}
-        />
-      ))}
-    </div>
-  );
-};
-
-// Animated gradient background - FIXED Z-INDEX
-const AnimatedBackground = () => {
-  return (
-    <div className="fixed inset-0 overflow-hidden -z-10 pointer-events-none">
-      <div className="absolute -top-40 -right-40 w-80 h-80 bg-yellow-400/5 rounded-full blur-3xl animate-pulse-slow" />
-      <div
-        className="absolute -bottom-40 -left-40 w-80 h-80 bg-yellow-400/3 rounded-full blur-3xl animate-pulse-slow"
-        style={{ animationDelay: '2s' }}
-      />
-      <div
-        className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-yellow-400/2 rounded-full blur-3xl animate-pulse-slow"
-        style={{ animationDelay: '4s' }}
-      />
-    </div>
-  );
-};
 
 const UserCard = ({
   user,
@@ -78,9 +42,16 @@ const UserCard = ({
   return (
     <motion.div
       onClick={handleClick}
-      className="group relative backdrop-blur-md bg-white/5 border border-white/10 rounded-2xl cursor-pointer transition-all duration-300 hover:bg-white/10 hover:border-yellow-400/30 hover:scale-[1.02] hover:shadow-xl hover:shadow-yellow-400/5 transform-gpu overflow-hidden"
-      whileHover={{ y: -2 }}
-      whileTap={{ scale: 0.98 }}
+      role="button"
+      tabIndex={0}
+      aria-expanded={isExpanded}
+      onKeyDown={(event) => {
+        if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) {
+          event.preventDefault();
+          handleClick();
+        }
+      }}
+      className="group relative bg-[#111113] border border-zinc-800 rounded-2xl cursor-pointer transition-colors duration-150 hover:border-zinc-600 overflow-hidden"
     >
       {/* Subtle gradient overlay */}
       <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-yellow-400/0 via-yellow-400/5 to-yellow-400/0 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
@@ -426,26 +397,17 @@ export default function UserSearchPage() {
     // FIXED: Removed overflow-hidden and adjusted container
     <div className="min-h-screen bg-black text-white relative">
       {/* Animated Background */}
-      <AnimatedBackground />
-      <FloatingParticles />
 
       {/* Back button - FIXED Z-INDEX */}
       <div className="absolute top-6 left-6 z-30">
-        
+
       </div>
 
       {/* FIXED: Main content with proper z-index */}
-      <div className="relative z-10 pt-20">
+      <div className="relative z-10 pt-8">
         {/* Header Section */}
         <div className="w-full max-w-6xl mx-auto px-6 mb-16">
-          <div className="text-center mb-12">
-            <h1 className="text-4xl md:text-5xl font-bold text-white mb-4 bg-gradient-to-r from-white via-yellow-100 to-yellow-400 bg-clip-text text-transparent">
-              Discover Zyncers
-            </h1>
-            <p className="text-gray-400 text-lg max-w-2xl mx-auto">
-              Connect with amazing people from your community
-            </p>
-          </div>
+          <CampusPageHeader eyebrow="The campus community" title="Good people. Shared interests." description="Meet the people who make campus yours." />
 
           <section aria-labelledby="campus-discovery" className="mb-8 text-center">
             <h2 id="campus-discovery" className="mb-3 font-semibold">Who would you like to meet?</h2>

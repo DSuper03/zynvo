@@ -941,7 +941,7 @@ export default function PublicUserProfile() {
                   profileImage={ticketData.profilePic || ''}
                   qrCodeImage={
                     selectedEventId
-                      ? `https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=https://zynvosocial.com/verify-event/${selectedEventId}`
+                      ? `https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=https://www.zynvosocial.com/verify-event/${selectedEventId}`
                       : undefined
                   }
                 />

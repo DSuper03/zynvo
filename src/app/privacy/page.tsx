@@ -1,18 +1,27 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import Breadcrumbs from '@/components/seo/Breadcrumbs';
 
 export const metadata: Metadata = {
   title: 'Privacy Policy — Zynvo',
   description:
     'How Zynvo collects, uses, shares, and protects your information across the website, mobile apps, and backend services. Covers account data, analytics, push notifications, and your privacy rights.',
-  alternates: { canonical: 'https://zynvosocial.com/privacy' },
+  alternates: { canonical: 'https://www.zynvosocial.com/privacy' },
   openGraph: {
     type: 'article',
-    url: 'https://zynvosocial.com/privacy',
+    url: 'https://www.zynvosocial.com/privacy',
     title: 'Privacy Policy — Zynvo',
     description:
       'How Zynvo collects, uses, shares, and protects your information, and the rights you have over your data.',
     siteName: 'Zynvo',
+    images: [
+      {
+        url: '/titlecard.png',
+        width: 1200,
+        height: 630,
+        alt: 'Zynvo privacy policy',
+      },
+    ],
   },
   robots: { index: true, follow: true },
 };
@@ -27,6 +36,12 @@ export default function PrivacyPolicyPage() {
   return (
     <main className="min-h-screen bg-[#0F0F0F] text-gray-200">
       <div className="mx-auto max-w-4xl px-5 py-16 sm:px-6 sm:py-20">
+        <Breadcrumbs
+          items={[
+            { name: 'Home', path: '/' },
+            { name: 'Privacy policy', path: '/privacy' },
+          ]}
+        />
         <div className="mb-10">
           <p className="text-sm font-medium uppercase tracking-widest text-yellow-400">
             Legal

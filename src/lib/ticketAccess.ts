@@ -12,12 +12,18 @@ export type TicketLock = { title: string; message: string; tone: 'pending' | 're
 export function ticketLock(approvalStatus?: string | null, paymentStatus?: string | null): TicketLock | null {
   if (approvalStatus !== undefined) {
     const approval = String(approvalStatus ?? '').trim().toLowerCase();
+    if (approval === 'cancelled') {
+      return { title: 'Event cancelled', message: 'This ticket is no longer valid.', tone: 'rejected' };
+    }
     if (approval === 'rejected' || approval === 'declined') {
       return {
         title: 'Request declined',
         message: 'Your registration for this event was not approved by the organiser.',
         tone: 'rejected',
       };
+    }
+    if (approval === 'waitlisted') {
+      return { title: 'On the waitlist', message: 'We will let you know if a place opens up.', tone: 'pending' };
     }
     if (approval !== 'approved') {
       return {

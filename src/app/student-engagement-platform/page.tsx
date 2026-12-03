@@ -15,10 +15,10 @@ export const metadata: Metadata = {
     title: 'Student Engagement Platform | Zynvo',
     description:
       'Help colleges see and support campus clubs, events, and student involvement.',
-    url: 'https://zynvosocial.com/student-engagement-platform',
+    url: 'https://www.zynvosocial.com/student-engagement-platform',
   },
   alternates: {
-    canonical: 'https://zynvosocial.com/student-engagement-platform',
+    canonical: 'https://www.zynvosocial.com/student-engagement-platform',
   },
 };
 
@@ -35,7 +35,7 @@ export default function StudentEngagementPlatformPage() {
           operatingSystem: 'Web',
           description:
             'Student engagement platform for colleges—clubs, events, and campus activity visibility.',
-          url: 'https://zynvosocial.com/student-engagement-platform',
+          url: 'https://www.zynvosocial.com/student-engagement-platform',
         }}
       />
       <AudienceLanding

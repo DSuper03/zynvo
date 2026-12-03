@@ -1,4 +1,6 @@
 'use client';
+import CampusPageHeader from '@/components/CampusPageHeader';
+import AdminMemberTable from '@/components/admin/AdminMemberTable';
 
 import axios from "axios";
 import { useParams, useRouter } from "next/navigation";
@@ -80,7 +82,7 @@ export default function ClubAdminPage() {
     if (!clubId || !isClient || !token) return;
     try {
       if (!silent) setLoading(true);
-      const fetch = await axios.get<any>(`/api/v1/clubs/${clubId}`, { 
+      const fetch = await axios.get<any>(`/api/v1/clubs/${clubId}`, {
         headers: { authorization: `Bearer ${token}` }
       });
       setEvent(fetch.data.club.events);
@@ -211,7 +213,7 @@ export default function ClubAdminPage() {
   if (loading) return <div className="p-6 text-yellow-400">Loading...</div>;
 
   return (
-    <div className="min-h-screen bg-black text-yellow-400 font-[Inter] p-10">
+    <div className="min-h-screen bg-[#0c0c0e] text-zinc-200 px-4 py-8 sm:px-8">
       <div className="max-w-3xl mx-auto space-y-10">
         <div className="flex items-center gap-4">
           <button
@@ -221,12 +223,12 @@ export default function ClubAdminPage() {
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
-          <h1 className="text-4xl font-bold tracking-tight text-yellow-300">⚡ Club Admin Dashboard</h1>
+          <CampusPageHeader eyebrow="Organizer workspace" title="Behind the campus moments." description="Manage your club, people, and programmes." className="mb-0 flex-1" />
         </div>
 
         {clubData && clubData.name && (
           <div className="space-y-10">
-            <section className="bg-zinc-900 border border-yellow-400/30 rounded-2xl p-6 shadow-[0_0_20px_rgba(255,215,0,0.1)]">
+            <section className="bg-[#111113] border border-zinc-800 rounded-2xl p-5 sm:p-6">
               <div className="flex items-center justify-between gap-3 mb-4">
                 <h2 className="text-2xl font-semibold text-yellow-300">{clubData.name}</h2>
                 <Button
@@ -296,7 +298,7 @@ export default function ClubAdminPage() {
               </div>
             )}
 
-            <section className="bg-zinc-900 border border-yellow-400/30 rounded-2xl p-6">
+            <section className="bg-[#111113] border border-zinc-800 rounded-2xl p-5 sm:p-6">
               <h2 className="text-xl font-semibold mb-4 text-yellow-300">Core Members</h2>
               {[1, 2, 3].map((num) => {
                 const currentValue = num === 1 ? coremember1 : num === 2 ? coremember2 : coremember3;
@@ -344,7 +346,7 @@ export default function ClubAdminPage() {
               </div>
             </section>
 
-            <section className="bg-zinc-900 border border-yellow-400/30 rounded-2xl p-6">
+            <section className="bg-[#111113] border border-zinc-800 rounded-2xl p-5 sm:p-6">
               <h2 className="text-xl font-semibold mb-3 text-yellow-300">Wings</h2>
               <div className="flex gap-2">
                 <input
@@ -363,7 +365,7 @@ export default function ClubAdminPage() {
               </div>
             </section>
 
-            <section className="bg-zinc-900 border border-yellow-400/30 rounded-2xl p-6">
+            <section className="bg-[#111113] border border-zinc-800 rounded-2xl p-5 sm:p-6">
               <button
                 onClick={() => setOpenMembersModal(true)}
                 className="bg-yellow-400 text-black px-4 py-2 rounded-lg hover:bg-yellow-300 font-semibold"
@@ -383,36 +385,12 @@ export default function ClubAdminPage() {
                     </button>
                   </div>
 
-                  {clubData.members?.map((member: any) => (
-                    <div
-                      key={member.id}
-                      className="flex items-center justify-between bg-black border border-yellow-400/20 p-3 rounded-xl"
-                    >
-                      <div className="flex items-center gap-3">
-
-                      <Image
-                        src={member.profileAvatar || '/default-avatar.png'}
-                        alt="Avatar"
-                        width={80}
-                        height={80}
-                      />
-
-                        <p>{member.email}</p>
-                      </div>
-                      <button
-                        onClick={() => runAction(`member:${member.id}`, () => removeMember(member.id))}
-                        disabled={!!busy}
-                        className="text-sm text-red-400 hover:text-red-300 disabled:opacity-60 disabled:cursor-not-allowed"
-                      >
-                        {busy === `member:${member.id}` ? 'Removing…' : 'Remove'}
-                      </button>
-                    </div>
-                  ))}
+                  <AdminMemberTable members={clubData.members ?? []} busy={busy} onRemove={(id) => void runAction(`member:${id}`, () => removeMember(id))} />
                 </div>
               )}
             </section>
 
-            <section className="bg-zinc-900 border border-yellow-400/30 rounded-2xl p-6">
+            <section className="bg-[#111113] border border-zinc-800 rounded-2xl p-5 sm:p-6">
               <h2 className="text-xl font-semibold mb-3 text-yellow-300">Transfer Ownership</h2>
               <input
                 type="text"
@@ -433,7 +411,7 @@ export default function ClubAdminPage() {
           </div>
         )}
 
-        <div className="bg-zinc-900 border border-yellow-400/30 rounded-2xl p-6">
+        <div className="bg-[#111113] border border-zinc-800 rounded-2xl p-5 sm:p-6">
           <EventTab events={event} token={token} />
         </div>
       </div>

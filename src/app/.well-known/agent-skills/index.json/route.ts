@@ -4,7 +4,7 @@ import path from 'path';
 
 import { NextResponse } from 'next/server';
 
-const SITE_URL = 'https://zynvosocial.com';
+const SITE_URL = 'https://www.zynvosocial.com';
 const SCHEMA_URL = 'https://schemas.agentskills.io/discovery/0.2.0/schema.json';
 
 const skillDefinitions = [

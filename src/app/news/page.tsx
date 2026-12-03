@@ -2,10 +2,11 @@
 
  @author SwarnenduG07,
  @description: The main page the /new route here we are showing all the news in a beautiful grid layout with modals on hover
- @todo Need to create agentic backend for the news app where we will fetch the news and the categories 
+ @todo Need to create agentic backend for the news app where we will fetch the news and the categories
  */
 
 'use client';
+import CampusPageHeader from '@/components/CampusPageHeader';
 
 import React, { useState } from 'react';
 import {
@@ -57,19 +58,7 @@ const NewsPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-black text-white pb-20">
-      {/* Header Section */}
-      <div className="w-full bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900 py-12 mb-8">
-        <div className="max-w-6xl mx-auto px-4">
-          <div className="text-center">
-            <h1 className="text-4xl md:text-5xl font-bold text-yellow-400 mb-3">
-              CollegeBuzz News
-            </h1>
-            <p className="text-gray-300 text-lg md:text-xl max-w-2xl mx-auto">
-              Stay updated with the latest stories from Indian college campuses
-            </p>
-          </div>
-        </div>
-      </div>
+      <div className="mx-auto max-w-6xl px-4 pt-8"><CampusPageHeader eyebrow="The campus bulletin" title="Stories beyond the classroom." description="The latest stories from Indian college campuses." /></div>
 
       {/* Search and Filters */}
       <div className="max-w-6xl mx-auto px-4 mb-8">

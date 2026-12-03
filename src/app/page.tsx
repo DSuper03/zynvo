@@ -114,7 +114,7 @@ export default function Home() {
             name: 'Zynvo',
             description:
               'Behavioral layer for campus life: students discover events and clubs, clubs manage and promote programmes, colleges get structured visibility into campus activity.',
-            url: 'https://zynvosocial.com',
+            url: 'https://www.zynvosocial.com',
             applicationCategory: 'SocialNetworkingApplication',
             operatingSystem: 'Web, iOS, Android',
             offers: {
@@ -125,7 +125,7 @@ export default function Home() {
             creator: {
               '@type': 'Organization',
               name: 'Zynvo',
-              url: 'https://zynvosocial.com/founders',
+              url: 'https://www.zynvosocial.com/founders',
             },
             keywords:
               'campus events app, club management software, student engagement platform, college social network',
@@ -144,53 +144,7 @@ export default function Home() {
               'Shared club resources',
               'Android app on Google Play',
             ],
-            screenshot: 'https://zynvosocial.com/landing%20page.png',
-          }),
-        }}
-      />
-
-      {/* Additional structured data for organization */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'Organization',
-            name: 'Zynvo',
-            alternateName: 'Zynvo Social',
-            url: 'https://zynvosocial.com',
-            logo: 'https://zynvosocial.com/zynvo-new-logo.png',
-            description:
-              'Zynvo is the behavioral layer for campus life—connecting students, clubs, and colleges in one activity loop.',
-            foundingDate: '2026',
-            founders: [
-              {
-                '@type': 'Person',
-                name: 'Anirban Ghosh',
-                jobTitle: 'CEO & Founder',
-              },
-              {
-                '@type': 'Person',
-                name: 'Mohak Chakraborty',
-                jobTitle: 'COO',
-              },
-              {
-                '@type': 'Person',
-                name: 'Swarnendu Ghosh',
-                jobTitle: 'CTO',
-              },
-            ],
-            sameAs: [
-              'https://x.com/Zynvonow',
-              'https://www.linkedin.com/company/dsuper03',
-              'https://www.instagram.com/zynvo.social',
-            ],
-            contactPoint: {
-              '@type': 'ContactPoint',
-              contactType: 'customer service',
-              availableLanguage: 'English',
-              url: 'https://zynvosocial.com/contact',
-            },
+            screenshot: 'https://www.zynvosocial.com/landing%20page.png',
           }),
         }}
       />
@@ -203,7 +157,7 @@ export default function Home() {
             '@context': 'https://schema.org',
             '@type': 'WebSite',
             name: 'Zynvo',
-            url: 'https://zynvosocial.com',
+            url: 'https://www.zynvosocial.com',
             description:
               'Zynvo is a campus behavioral layer for college students in India — discover clubs, join events, and give colleges visibility into campus activity.',
             potentialAction: {
@@ -211,7 +165,7 @@ export default function Home() {
               target: {
                 '@type': 'EntryPoint',
                 urlTemplate:
-                  'https://zynvosocial.com/discover?q={search_term_string}',
+                  'https://www.zynvosocial.com/discover?q={search_term_string}',
               },
               'query-input': 'required name=search_term_string',
             },
@@ -296,7 +250,7 @@ export default function Home() {
         }}
       />
 
-      <link rel="canonical" href="https://zynvosocial.com" />
+      <link rel="canonical" href="https://www.zynvosocial.com" />
 
       {/* LLMs.txt link — helps AI crawlers find the machine-readable product brief */}
       <link rel="llms" type="text/plain" href="/llms.txt" />
@@ -323,6 +277,7 @@ export default function Home() {
             </p>
           </div>
         </section>
+        <section aria-labelledby="home-guides-title" className="bg-yellow-200 px-5 py-12 text-zinc-950"><div className="mx-auto max-w-6xl"><p className="text-xs font-bold uppercase tracking-widest">The campus toolkit</p><h2 id="home-guides-title" className="mt-3 text-3xl font-semibold">Good plans make better campus days.</h2><p className="mt-4 max-w-2xl text-sm leading-7">Original guides with practical decisions, checklists, and templates for students and club organizers.</p><div className="mt-6 grid gap-4 sm:grid-cols-3">{[['Plan a college event','A brief, runbook, and clear public information.','planning-a-college-event'],['Choose a club','Questions to ask before committing your time.','choosing-a-college-club'],['Run check-in','Prepare volunteers and record actual attendance.','event-check-in-runbook']].map(([title,summary,slug])=><a key={slug} href={'/guides/'+slug} className="rounded-2xl border border-black/15 bg-white/70 p-5 hover:bg-white"><h3 className="font-semibold">{title}</h3><p className="mt-2 text-sm leading-6 text-zinc-600">{summary}</p><span className="mt-4 inline-block text-xs font-semibold underline">Read the guide</span></a>)}</div><a className="mt-6 inline-block text-sm font-semibold underline underline-offset-4" href="/guides">All campus guides</a></div></section>
         <TopClubs />
         <Hero />
         <section className="mx-auto my-8 max-w-5xl px-6" aria-labelledby="home-campus-discovery">
@@ -336,7 +291,7 @@ export default function Home() {
             </a>
           </div>
         </section>
-        {/*     
+        {/*
         <ZynvoDashboard /> */}
         <Features discoverPosts={discoverPosts} />
 

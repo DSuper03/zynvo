@@ -14,7 +14,7 @@ export default function ClubMapLayout({
         <Sidebar />
       </div>
 
-      <main className="flex-1 overflow-auto bg-gradient-to-br from-black to-gray-900 p-4 pb-24 md:p-6 md:pb-6">
+      <main className="min-w-0 flex-1 overflow-auto min-w-0 bg-[#0c0c0e] p-4 pb-24 md:p-6 md:pb-6">
         {children}
       </main>
 
