@@ -73,6 +73,7 @@ import RichDescription from '@/components/RichDescription';
 import EventTagChips from '@/components/EventTagChips';
 import { descriptionToPlainText } from '@/lib/richDescription';
 import EventTicketPanel from '@/components/EventTicketPanel';
+import RegistrationOpensSoon from '@/components/RegistrationOpensSoon';
 import { getSafeErrorMessage } from '@/lib/safe-error';
 import EventEditModal from '../components/EventEditModal';
 import { useSchedule } from '@/hooks/useSchedule';
@@ -1346,7 +1347,16 @@ const Eventid = () => {
                     </Button>
                   </>
                 )}
-                {signedin ? (
+                {registrationState === 'not-open' &&
+                !(signedin && isUserAttendingEvent()) ? (
+                  <RegistrationOpensSoon
+                    eventId={String(id)}
+                    applicationStartDate={data.applicationStartDate}
+                    token={signedin ? token : null}
+                    now={eventNow}
+                    onSignIn={() => setIsAuthModalOpen(true)}
+                  />
+                ) : signedin ? (
                   isUserAttendingEvent() ? (
                     <div className="flex items-center gap-2 px-4 py-2 bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 rounded-lg font-medium">
                       <CheckSquare className="w-4 h-4" />

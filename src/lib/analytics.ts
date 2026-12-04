@@ -23,6 +23,8 @@ interface ZynvoJwt {
 
 /** Every custom event we send. Add new names here so typos fail at compile time. */
 export type AnalyticsEvent =
+  | 'registration_reminder_set'
+  | 'registration_reminder_removed'
   // auth
   | 'signup_started'
   | 'user_signed_up'
