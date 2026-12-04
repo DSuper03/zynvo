@@ -18,6 +18,14 @@ import { eventShareUrl } from '@/lib/eventLinks';
 import { descriptionToPlainText } from '@/lib/richDescription';
 import EventTagChips from '@/components/EventTagChips';
 import { asWebp } from '@/lib/images';
+import { getEventRegistrationState } from '@/lib/eventRegistration';
+import { eventTime } from '@/lib/eventTime';
+
+const opensFormatter = new Intl.DateTimeFormat('en-IN', {
+  timeZone: 'Asia/Kolkata',
+  day: 'numeric',
+  month: 'short',
+});
 
 interface EventCardProps {
   events?: eventData[] | null;
@@ -89,6 +97,10 @@ export default function EventCard({
         events.map((event) => {
           const date = eventDate(event.startDate);
           const attending = isUserAttendingEvent?.(event);
+          const opensAt =
+            getEventRegistrationState(event) === 'not-open'
+              ? eventTime(event.applicationStartDate, 'start')
+              : null;
           const location =
             event.university || event.clubName || 'Location to be announced';
           return (
@@ -133,6 +145,11 @@ export default function EventCard({
                     ? `INR ${event.paymentAmount ?? 'ï¿½'}`
                     : 'Free entry'}
                 </span>
+                {opensAt !== null && (
+                  <span className="pointer-events-none absolute right-4 top-4 rounded-md bg-yellow-400 px-2.5 py-1 text-xs font-semibold text-black">
+                    Registration opens {opensFormatter.format(opensAt)}
+                  </span>
+                )}
                 <button
                   type="button"
                   onClick={() => void share(event)}

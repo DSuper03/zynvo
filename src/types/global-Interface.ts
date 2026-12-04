@@ -469,6 +469,9 @@ export interface eventData {
   paymentAmount?: number;
   maxParticipants?: number;
   attendeesCount?: number;
+  applicationStatus?: string;
+  applicationStartDate?: string;
+  applicationEndDate?: string;
   _count?: { attendees?: number };
 }
 
