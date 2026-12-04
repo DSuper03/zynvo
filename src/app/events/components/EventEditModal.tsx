@@ -752,7 +752,11 @@ const EventEditModal: React.FC<EventEditModalProps> = ({
       link2: mergedForm.form,
       link3: mergedForm.whatsappLink,
     };
-    if (imageLink) payload.image = imageLink;
+    if (imageLink) {
+      // The update API only accepts posterUrl / eventHeaderImage; "image" was dropped.
+      payload.posterUrl = imageLink;
+      payload.eventHeaderImage = imageLink;
+    }
     // The date inputs omit the time. Keep the saved timestamp for unchanged dates.
     for (const field of unchangedDateFields) delete payload[field];
 
@@ -1043,6 +1047,9 @@ const EventEditModal: React.FC<EventEditModalProps> = ({
                     <Select
                       value={formData.eventType}
                       onValueChange={(value) => {
+                        // Radix Select can report "" while the saved value is
+                        // being loaded in, which wiped the type and failed step 1.
+                        if (!value) return;
                         setFormData((prev: any) => ({
                           ...prev,
                           eventType: value,
@@ -1223,81 +1230,6 @@ const EventEditModal: React.FC<EventEditModalProps> = ({
                         </div>
                       </button>
                     </div>
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="eventWebsite"
-                      className="block text-sm font-medium text-yellow-400 mb-1"
-                    >
-                      {formData.eventMode === 'online' ? 'Platform Link (e.g. Google Meet, Zoom)' : 'Event Website (optional)'}
-                    </label>
-                    <div className="relative">
-                      <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                        <Globe className="h-5 w-5 text-gray-400" />
-                      </div>
-                      <input
-                        id="eventWebsite"
-                        name="eventWebsite"
-                        type="url"
-                        value={formData.eventWebsite}
-                        onChange={handleChange}
-                        className="w-full bg-gray-800 border border-gray-700 focus:border-yellow-500 text-white pl-10 pr-4 py-2 rounded-lg focus:outline-none"
-                        placeholder="https://example.com"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="form"
-                      className="block text-sm font-medium text-yellow-400 mb-1"
-                    >
-                      Registration/Application Form (optional)
-                    </label>
-                    <div className="relative">
-                      <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                        <Globe className="h-5 w-5 text-gray-400" />
-                      </div>
-                      <input
-                        id="form"
-                        name="form"
-                        type="url"
-                        value={formData.form || ''}
-                        onChange={handleChange}
-                        className="w-full bg-gray-800 border border-gray-700 focus:border-yellow-500 text-white pl-10 pr-4 py-2 rounded-lg focus:outline-none"
-                        placeholder="https://forms.google.com/... or https://typeform.com/..."
-                      />
-                    </div>
-                    <p className="mt-1 text-xs text-gray-400">
-                      Add a link to your registration form (Google Forms, Typeform, etc.)
-                    </p>
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="whatsappLink"
-                      className="block text-sm font-medium text-yellow-400 mb-1"
-                    >
-                      WhatsApp Group Link (optional)
-                    </label>
-                    <div className="relative">
-                      <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                        <Globe className="h-5 w-5 text-gray-400" />
-                      </div>
-                      <input
-                        id="whatsappLink"
-                        name="whatsappLink"
-                        type="url"
-                        value={formData.whatsappLink || ''}
-                        onChange={handleChange}
-                        className="w-full bg-gray-800 border border-gray-700 focus:border-yellow-500 text-white pl-10 pr-4 py-2 rounded-lg focus:outline-none"
-                        placeholder="https://chat.whatsapp.com/..."
-                      />
-                    </div>
-                    <p className="mt-1 text-xs text-gray-400">
-                      Share WhatsApp group link with registered participants
-                    </p>
                   </div>
 
                   <div>
@@ -1884,6 +1816,7 @@ const EventEditModal: React.FC<EventEditModalProps> = ({
 
             {step < 4 ? (
               <Button
+                key="next-step"
                 type="button"
                 onClick={nextStep}
                 className="px-6 py-2 bg-yellow-500 text-black rounded-lg font-medium hover:bg-yellow-400 transition-colors flex items-center"
@@ -1893,6 +1826,7 @@ const EventEditModal: React.FC<EventEditModalProps> = ({
               </Button>
             ) : (
               <Button
+                key="submit-event"
                 type="submit"
                 form="event-creation-form"
                 disabled={isSubmitting}
