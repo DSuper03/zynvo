@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { generateEventSeoWithAI } from "@/lib/seo/generateSEO";
-import { upsertSeo, getSeoByEventId } from "@/lib/seo/store";
+import { upsertSeo, getSeoByEventIdAsync } from "@/lib/seo/store";
 import type { EventSeoInput, StoredEventSeo } from "@/lib/seo/types";
 
 /**
@@ -34,7 +34,7 @@ export async function POST(req: Request) {
     const force = url.searchParams.get("force") === "true";
 
     if (!force) {
-      const existing = getSeoByEventId(body.eventId);
+      const existing = await getSeoByEventIdAsync(body.eventId);
       if (existing) {
         return NextResponse.json({ seo: existing, cached: true });
       }
@@ -52,7 +52,7 @@ export async function POST(req: Request) {
       updatedAt: now,
     };
 
-    upsertSeo(record);
+    await upsertSeo(record);
 
     return NextResponse.json({ seo: record, cached: false });
   } catch (err: unknown) {
@@ -80,11 +80,11 @@ export async function GET(req: Request) {
     );
   }
 
-  const { getSeoBySlug } = await import("@/lib/seo/store");
+  const { getSeoBySlugAsync } = await import("@/lib/seo/store");
 
   const record = eventId
-    ? getSeoByEventId(eventId)
-    : getSeoBySlug(slug!);
+    ? await getSeoByEventIdAsync(eventId)
+    : await getSeoBySlugAsync(slug!);
 
   if (!record) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });

@@ -1,6 +1,6 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getSeoBySlug } from "@/lib/seo/store";
+import { getSeoBySlugAsync } from "@/lib/seo/store";
 
 const SITE_URL = "https://www.zynvosocial.com";
 
@@ -17,7 +17,7 @@ interface Props {
  */
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const seo = getSeoBySlug(slug);
+  const seo = await getSeoBySlugAsync(slug);
 
   if (!seo) {
     return {
@@ -68,7 +68,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  */
 export default async function EventSlugPage({ params }: Props) {
   const { slug } = await params;
-  const seo = getSeoBySlug(slug);
+  const seo = await getSeoBySlugAsync(slug);
   if (!seo) notFound();
 
   const jsonLd = seo.structuredData;
