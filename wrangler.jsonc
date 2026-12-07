@@ -1,6 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "zynvo-web",
+  "account_id": "9f9a79f6f8499007504403c6fb6f85bf",
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-12-07",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
@@ -13,7 +14,7 @@
     // Create with: npx wrangler kv namespace create SEO_KV
     {
       "binding": "SEO_KV",
-      "id": "REPLACE_WITH_SEO_KV_NAMESPACE_ID"
+      "id": "1230ddfa89914d84bb4b274d6d1a0bda"
     }
   ],
   "ratelimits": [
