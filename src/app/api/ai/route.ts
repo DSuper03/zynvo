@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { generateRequestId } from '@/lib/server/request';
 import { applySecurityHeaders } from '@/lib/server/headers';
 
-export const runtime = 'edge';
+export const runtime = 'nodejs';
 
 const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
 const MODEL = 'nvidia/nemotron-3-super-120b-a12b:free';

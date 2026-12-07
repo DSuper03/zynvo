@@ -42,8 +42,8 @@ if (process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN) {
     // PostHog Logs (browser side). Server logs go through OpenTelemetry in instrumentation.ts.
     logs: {
       serviceName: 'zynvo-web',
-      environment: process.env.NEXT_PUBLIC_VERCEL_ENV || process.env.NODE_ENV,
-      serviceVersion: process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA?.slice(0, 7),
+      environment: process.env.NEXT_PUBLIC_APP_ENV || process.env.NODE_ENV || 'development',
+      serviceVersion: process.env.NEXT_PUBLIC_APP_VERSION?.slice(0, 7) || 'local',
       captureConsoleLogs: false,
     },
     before_send: (event) => {
