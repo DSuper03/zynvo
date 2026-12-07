@@ -40,6 +40,14 @@ name = "MUTATION_LIMITER"
 namespace_id = "1005"
 simple = { limit = 60, period = 60 }
 
+[[routes]]
+pattern = "zynvosocial.com/*"
+zone_name = "zynvosocial.com"
+
+[[routes]]
+pattern = "*.zynvosocial.com/*"
+zone_name = "zynvosocial.com"
+
 [vars]
 BACKEND_BASE_URL = "https://zynvo-backend-worker.anirbanghosh060.workers.dev"
 NEXT_PUBLIC_BACKEND_URL = "https://zynvo-backend-worker.anirbanghosh060.workers.dev"
