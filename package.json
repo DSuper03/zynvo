@@ -5,9 +5,9 @@
   "scripts": {
     "dev": "next dev --turbopack",
     "build": "next build --webpack",
-    "cf:build": "opennextjs-cloudflare build",
-    "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
-    "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "cf:build": "node scripts/cf-command.cjs build",
+    "cf:preview": "node scripts/cf-command.cjs build && node scripts/cf-command.cjs preview",
+    "cf:deploy": "node scripts/cf-command.cjs build && node scripts/cf-command.cjs deploy",
     "start": "next start",
     "lint": "eslint .",
     "format": "prettier --write .",
