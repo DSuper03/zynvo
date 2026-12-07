@@ -2,7 +2,23 @@ const { spawnSync } = require('node:child_process');
 const path = require('node:path');
 const dotenv = require('dotenv');
 
-dotenv.config({ path: path.resolve(process.cwd(), '.env.cf') });
+const envFile = path.resolve(process.cwd(), '.env.cf');
+const parsedEnv = dotenv.parse(require('node:fs').readFileSync(envFile));
+const buildVariableNames = new Set([
+  'BACKEND_BASE_URL',
+  'APP_ENV',
+  'APP_VERSION',
+  'GOOGLE_AI_MODEL',
+  'NEWS_SCRAPER_URL',
+  'PROXY_TIMEOUT',
+  ...Object.keys(parsedEnv).filter((name) => name.startsWith('NEXT_PUBLIC_')),
+]);
+for (const name of buildVariableNames) {
+  const value = parsedEnv[name];
+  if (value !== undefined && value !== '') {
+    process.env[name] = value;
+  }
+}
 
 const requiredBuildVariables = [
   'BACKEND_BASE_URL',
