@@ -514,7 +514,8 @@ const Eventid = () => {
   }, [token, userRefreshNonce]);
 
   useEffect(() => {
-    if (!id) return;
+    if (!id || !token) return;
+    const controller = new AbortController();
 
     async function fetchEventData() {
       try {
@@ -523,6 +524,7 @@ const Eventid = () => {
         const res = await axios.get<EventByIdResponse>(
           `/api/v1/events/event/${id}`,
           {
+            signal: controller.signal,
             headers: {
               authorization: `Bearer ${token}`,
             },
@@ -635,6 +637,7 @@ const Eventid = () => {
           setEventTeamSize(res.data.response.TeamSize || 1);
         }
       } catch (error) {
+        if (controller.signal.aborted) return;
         console.error('Error fetching event data:', error);
         const msg =
           isAxiosError(error) && error.response?.status === 404
@@ -642,11 +645,12 @@ const Eventid = () => {
             : 'We could not load this event. Check your connection and try again.';
         setLoadError(msg);
       } finally {
-        setIsLoading(false);
+        if (!controller.signal.aborted) setIsLoading(false);
       }
     }
 
     fetchEventData();
+    return () => controller.abort();
   }, [token, id, fetchNonce]);
 
   const handleDeleteEvent = async () => {
