@@ -299,6 +299,8 @@ const EventEditModal: React.FC<EventEditModalProps> = ({
   const [originalQrUrl, setOriginalQrUrl] = useState('');
   const [showAnnouncementPrompt, setShowAnnouncementPrompt] = useState(false);
   const [announcementMsg, setAnnouncementMsg] = useState("");
+  const isUnpublished = eventData?.applicationStatus === 'draft' ||
+    Boolean(eventData?.publishAt && Date.parse(eventData.publishAt) > Date.now());
 
   const getMinDateForField = (originalValue?: string) => {
     const today = indiaCalendarDate();
@@ -802,7 +804,7 @@ const EventEditModal: React.FC<EventEditModalProps> = ({
       setIsSubmitting(false);
       
       // Check if application date was extended
-      if (originalAppEndDate && mergedForm.applicationEndDate) {
+      if (!isUnpublished && originalAppEndDate && mergedForm.applicationEndDate) {
         const oldDate = new Date(originalAppEndDate);
         const newDate = new Date(mergedForm.applicationEndDate);
         if (newDate > oldDate) {
@@ -1786,7 +1788,9 @@ const EventEditModal: React.FC<EventEditModalProps> = ({
                   </div>
 
                   <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-lg px-4 py-3 text-yellow-400 text-sm">
-                    Review all details carefully. Once submitted your event goes live immediately.
+                    {isUnpublished
+                      ? 'Saving changes will keep this event private until it is published.'
+                      : 'Review all details carefully. Saving updates this event.'}
                   </div>
                 </div>
               </div>

@@ -80,7 +80,7 @@ export default function EventOrganizerTools({ eventId, name, ended, onStatus }: 
         <div className="space-y-3 rounded-xl border border-yellow-400/40 bg-yellow-400/10 p-4">
           <p className="text-sm text-yellow-100">
             {organizer.draft ? (
-              <><span className="font-semibold">Draft.</span> Only organizers can see this event until a club manager publishes it.</>
+              <><span className="font-semibold">Draft.</span> Only organizers can see this event until a club manager publishes it. Registration stays closed until you publish and open it.</>
             ) : (
               <><span className="font-semibold">Scheduled.</span> Only organizers can see this event until it goes live on {formatPublishAt(organizer.publishAt!)}. Club followers are notified then.</>
             )}
