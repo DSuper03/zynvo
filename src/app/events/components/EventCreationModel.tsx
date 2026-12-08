@@ -1,7 +1,8 @@
 'use client';
 
 import { setClubGroup, track } from '@/lib/analytics';
-import { indiaCalendarDate } from '@/lib/eventTime';
+import { eventTime, indiaCalendarDate } from '@/lib/eventTime';
+import { formatPublishAt, publishInputToIso, publishInputValue } from '@/lib/scheduledPublish';
 import React, { useEffect, useState, useCallback, use } from 'react';
 import {
   X,
@@ -65,6 +66,8 @@ const CreateEventModal: React.FC<CreateEventModalProps> = ({
   const [qrCodeImg, setQrCodeImg] = useState<File | null>(null);
   const [qrCodePreviewUrl, setQrCodePreviewUrl] = useState('');
   const [step, setStep] = useState(1);
+  const [publishLater, setPublishLater] = useState(false);
+  const [publishAtInput, setPublishAtInput] = useState('');
 
   // Added acceptanceBased to the initial state
   const [formData, setFormData] = useState<
@@ -520,6 +523,17 @@ const CreateEventModal: React.FC<CreateEventModalProps> = ({
         if (!img) {
           newErrors.image = 'Event image is required';
         }
+        if (publishLater) {
+          const publishAt = publishInputToIso(publishAtInput);
+          const eventStart = eventTime(formData.eventStartDate, 'start');
+          if (!publishAt) {
+            newErrors.publishAt = 'Choose when the event goes live';
+          } else if (Date.parse(publishAt) <= Date.now() + 2 * 60_000) {
+            newErrors.publishAt = 'Pick a time at least a few minutes from now';
+          } else if (eventStart !== null && Date.parse(publishAt) > eventStart) {
+            newErrors.publishAt = 'The event must go live before it starts';
+          }
+        }
         break;
     }
 
@@ -540,7 +554,7 @@ const CreateEventModal: React.FC<CreateEventModalProps> = ({
           'contactEmail',
           'contactPhone',
         ],
-        4: ['image'],
+        4: ['image', 'publishAt'],
       };
 
       const prioritizedMessages = (stepFieldOrder[currentStep] || [])
@@ -734,6 +748,8 @@ const CreateEventModal: React.FC<CreateEventModalProps> = ({
         delete payload.paymentAmount;
       }
       delete payload.isPaidEvent;
+      const scheduledFor = publishLater ? publishInputToIso(publishAtInput) : null;
+      if (scheduledFor) payload.publishAt = scheduledFor;
 
       const createEvent = await axios.post<{
         msg: string;
@@ -785,7 +801,11 @@ const CreateEventModal: React.FC<CreateEventModalProps> = ({
           setCloseAfterAchievement(true);
         }
 
-        toast.success('Event created! Start marketing now 🚀');
+        toast.success(
+          scheduledFor
+            ? `Event scheduled. It goes live ${formatPublishAt(scheduledFor)}.`
+            : 'Event created! Start marketing now 🚀'
+        );
         // Lists on the events and club pages refetch right away.
         notifyDataChanged('event');
         router.refresh();
@@ -1951,6 +1971,67 @@ const CreateEventModal: React.FC<CreateEventModalProps> = ({
                 <h3 className="text-lg font-medium text-yellow-400">
                   Event Media & Final Review
                 </h3>
+
+                <fieldset className="space-y-3 rounded-lg border border-gray-700 p-4">
+                  <legend className="px-1 text-sm font-medium text-yellow-400">
+                    When should this event go live?
+                  </legend>
+                  <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Publishing">
+                    {[
+                      { later: false, title: 'Publish now', hint: 'Visible as soon as you create it' },
+                      { later: true, title: 'Schedule for later', hint: 'Hidden until the time you pick' },
+                    ].map((option) => (
+                      <button
+                        key={option.title}
+                        type="button"
+                        role="radio"
+                        aria-checked={publishLater === option.later}
+                        onClick={() => {
+                          setPublishLater(option.later);
+                          if (option.later && !publishAtInput) setPublishAtInput(publishInputValue(null));
+                        }}
+                        className={`rounded-lg border px-3 py-2 text-left transition-colors ${
+                          publishLater === option.later
+                            ? 'border-yellow-400 bg-yellow-400/10 text-white'
+                            : 'border-gray-700 text-gray-300 hover:border-gray-500'
+                        }`}
+                      >
+                        <span className="block text-sm font-semibold">{option.title}</span>
+                        <span className="block text-xs text-gray-400">{option.hint}</span>
+                      </button>
+                    ))}
+                  </div>
+                  {publishLater && (
+                    <div>
+                      <label htmlFor="publishAt" className="block text-sm font-medium text-gray-200 mb-1">
+                        Goes live at
+                      </label>
+                      <input
+                        id="publishAt"
+                        type="datetime-local"
+                        value={publishAtInput}
+                        onChange={(e) => {
+                          setPublishAtInput(e.target.value);
+                          setErrors((prev) => {
+                            const next = { ...prev };
+                            delete next.publishAt;
+                            return next;
+                          });
+                        }}
+                        className={`w-full rounded-lg border bg-gray-800 px-3 py-2 text-white ${
+                          errors.publishAt ? 'border-red-500' : 'border-gray-700'
+                        }`}
+                      />
+                      {errors.publishAt ? (
+                        <p className="mt-1 text-sm text-red-400">{errors.publishAt}</p>
+                      ) : (
+                        <p className="mt-1 text-xs text-gray-400">
+                          Until then only your club's organizers can see it. Followers are notified when it goes live.
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </fieldset>
 
                 <div className="space-y-4">
                   <div>

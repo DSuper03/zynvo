@@ -302,6 +302,7 @@ export default function ClubPage() {
               endDate: e.endDate instanceof Date ? e.endDate.toISOString() : e.endDate || undefined,
               applicationStartDate: e.applicationStartDate,
               applicationEndDate: e.applicationEndDate,
+              publishAt: e.publishAt ?? null,
               applicationStatus: e.applicationStatus,
               id: e.id,
               EventName: e.EventName,
