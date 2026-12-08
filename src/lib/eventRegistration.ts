@@ -23,8 +23,6 @@ export function getEventRegistrationState(
   if (event.applicationStatus?.trim().toLowerCase() === 'cancelled') return 'cancelled';
   const end = eventTime(event.endDate, 'end');
   if (end !== null && now >= end) return 'ended';
-  const start = eventTime(event.startDate, 'start');
-  if (start !== null && now >= start) return 'closed';
   const status = event.applicationStatus?.trim().toLowerCase();
   if (status && status !== 'open') return 'closed';
   const deadline = eventTime(event.applicationEndDate, 'end');
