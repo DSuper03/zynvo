@@ -73,7 +73,7 @@ export async function fetchEventSchedule(eventId: string): Promise<ScheduleDay[]
   const url = scheduleEndpoints.list(eventId);
 
   try {
-    const res = await fetch(url);
+    const res = await fetch(url, { headers: backendAuthHeaders(), cache: 'no-store' });
 
     if (!res.ok) {
       logger.error(`Schedule GET failed (${res.status}) ${url}`);
@@ -82,7 +82,8 @@ export async function fetchEventSchedule(eventId: string): Promise<ScheduleDay[]
 
     const data = (await res.json()) as ScheduleListResponse;
     const days = normalizeSchedule(data?.response);
-    return days.length > 0 ? days : DEFAULT_SCHEDULE_DAYS;
+    if (!days.some((day) => day.day === 1)) days.unshift(DEFAULT_SCHEDULE_DAYS[0]);
+    return days;
   } catch (error) {
     logger.error(`Schedule GET failed ${url}`, error);
     return DEFAULT_SCHEDULE_DAYS;
