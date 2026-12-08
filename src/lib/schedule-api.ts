@@ -1,6 +1,5 @@
 /**
  * Schedule API helpers — all requests go through the same-origin proxy (/api/v1/events/schedule/*).
- * Auth headers are injected server-side. No token parameters are needed.
  */
 import {
   DEFAULT_SCHEDULE_DAYS,
@@ -10,6 +9,7 @@ import {
 } from '@/types/schedule';
 import { normalizeSchedule, parseSessionFromResponse } from '@/lib/schedule-normalize';
 import { logger } from '@/lib/logger';
+import { backendAuthHeaders } from '@/lib/client-backend-auth';
 
 const API_BASE = '/api';
 
@@ -39,7 +39,7 @@ export async function sendScheduleSession(
 
   const res = await fetch(url, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...backendAuthHeaders() },
     body: JSON.stringify({
       day,
       time,
@@ -95,7 +95,7 @@ export async function deleteScheduleSession(
 ): Promise<void> {
   const url = scheduleEndpoints.deleteSession(eventId, sessionId);
 
-  const res = await fetch(url, { method: 'DELETE' });
+  const res = await fetch(url, { method: 'DELETE', headers: backendAuthHeaders() });
 
   if (!res.ok) {
     const message = await res.text();

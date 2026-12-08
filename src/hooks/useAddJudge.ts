@@ -1,11 +1,11 @@
 /**
  * Add judge hook — requests go through the same-origin proxy.
- * Auth is handled server-side; no localStorage token needed.
  */
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { logger } from '@/lib/logger';
 import { getSafeErrorMessage, readSafeErrorMessageFromResponse } from '@/lib/safe-error';
+import { backendAuthHeaders } from '@/lib/client-backend-auth';
 
 export type AddJudgePayload = {
   eventId: string;
@@ -29,7 +29,7 @@ async function addJudge(payload: AddJudgePayload): Promise<AddJudgeResponse> {
   const { eventId, name, description, achievement } = payload;
   const res = await fetch(`/api/v1/events/${eventId}/judges`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...backendAuthHeaders() },
     body: JSON.stringify({ name, description, achievement }),
   });
 

@@ -5,6 +5,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { logger } from '@/lib/logger';
 import { getSafeErrorMessage, readSafeErrorMessageFromResponse } from '@/lib/safe-error';
+import { backendAuthHeaders } from '@/lib/client-backend-auth';
 
 export type UpdateJudgePayload = {
   eventId: string;
@@ -19,7 +20,7 @@ async function updateJudge(payload: UpdateJudgePayload) {
   const { eventId, judgeId, name, description, achievement } = payload;
   const res = await fetch(`/api/v1/events/${eventId}/judges/${judgeId}`, {
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...backendAuthHeaders() },
     body: JSON.stringify({ name, description, achievement }),
   });
 
