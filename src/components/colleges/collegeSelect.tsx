@@ -39,7 +39,7 @@ function useCollegeSuggestions(query: string): string[] {
           signal: controller.signal,
         });
         if (!res.ok) return setSuggestions([]);
-        const data = await res.json();
+        const data = (await res.json()) as { colleges?: unknown };
         setSuggestions(Array.isArray(data?.colleges) ? data.colleges : []);
       } catch {
         if (!controller.signal.aborted) setSuggestions([]);

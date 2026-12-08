@@ -68,7 +68,7 @@ const CreateClubModal: React.FC<CreateClubModalProps> = ({
         headers: { authorization: `Bearer ${token}` },
       });
       if (!res.ok) return [];
-      const data = await res.json();
+      const data = (await res.json()) as { users?: unknown; resp?: unknown };
       const users = data?.users ?? data?.resp;
       return Array.isArray(users) ? users : [];
     } catch {
@@ -110,7 +110,7 @@ const CreateClubModal: React.FC<CreateClubModalProps> = ({
 
       try {
         // Get user's college information
-        const userResponse = await axios.get(
+        const userResponse = await axios.get<{ user?: { collegeName?: string } }>(
           `/api/v1/user/getUser`,
           {
             headers: {
@@ -119,7 +119,7 @@ const CreateClubModal: React.FC<CreateClubModalProps> = ({
           }
         );
 
-        const userData = (userResponse.data as any).user;
+        const userData = userResponse.data.user;
         // Read the college from the response (the old code checked the still-empty
         // `userCollege` state, so the college and its clubs never loaded).
         const college: string = (userData?.collegeName ?? '').trim();

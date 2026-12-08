@@ -7,6 +7,8 @@ export function toBase64(file: File): Promise<string> {
   });
 }
 
+type ImageUploadResponse = { url?: string; imageUrl?: string };
+
 // Convert base64 data URL to blob without using fetch
 function base64ToBlob(base64: string): Blob {
   const parts = base64.split(',');
@@ -63,7 +65,7 @@ export async function uploadImageToImageKit(
         console.log(`Upload response status for ${url}:`, uploadResponse.status);
 
         if (uploadResponse.ok) {
-          const result = await uploadResponse.json();
+          const result = (await uploadResponse.json()) as ImageUploadResponse;
           console.log('Upload successful:', result);
           
           const imageUrl = result.url || result.imageUrl;
@@ -121,7 +123,7 @@ export async function uploadImageDirectly(file: File, folder: string = '/posts')
         console.log(`Upload response status for ${url}:`, uploadResponse.status);
 
         if (uploadResponse.ok) {
-          const result = await uploadResponse.json();
+          const result = (await uploadResponse.json()) as ImageUploadResponse;
           console.log('Upload successful:', result);
           
           const imageUrl = result.url || result.imageUrl;

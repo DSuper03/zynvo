@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 
 type CoHost = { userId: string; user: { name: string | null; email: string } };
 type Organizer = { role: 'manager' | 'cohost'; status: string; coHosts: CoHost[] };
+type OrganizerActionResult = { id?: string; role?: Organizer['role']; status?: string; msg?: string };
 
 export default function EventOrganizerTools({ eventId, name, ended, onStatus }: {
   eventId: string; name: string; ended: boolean; onStatus: (status: string) => void;
@@ -23,7 +24,7 @@ export default function EventOrganizerTools({ eventId, name, ended, onStatus }: 
     const token = localStorage.getItem('token');
     if (!token) return;
     fetch(endpoint + '/organizer', { headers: { Authorization: 'Bearer ' + token }, signal: controller.signal })
-      .then(async res => res.ok ? res.json() : null)
+      .then(async res => res.ok ? (await res.json()) as Organizer : null)
       .then(data => { if (!controller.signal.aborted) setOrganizer(data?.role ? data : null); })
       .catch(() => {});
     return () => controller.abort();
@@ -35,7 +36,7 @@ export default function EventOrganizerTools({ eventId, name, ended, onStatus }: 
     try {
       const headers = { Authorization: 'Bearer ' + localStorage.getItem('token'), 'Content-Type': 'application/json' };
       const response = await fetch(endpoint + path, { method, headers, body: body ? JSON.stringify(body) : undefined });
-      const result = await response.json();
+      const result = (await response.json()) as OrganizerActionResult;
       if (!response.ok) throw new Error(result.msg || 'Could not complete this action.');
       if (result.id && path === '/clone') {
         router.push('/events/' + result.id);
@@ -43,10 +44,10 @@ export default function EventOrganizerTools({ eventId, name, ended, onStatus }: 
       }
       if (result.status) {
         onStatus(result.status);
-        setOrganizer(current => current && { ...current, status: result.status });
+        setOrganizer(current => current && result.status ? { ...current, status: result.status } : current);
       } else {
         const latest = await fetch(endpoint + '/organizer', { headers });
-        if (latest.ok) setOrganizer(await latest.json());
+        if (latest.ok) setOrganizer((await latest.json()) as Organizer);
         setEmail('');
       }
       setMessage(result.msg || 'Event updated.');

@@ -77,19 +77,19 @@ const DiscoveryLinks = () => (
       ['Guides', 'Plan with a checklist', '/guides'],
       ['About', 'Meet Zynvo', '/about'],
     ].map(([title, description, href]) => (
-      <a
+      <Link
         key={href}
         href={href}
         className="flex flex-col justify-center rounded-2xl bg-white p-4 text-zinc-900 hover:bg-yellow-50"
       >
         <span className="text-lg font-semibold">{title}</span>
         <span className="mt-2 text-xs text-zinc-600">{description}</span>
-      </a>
+      </Link>
     ))}
   </div>
 );
 const EventDiscovery = () => (
-  <a
+  <Link
     href="/events"
     className="flex h-full flex-col justify-between rounded-3xl bg-yellow-100 p-6 text-zinc-950"
   >
@@ -108,7 +108,7 @@ const EventDiscovery = () => (
         Browse events ?
       </span>
     </div>
-  </a>
+  </Link>
 );
 
 const FeaturesSkeleton = () => (

@@ -37,7 +37,7 @@ export function useNews() {
           throw new Error(`HTTP error! status: ${res.status}`);
         }
 
-        const data = await res.json();
+        const data = (await res.json()) as NewsResponse;
         console.log('Raw API response:', data);
 
         if (data && data.news && Array.isArray(data.news)) {

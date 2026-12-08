@@ -17,6 +17,7 @@ export interface UseUpvoteReturn {
   error: string | null;
   toggle: () => Promise<void>;
 }
+type UpvoteResponse = { upvoteCount?: number; isUpvoted?: boolean; msg?: string };
 
 export function useUpvote({
   postId,
@@ -58,7 +59,7 @@ export function useUpvote({
         }
       );
 
-      const data = await response.json().catch(() => ({}));
+      const data = (await response.json().catch(() => ({}))) as UpvoteResponse;
 
       if (!response.ok) {
         throw new Error(data.msg || 'Failed to toggle upvote');
