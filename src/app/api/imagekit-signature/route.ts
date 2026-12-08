@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { createErrorId } from '@/lib/safe-error';
+import { getRuntimeEnv } from '@/lib/server/runtime-env';
+
+export const runtime = 'nodejs';
 
 export async function POST(request: NextRequest) {
   const errorId = createErrorId();
@@ -11,7 +14,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'fileName is required' }, { status: 400 });
     }
 
-    const privateKey = process.env.IMAGEKIT_PRIVATE_KEY;
+    const privateKey = getRuntimeEnv('IMAGEKIT_PRIVATE_KEY');
     const expire = Date.now() + 600000; // 10 minutes from now
 
     if (!privateKey) {
@@ -35,7 +38,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       signature,
       expire: expire_seconds,
-      publicKey: process.env.NEXT_PUBLIC_IMAGEKIT_PUBLIC_KEY,
+      publicKey: getRuntimeEnv('NEXT_PUBLIC_IMAGEKIT_PUBLIC_KEY'),
     });
   } catch (error) {
     console.error(`[${errorId}] Error generating ImageKit signature:`, error);
