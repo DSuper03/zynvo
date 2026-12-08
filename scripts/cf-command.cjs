@@ -3,7 +3,10 @@ const path = require('node:path');
 const dotenv = require('dotenv');
 
 const envFile = path.resolve(process.cwd(), '.env.cf');
-const parsedEnv = dotenv.parse(require('node:fs').readFileSync(envFile));
+const fs = require('node:fs');
+const parsedEnv = fs.existsSync(envFile)
+  ? dotenv.parse(fs.readFileSync(envFile))
+  : {};
 const buildVariableNames = new Set([
   'BACKEND_BASE_URL',
   'APP_ENV',
@@ -25,18 +28,18 @@ const requiredBuildVariables = [
   'NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY',
 ];
 const missing = requiredBuildVariables.filter(
-  (name) => !process.env[name]?.trim(),
+  (name) => !process.env[name]?.trim()
 );
 if (missing.length > 0) {
   console.error(
-    `Cloudflare build stopped: set ${missing.join(', ')} in .env.cf first.`,
+    `Cloudflare build stopped: set ${missing.join(', ')} in .env.cf first.`
   );
   process.exit(1);
 }
 
 const cli = path.resolve(
   process.cwd(),
-  'node_modules/@opennextjs/cloudflare/dist/cli/index.js',
+  'node_modules/@opennextjs/cloudflare/dist/cli/index.js'
 );
 const result = spawnSync(process.execPath, [cli, ...process.argv.slice(2)], {
   stdio: 'inherit',
