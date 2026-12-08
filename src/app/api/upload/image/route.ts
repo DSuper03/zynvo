@@ -3,11 +3,14 @@ import ImageKit from 'imagekit';
 import { createErrorId } from '@/lib/safe-error';
 import { resolveRequestId } from '@/lib/server/request';
 import { applySecurityHeaders } from '@/lib/server/headers';
+import { getRuntimeEnv } from '@/lib/server/runtime-env';
+
+export const runtime = 'nodejs';
 
 function getImageKitClient() {
-  const publicKey = process.env.NEXT_PUBLIC_IMAGEKIT_PUBLIC_KEY;
-  const privateKey = process.env.IMAGEKIT_PRIVATE_KEY;
-  const urlEndpoint = process.env.NEXT_PUBLIC_IMAGEKIT_URL_ENDPOINT;
+  const publicKey = getRuntimeEnv('NEXT_PUBLIC_IMAGEKIT_PUBLIC_KEY');
+  const privateKey = getRuntimeEnv('IMAGEKIT_PRIVATE_KEY');
+  const urlEndpoint = getRuntimeEnv('NEXT_PUBLIC_IMAGEKIT_URL_ENDPOINT');
 
   if (!publicKey || !privateKey || !urlEndpoint) {
     throw new Error('ImageKit environment variables are not configured');
