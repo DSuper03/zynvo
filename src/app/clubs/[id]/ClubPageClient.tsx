@@ -338,6 +338,18 @@ export default function ClubPage() {
       call();
     }
   }, [id, token, router, signinInviteHref, clubReload]);
+  useEffect(() => {
+    setIsAdmin(false);
+    if (!token || !id) return;
+    const controller = new AbortController();
+    axios.get<{ founder: boolean | string }>(`/api/v1/user/isClubAdmin/${id}`, {
+      headers: { authorization: `Bearer ${token}` },
+      signal: controller.signal,
+    }).then(({ data }) => {
+      setIsAdmin(data.founder === true || data.founder === 'true');
+    }).catch(() => { if (!controller.signal.aborted) setIsAdmin(false); });
+    return () => controller.abort();
+  }, [id, token]);
 useEffect(() => {
   const fetchUserData = async () => {
     try {
@@ -671,7 +683,9 @@ useEffect(() => {
     return config[role] || config.member;
   };
 
-  const visibleEvents = event.filter(item => {
+  const drafts = event.filter(item => item.applicationStatus?.toLowerCase() === 'draft');
+  const publishedEvents = event.filter(item => item.applicationStatus?.toLowerCase() !== 'draft');
+  const visibleEvents = publishedEvents.filter(item => {
     const matchesText = [item.EventName, item.description, item.Venue].some(value => value?.toLowerCase().includes(eventSearch.trim().toLowerCase()));
     const state = getEventRegistrationState(item, eventNow);
     return matchesText && (eventFilter === 'all' || state === eventFilter);
@@ -1010,6 +1024,26 @@ useEffect(() => {
 
           {activeTab === 'events' && (
             <div className="space-y-4 sm:space-y-6">
+              {isAdmin && (
+                <section aria-labelledby="club-drafts-heading" className="rounded-xl border border-yellow-400/30 bg-yellow-400/5 p-5">
+                  <h2 id="club-drafts-heading" className="text-lg font-bold text-yellow-300">Draft events</h2>
+                  <p className="mt-1 text-sm text-zinc-400">Only club heads and core members can see these drafts.</p>
+                  {drafts.length === 0 ? (
+                    <p className="mt-4 text-sm text-zinc-400">No draft events yet.</p>
+                  ) : (
+                    <ul className="mt-4 space-y-2">
+                      {drafts.map(draft => (
+                        <li key={draft.id}>
+                          <Link href={`/events/${encodeURIComponent(draft.id)}`} className="flex items-center justify-between gap-4 rounded-lg border border-zinc-700 bg-zinc-900 px-4 py-3 text-white hover:border-yellow-400">
+                            <span className="font-medium">{draft.EventName}</span>
+                            <span className="text-sm text-yellow-300">Open draft →</span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+              )}
               {/* Events Header - Responsive Design */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
                 <div className="flex items-center gap-2 sm:gap-3">
@@ -1032,7 +1066,7 @@ useEffect(() => {
                 </div>
               </div>
 
-              {event.length === 0 ? (
+              {publishedEvents.length === 0 ? (
                 <div className="bg-gray-900/50 backdrop-blur-sm rounded-xl sm:rounded-2xl p-8 sm:p-12 md:p-16 text-center">
                   <div className="w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 mx-auto bg-gray-800/50 rounded-full flex items-center justify-center mb-4 sm:mb-6">
                     <CalendarDays className="w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 text-gray-400" />
