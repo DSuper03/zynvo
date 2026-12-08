@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { formatPublishAt, publishInputValue, publishInputToIso } from '@/lib/scheduledPublish';
 
 type CoHost = { userId: string; user: { name: string | null; email: string } };
-type Organizer = { role: 'manager' | 'cohost'; status: string; coHosts: CoHost[]; publishAt?: string | null };
+type Organizer = { role: 'manager' | 'cohost'; status: string; draft?: boolean; coHosts: CoHost[]; publishAt?: string | null };
 type OrganizerActionResult = { id?: string; role?: Organizer['role']; status?: string; msg?: string };
 
 export default function EventOrganizerTools({ eventId, name, ended, onStatus }: {
@@ -46,7 +46,12 @@ export default function EventOrganizerTools({ eventId, name, ended, onStatus }: 
       }
       if (result.status) {
         onStatus(result.status);
-        setOrganizer(current => current && result.status ? { ...current, status: result.status } : current);
+        setOrganizer(current => current && result.status ? {
+          ...current,
+          status: result.status,
+          draft: path === '/publish' ? false : current.draft,
+          publishAt: path === '/publish' ? null : current.publishAt,
+        } : current);
       } else {
         const latest = await fetch(endpoint + '/organizer', { headers });
         if (latest.ok) setOrganizer((await latest.json()) as Organizer);
@@ -71,28 +76,32 @@ export default function EventOrganizerTools({ eventId, name, ended, onStatus }: 
   return (
     <section className="space-y-4 rounded-2xl border border-zinc-800 bg-zinc-900 p-5">
       <h2 className="font-semibold text-white">Organizer tools</h2>
-      {organizer.publishAt && !cancelled && (
+      {(organizer.draft || organizer.publishAt) && !cancelled && (
         <div className="space-y-3 rounded-xl border border-yellow-400/40 bg-yellow-400/10 p-4">
           <p className="text-sm text-yellow-100">
-            <span className="font-semibold">Scheduled.</span> Only organizers can see this event until it goes live on {formatPublishAt(organizer.publishAt)}. Club followers are notified then.
+            {organizer.draft ? (
+              <><span className="font-semibold">Draft.</span> Only organizers can see this event until a club manager publishes it.</>
+            ) : (
+              <><span className="font-semibold">Scheduled.</span> Only organizers can see this event until it goes live on {formatPublishAt(organizer.publishAt!)}. Club followers are notified then.</>
+            )}
           </p>
           {organizer.role === 'manager' && (
             <div className="flex flex-wrap items-end gap-2">
               <button type="button" className="rounded-lg bg-yellow-400 px-3 py-2 text-sm font-semibold text-black disabled:opacity-50" disabled={busy}
-                onClick={() => { if (window.confirm('Publish this event now and notify club followers?')) void action('/publish', 'POST', undefined, 'Event is live.'); }}>
-                Publish now
+                onClick={() => { if (window.confirm(organizer.draft ? 'Publish this draft and notify club followers?' : 'Publish this event now and notify club followers?')) void action('/publish', 'POST', undefined, organizer.draft ? 'Draft published.' : 'Event is live.'); }}>
+                {organizer.draft ? 'Publish draft' : 'Publish now'}
               </button>
-              {reschedule === null ? (
+              {!organizer.draft && reschedule === null ? (
                 <button type="button" className={button} disabled={busy} onClick={() => setReschedule(publishInputValue(organizer.publishAt))}>Change time</button>
-              ) : (
+              ) : !organizer.draft && (
                 <form className="flex flex-wrap items-end gap-2" onSubmit={event => {
                   event.preventDefault();
-                  const publishAt = publishInputToIso(reschedule);
+                  const publishAt = publishInputToIso(reschedule ?? '');
                   if (!publishAt) { setMessage('Choose a valid date and time.'); return; }
                   void action('/publish-at', 'PUT', { publishAt }, 'Publish time updated.');
                 }}>
                   <label className="grid gap-1 text-sm text-zinc-200">Goes live at
-                    <input type="datetime-local" required className={field} value={reschedule} onChange={event => setReschedule(event.target.value)} />
+                    <input type="datetime-local" required className={field} value={reschedule ?? ''} onChange={event => setReschedule(event.target.value)} />
                   </label>
                   <button disabled={busy} className={button}>Save</button>
                   <button type="button" className={button} disabled={busy} onClick={() => setReschedule(null)}>Cancel</button>
@@ -120,7 +129,7 @@ export default function EventOrganizerTools({ eventId, name, ended, onStatus }: 
           ))}</ul>}
           <div className="flex flex-wrap gap-2">
             <button type="button" className={button} disabled={busy} onClick={() => setCopy(copy ? null : { name: name + ' (copy)', start: '', end: '' })}>Copy event</button>
-            {!cancelled && !ended && <>
+            {!organizer.draft && !cancelled && !ended && <>
               <button type="button" className={button} disabled={busy} onClick={() => void action('/registration-state', 'PUT', { open: organizer.status !== 'open' })}>{organizer.status === 'open' ? 'Close registration' : 'Open registration'}</button>
               <button type="button" className={button + ' text-red-300'} disabled={busy} onClick={() => {
                 if (window.confirm('Cancel this event and notify registered guests?')) void action('/cancel', 'POST');
