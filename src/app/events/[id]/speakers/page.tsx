@@ -222,10 +222,6 @@ const router = useRouter();
                     <h3 className="text-2xl font-bold text-white mb-1">
                       {speaker.name}
                     </h3>
-                    <p className="text-yellow-400 font-medium mb-4">
-                      {speaker.email}
-                    </p>
-
                     <p className="text-gray-300 mb-4">{speaker.about}</p>
 
                     <div className="flex flex-wrap gap-2">

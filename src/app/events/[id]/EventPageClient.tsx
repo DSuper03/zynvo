@@ -1914,9 +1914,6 @@ const Eventid = () => {
                           <h3 className="text-sm font-semibold text-white truncate">
                             {speaker.name}
                           </h3>
-                          <p className="text-xs text-yellow-400 truncate">
-                            {speaker.email}
-                          </p>
                           <p className="mt-1 text-xs text-gray-300 line-clamp-2">
                             {speaker.about}
                           </p>

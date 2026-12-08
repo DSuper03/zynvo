@@ -6,7 +6,8 @@ export function useSchedule(eventId: string, _token?: string | null, enabled = t
     queryKey: ['schedule', eventId],
     queryFn: () => fetchEventSchedule(eventId),
     enabled: !!eventId && enabled,
-    staleTime: 5 * 60 * 1000,
+    staleTime: 0,
+    gcTime: 0,
     retry: false,
   });
 }

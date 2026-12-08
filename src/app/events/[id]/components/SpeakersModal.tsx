@@ -220,10 +220,6 @@ export default function SpeakersModal({
                         <h3 className="text-xl font-bold text-white mb-1">
                           {speaker.name}
                         </h3>
-                        <p className="text-yellow-400 font-medium mb-3 text-sm">
-                          {speaker.email}
-                        </p>
-
                         <p className="text-gray-300 mb-4 text-sm line-clamp-2">
                           {speaker.about}
                         </p>
