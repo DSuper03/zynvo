@@ -12,7 +12,6 @@ const buildVariableNames = new Set([
   'APP_ENV',
   'APP_VERSION',
   'GOOGLE_AI_MODEL',
-  'NEWS_SCRAPER_URL',
   'PROXY_TIMEOUT',
   ...Object.keys(parsedEnv).filter((name) => name.startsWith('NEXT_PUBLIC_')),
 ]);

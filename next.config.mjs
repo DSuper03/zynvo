@@ -1,14 +1,13 @@
 const securityHeaders = [
-
   {
     key: 'Content-Security-Policy',
     value: `
       default-src 'self';
-      script-src 'self' 'unsafe-eval' 'unsafe-inline' https://*.clerk.accounts.dev https://clerk.accounts.dev https://clerk.com https://clerk.zynvosocial.com https://clerk.zynvosocial.com https://challenges.cloudflare.com https://www.googletagmanager.com https://accounts.google.com https://apis.google.com https://www.gstatic.com https://va.vercel-scripts.com https://us-assets.i.posthog.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://adservice.google.com https://partner.googleadservices.com https://www.google.com https://*.adtrafficquality.google https://*.protect.clerk.com;
-      script-src-elem 'self' 'unsafe-inline' https://*.clerk.accounts.dev https://clerk.accounts.dev https://clerk.com https://clerk.zynvosocial.com https://clerk.zynvosocial.com https://challenges.cloudflare.com https://www.googletagmanager.com https://accounts.google.com https://apis.google.com https://www.gstatic.com https://va.vercel-scripts.com https://us-assets.i.posthog.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://adservice.google.com https://partner.googleadservices.com https://www.google.com https://*.adtrafficquality.google https://*.protect.clerk.com;
+      script-src 'self' 'unsafe-eval' 'unsafe-inline' https://*.clerk.accounts.dev https://clerk.accounts.dev https://clerk.com https://clerk.zynvosocial.com https://clerk.zynvosocial.com https://challenges.cloudflare.com https://www.googletagmanager.com https://accounts.google.com https://apis.google.com https://www.gstatic.com https://us-assets.i.posthog.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://adservice.google.com https://partner.googleadservices.com https://www.google.com https://*.adtrafficquality.google https://*.protect.clerk.com;
+      script-src-elem 'self' 'unsafe-inline' https://*.clerk.accounts.dev https://clerk.accounts.dev https://clerk.com https://clerk.zynvosocial.com https://clerk.zynvosocial.com https://challenges.cloudflare.com https://www.googletagmanager.com https://accounts.google.com https://apis.google.com https://www.gstatic.com https://us-assets.i.posthog.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://adservice.google.com https://partner.googleadservices.com https://www.google.com https://*.adtrafficquality.google https://*.protect.clerk.com;
       style-src 'self' 'unsafe-inline';
       img-src 'self' data: blob: https: http: https://i.pinimg.com https://images.unsplash.com https://source.unsplash.com https://i.pravatar.cc https://ik.imagekit.io https://api.dicebear.com https://example.com https://api.qrserver.com https://img.clerk.com https://*.clerk.accounts.dev https://clerk.zynvosocial.com https://clerk.zynvosocial.com https://*.googleusercontent.com https://ssl.gstatic.com https://www.googletagmanager.com https://www.google-analytics.com https://s3-us-west-2.amazonaws.com https://*.tile.openstreetmap.org https://tiles.openfreemap.org https://demotiles.maplibre.org;
-      connect-src 'self' data: https://zynvo-backend-worker.anirbanghosh060.workers.dev https://upload.imagekit.io https://api.dicebear.com https://api.qrserver.com https://*.clerk.accounts.dev https://clerk.accounts.dev https://clerk.com https://clerk.zynvosocial.com https://www.google-analytics.com https://www.googletagmanager.com https://tiles.openfreemap.org https://demotiles.maplibre.org https://accounts.google.com https://www.googleapis.com https://oauth2.googleapis.com https://www.gstatic.com https://va.vercel-scripts.com https://vitals.vercel-insights.com https://clerk-telemetry.com https://us.i.posthog.com https://us-assets.i.posthog.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.adtrafficquality.google https://*.protect.clerk.com:*;
+      connect-src 'self' data: https://zynvo-backend-worker.anirbanghosh060.workers.dev https://upload.imagekit.io https://api.dicebear.com https://api.qrserver.com https://*.clerk.accounts.dev https://clerk.accounts.dev https://clerk.com https://clerk.zynvosocial.com https://www.google-analytics.com https://www.googletagmanager.com https://tiles.openfreemap.org https://demotiles.maplibre.org https://accounts.google.com https://www.googleapis.com https://oauth2.googleapis.com https://www.gstatic.com https://clerk-telemetry.com https://us.i.posthog.com https://us-assets.i.posthog.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.adtrafficquality.google https://*.protect.clerk.com:*;
       font-src 'self' data:;
       frame-src 'self' https://*.clerk.accounts.dev https://clerk.accounts.dev https://clerk.com https://clerk.zynvosocial.com https://clerk.zynvosocial.com https://accounts.google.com https://challenges.cloudflare.com https://www.instagram.com https://instagram.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://www.google.com https://*.adtrafficquality.google https://*.protect.clerk.com;
       worker-src 'self' blob:;
@@ -97,12 +96,14 @@ const nextConfig = {
         hostname: 'i.pinimg.com',
         port: '',
         pathname: '/**',
-      },{
+      },
+      {
         protocol: 'https',
         hostname: 'api.qrserver.com',
         port: '',
         pathname: '/**',
-      },{
+      },
+      {
         protocol: 'https',
         hostname: 'img.clerk.com',
         port: '',
@@ -125,10 +126,10 @@ const nextConfig = {
         hostname: 'google.com',
         port: '',
         pathname: '/s2/favicons',
-      }
+      },
     ],
   },
-  
+
   reactStrictMode: true,
   // ESLint is configured via next lint / eslint config (not in next.config in Next 15+)
   experimental: {
@@ -139,13 +140,16 @@ const nextConfig = {
     optimizeCss: false,
     externalDir: true,
   },
-  
+
   // Performance optimizations
   compiler: {
     // Remove console.log in production
-    removeConsole: process.env.NODE_ENV === 'production' ? { exclude: ['error', 'warn'] } : false,
+    removeConsole:
+      process.env.NODE_ENV === 'production'
+        ? { exclude: ['error', 'warn'] }
+        : false,
   },
-  
+
   // Tree-shake some icon libraries for smaller bundles
   // NOTE: React Icons is left as-is because its package layout
   // does not support per-icon deep imports like "react-icons/fa/FaSchool".
@@ -159,7 +163,19 @@ const nextConfig = {
   },
   async redirects() {
     return [
-      // Vercel manages the apex-to-www redirect. Do not redirect www back here.
+      // Keep the canonical host consistent now that Cloudflare serves the zone.
+      // This also prevents the apex from exposing a stale origin response.
+      {
+        source: '/:path*',
+        has: [
+          {
+            type: 'host',
+            value: 'zynvosocial.com',
+          },
+        ],
+        destination: 'https://www.zynvosocial.com/:path*',
+        permanent: true,
+      },
       {
         source: '/:path*',
         has: [
@@ -191,7 +207,7 @@ const nextConfig = {
   compress: true,
   poweredByHeader: false,
   generateEtags: true,
-  
+
   skipTrailingSlashRedirect: true,
   async rewrites() {
     return [
@@ -221,9 +237,10 @@ const nextConfig = {
         headers: [
           {
             key: 'Access-Control-Allow-Origin',
-            value: process.env.NODE_ENV === 'development'
-              ? 'exp://192.168.0.101:8081'
-              : 'https://zynvosocial.com',
+            value:
+              process.env.NODE_ENV === 'development'
+                ? 'exp://192.168.0.101:8081'
+                : 'https://zynvosocial.com',
           },
           {
             key: 'Access-Control-Allow-Methods',
@@ -261,7 +278,8 @@ const nextConfig = {
           ...securityHeaders,
           {
             key: 'Link',
-            value: '</llms.txt>; rel="llms", </sitemap.xml>; rel="sitemap", </.well-known/agent-index.json>; rel="http://dns-aid.org/rel/agent-index", </.well-known/agent-card.json>; rel="service-doc", </.well-known/api-catalog>; rel="api-catalog"',
+            value:
+              '</llms.txt>; rel="llms", </sitemap.xml>; rel="sitemap", </.well-known/agent-index.json>; rel="http://dns-aid.org/rel/agent-index", </.well-known/agent-card.json>; rel="service-doc", </.well-known/api-catalog>; rel="api-catalog"',
           },
         ],
       },
@@ -293,7 +311,6 @@ const nextConfig = {
       },
     ];
   },
-
 };
 
 // Apply bundle analyzer and export
