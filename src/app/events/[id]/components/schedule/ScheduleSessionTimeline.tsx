@@ -21,6 +21,7 @@ type Props = {
   onRequestDelete?: (sessionId: string) => void;
   onConfirmDelete?: (sessionId: string) => void;
   onCancelDelete?: () => void;
+  onEdit?: (session: ScheduleSession) => void;
 };
 
 export function ScheduleSessionTimeline({
@@ -32,6 +33,7 @@ export function ScheduleSessionTimeline({
   onRequestDelete,
   onConfirmDelete,
   onCancelDelete,
+  onEdit,
 }: Props) {
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
 
@@ -121,6 +123,8 @@ export function ScheduleSessionTimeline({
                   </div>
 
                   {manageMode && !isPendingDelete && (
+                    <div className="flex items-center gap-2">
+                    <button type="button" onClick={() => onEdit?.(session)} className="rounded-lg border border-gray-700 px-3 py-2 text-xs text-white">Edit</button>
                     <button
                       type="button"
                       onClick={() => onRequestDelete?.(session.id)}
@@ -129,6 +133,7 @@ export function ScheduleSessionTimeline({
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
+                    </div>
                   )}
                 </div>
 

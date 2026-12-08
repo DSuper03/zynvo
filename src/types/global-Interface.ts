@@ -567,7 +567,7 @@ export interface EventByIdResponse {
     TeamSize: number;
     Venue: string;
     EventUrl?: string;
-    applicationStatus: 'open' | 'closed';
+    applicationStatus: 'open' | 'closed' | 'draft';
     applicationStartDate?: string;
     publishAt?: string | null;
     applicationEndDate?: string;

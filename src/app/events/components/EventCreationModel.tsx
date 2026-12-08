@@ -67,6 +67,7 @@ const CreateEventModal: React.FC<CreateEventModalProps> = ({
   const [qrCodePreviewUrl, setQrCodePreviewUrl] = useState('');
   const [step, setStep] = useState(1);
   const [publishLater, setPublishLater] = useState(false);
+  const [saveAsDraft, setSaveAsDraft] = useState(false);
   const [publishAtInput, setPublishAtInput] = useState('');
 
   // Added acceptanceBased to the initial state
@@ -750,6 +751,7 @@ const CreateEventModal: React.FC<CreateEventModalProps> = ({
       delete payload.isPaidEvent;
       const scheduledFor = publishLater ? publishInputToIso(publishAtInput) : null;
       if (scheduledFor) payload.publishAt = scheduledFor;
+      if (saveAsDraft) payload.draft = true;
 
       const createEvent = await axios.post<{
         msg: string;
@@ -802,10 +804,20 @@ const CreateEventModal: React.FC<CreateEventModalProps> = ({
         }
 
         toast.success(
-          scheduledFor
-            ? `Event scheduled. It goes live ${formatPublishAt(scheduledFor)}.`
-            : 'Event created! Start marketing now 🚀'
+          saveAsDraft
+            ? 'Event saved as a draft. Only club organizers can see it.'
+            : scheduledFor
+              ? `Event scheduled. It goes live ${formatPublishAt(scheduledFor)}.`
+              : 'Event created! Start marketing now 🚀'
         );
+        if (createEvent.data?.id) {
+          const eventId = createEvent.data.id;
+          toast('Your event is ready to set up', {
+            description: 'Add speakers and judges, and plan each day with timed sessions.',
+            duration: 15000,
+            action: { label: 'Set up event', onClick: () => { onClose(); router.push(`/events/${eventId}`); } },
+          });
+        }
         // Lists on the events and club pages refetch right away.
         notifyDataChanged('event');
         router.refresh();
@@ -1976,22 +1988,30 @@ const CreateEventModal: React.FC<CreateEventModalProps> = ({
                   <legend className="px-1 text-sm font-medium text-yellow-400">
                     When should this event go live?
                   </legend>
-                  <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Publishing">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2" role="radiogroup" aria-label="Publishing">
                     {[
-                      { later: false, title: 'Publish now', hint: 'Visible as soon as you create it' },
-                      { later: true, title: 'Schedule for later', hint: 'Hidden until the time you pick' },
-                    ].map((option) => (
+                      { key: 'now' as const, title: 'Publish now', hint: 'Visible as soon as you create it' },
+                      { key: 'draft' as const, title: 'Save as draft', hint: 'Private until a club organizer publishes it' },
+                      { key: 'later' as const, title: 'Schedule for later', hint: 'Hidden until the time you pick' },
+                    ].map((option) => {
+                      const selected = option.key === 'later'
+                        ? publishLater
+                        : option.key === 'draft'
+                          ? saveAsDraft
+                          : !publishLater && !saveAsDraft;
+                      return (
                       <button
-                        key={option.title}
+                        key={option.key}
                         type="button"
                         role="radio"
-                        aria-checked={publishLater === option.later}
+                        aria-checked={selected}
                         onClick={() => {
-                          setPublishLater(option.later);
-                          if (option.later && !publishAtInput) setPublishAtInput(publishInputValue(null));
+                          setPublishLater(option.key === 'later');
+                          setSaveAsDraft(option.key === 'draft');
+                          if (option.key === 'later' && !publishAtInput) setPublishAtInput(publishInputValue(null));
                         }}
                         className={`rounded-lg border px-3 py-2 text-left transition-colors ${
-                          publishLater === option.later
+                          selected
                             ? 'border-yellow-400 bg-yellow-400/10 text-white'
                             : 'border-gray-700 text-gray-300 hover:border-gray-500'
                         }`}
@@ -1999,7 +2019,8 @@ const CreateEventModal: React.FC<CreateEventModalProps> = ({
                         <span className="block text-sm font-semibold">{option.title}</span>
                         <span className="block text-xs text-gray-400">{option.hint}</span>
                       </button>
-                    ))}
+                      );
+                    })}
                   </div>
                   {publishLater && (
                     <div>

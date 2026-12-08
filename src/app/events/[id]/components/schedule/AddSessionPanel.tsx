@@ -25,6 +25,7 @@ type Props = {
   onChange: (data: SessionFormData) => void;
   onSubmit: () => void;
   className?: string;
+  isEditing?: boolean;
 };
 
 export function AddSessionPanel({
@@ -37,6 +38,7 @@ export function AddSessionPanel({
   onChange,
   onSubmit,
   className,
+  isEditing = false,
 }: Props) {
   return (
     <div
@@ -53,7 +55,7 @@ export function AddSessionPanel({
               Founder tools
             </div>
             <h2 className="text-xl font-bold text-white">
-              {isOpen ? 'Add new session' : 'Manage sessions'}
+              {isOpen ? (isEditing ? 'Edit session' : 'Add new session') : 'Manage sessions'}
             </h2>
             {activeDayLabel && (
               <p className="mt-1 text-sm text-gray-400">Adding to {activeDayLabel}</p>
@@ -139,7 +141,7 @@ export function AddSessionPanel({
               ) : (
                 <>
                   <Plus className="mr-2 h-4 w-4" />
-                  Save session
+                  {isEditing ? 'Save changes' : 'Save session'}
                 </>
               )}
             </Button>
