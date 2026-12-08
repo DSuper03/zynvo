@@ -1,4 +1,5 @@
-﻿export type PublicEvent = {
+﻿import { isScheduledEvent } from './scheduledPublish';
+export type PublicEvent = {
   id: string;
   name: string;
   description: string;
@@ -40,6 +41,7 @@ export function publicEvent(value: any): PublicEvent | null {
     !text(value.EventName) ||
     value.coreTeamOnly === true ||
     value.published === false ||
+    isScheduledEvent(value.publishAt) ||
     value.visibility === 'private'
   )
     return null;
@@ -66,6 +68,7 @@ export function publicClub(value: any): PublicClub | null {
     !id(value.id) ||
     !text(value.name) ||
     value.published === false ||
+    isScheduledEvent(value.publishAt) ||
     value.visibility === 'private'
   )
     return null;

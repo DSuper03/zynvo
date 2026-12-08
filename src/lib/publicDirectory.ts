@@ -70,7 +70,18 @@ export const getPublicDirectory = unstable_cache(
 
 export const getEventAccess = cache(async (id: string) => {
   if (!/^[a-zA-Z0-9_-]{1,120}$/.test(id)) return { found: false, event: null };
-  const data = await json('/api/v1/events/event/' + encodeURIComponent(id), 300);
+  const response = await fetch(getBackendBaseUrl() + '/api/v1/events/event/' + encodeURIComponent(id), {
+    next: { revalidate: 300 },
+    signal: AbortSignal.timeout(12000),
+  });
+  if (response.status === 404) {
+    // A scheduled event exists but is hidden until it goes live: its organisers
+    // load it client-side with their token, everyone else sees the access gate.
+    const body = (await response.json().catch(() => null)) as { scheduled?: boolean } | null;
+    return { found: Boolean(body?.scheduled), event: null };
+  }
+  if (!response.ok) throw new Error('Public directory is temporarily unavailable');
+  const data = (await response.json()) as PublicDirectoryResponse;
   return {
     found: Boolean(data?.response),
     event: data ? publicEvent(data.response) : null,

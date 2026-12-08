@@ -3,9 +3,10 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { formatPublishAt, publishInputValue, publishInputToIso } from '@/lib/scheduledPublish';
 
 type CoHost = { userId: string; user: { name: string | null; email: string } };
-type Organizer = { role: 'manager' | 'cohost'; status: string; coHosts: CoHost[] };
+type Organizer = { role: 'manager' | 'cohost'; status: string; coHosts: CoHost[]; publishAt?: string | null };
 type OrganizerActionResult = { id?: string; role?: Organizer['role']; status?: string; msg?: string };
 
 export default function EventOrganizerTools({ eventId, name, ended, onStatus }: {
@@ -16,6 +17,7 @@ export default function EventOrganizerTools({ eventId, name, ended, onStatus }: 
   const [email, setEmail] = useState('');
   const [copy, setCopy] = useState<{ name: string; start: string; end: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [reschedule, setReschedule] = useState<string | null>(null);
   const [message, setMessage] = useState('');
   const endpoint = '/api/v1/events/event/' + eventId;
 
@@ -30,7 +32,7 @@ export default function EventOrganizerTools({ eventId, name, ended, onStatus }: 
     return () => controller.abort();
   }, [endpoint]);
 
-  async function action(path: string, method: string, body?: object) {
+  async function action(path: string, method: string, body?: object, done?: string) {
     setBusy(true);
     setMessage('');
     try {
@@ -50,7 +52,11 @@ export default function EventOrganizerTools({ eventId, name, ended, onStatus }: 
         if (latest.ok) setOrganizer((await latest.json()) as Organizer);
         setEmail('');
       }
-      setMessage(result.msg || 'Event updated.');
+      if (path === '/publish' || path === '/publish-at') {
+        setReschedule(null);
+        router.refresh();
+      }
+      setMessage(done || result.msg || 'Event updated.');
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'Could not complete this action.');
     } finally {
@@ -65,6 +71,37 @@ export default function EventOrganizerTools({ eventId, name, ended, onStatus }: 
   return (
     <section className="space-y-4 rounded-2xl border border-zinc-800 bg-zinc-900 p-5">
       <h2 className="font-semibold text-white">Organizer tools</h2>
+      {organizer.publishAt && !cancelled && (
+        <div className="space-y-3 rounded-xl border border-yellow-400/40 bg-yellow-400/10 p-4">
+          <p className="text-sm text-yellow-100">
+            <span className="font-semibold">Scheduled.</span> Only organizers can see this event until it goes live on {formatPublishAt(organizer.publishAt)}. Club followers are notified then.
+          </p>
+          {organizer.role === 'manager' && (
+            <div className="flex flex-wrap items-end gap-2">
+              <button type="button" className="rounded-lg bg-yellow-400 px-3 py-2 text-sm font-semibold text-black disabled:opacity-50" disabled={busy}
+                onClick={() => { if (window.confirm('Publish this event now and notify club followers?')) void action('/publish', 'POST', undefined, 'Event is live.'); }}>
+                Publish now
+              </button>
+              {reschedule === null ? (
+                <button type="button" className={button} disabled={busy} onClick={() => setReschedule(publishInputValue(organizer.publishAt))}>Change time</button>
+              ) : (
+                <form className="flex flex-wrap items-end gap-2" onSubmit={event => {
+                  event.preventDefault();
+                  const publishAt = publishInputToIso(reschedule);
+                  if (!publishAt) { setMessage('Choose a valid date and time.'); return; }
+                  void action('/publish-at', 'PUT', { publishAt }, 'Publish time updated.');
+                }}>
+                  <label className="grid gap-1 text-sm text-zinc-200">Goes live at
+                    <input type="datetime-local" required className={field} value={reschedule} onChange={event => setReschedule(event.target.value)} />
+                  </label>
+                  <button disabled={busy} className={button}>Save</button>
+                  <button type="button" className={button} disabled={busy} onClick={() => setReschedule(null)}>Cancel</button>
+                </form>
+              )}
+            </div>
+          )}
+        </div>
+      )}
       <Link className="text-sm font-semibold text-yellow-300 underline" href={'/events/' + eventId + '/queue'}>Approvals &amp; insights</Link>
       {organizer.role === 'manager' && (
         <>

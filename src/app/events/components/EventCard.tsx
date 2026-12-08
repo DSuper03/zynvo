@@ -20,6 +20,7 @@ import EventTagChips from '@/components/EventTagChips';
 import { asWebp } from '@/lib/images';
 import { getEventRegistrationState } from '@/lib/eventRegistration';
 import { eventTime } from '@/lib/eventTime';
+import { formatPublishAt, isScheduledEvent } from '@/lib/scheduledPublish';
 
 const opensFormatter = new Intl.DateTimeFormat('en-IN', {
   timeZone: 'Asia/Kolkata',
@@ -145,7 +146,11 @@ export default function EventCard({
                     ? `INR ${event.paymentAmount ?? 'ï¿½'}`
                     : 'Free entry'}
                 </span>
-                {opensAt !== null && (
+                {isScheduledEvent(event.publishAt) ? (
+                  <span className="pointer-events-none absolute right-4 top-4 rounded-md bg-sky-300 px-2.5 py-1 text-xs font-semibold text-black">
+                    Scheduled · {formatPublishAt(event.publishAt!)}
+                  </span>
+                ) : opensAt !== null && (
                   <span className="pointer-events-none absolute right-4 top-4 rounded-md bg-yellow-400 px-2.5 py-1 text-xs font-semibold text-black">
                     Registration opens {opensFormatter.format(opensAt)}
                   </span>

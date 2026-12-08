@@ -83,6 +83,7 @@ export interface EventType {
   endDate?: string;
   applicationStatus?: string;
   applicationStartDate?: string;
+  publishAt?: string | null;
   applicationEndDate?: string;
   collegeStudentsOnly?: boolean;
   contactEmail?: string;
@@ -307,6 +308,7 @@ export interface EventResponse {
     Venue?: string;
     TeamSize?: number;
     applicationStartDate?: string;
+    publishAt?: string | null;
     applicationEndDate?: string;
     university?: string;
     collegeStudentsOnly?: boolean;
@@ -471,6 +473,7 @@ export interface eventData {
   attendeesCount?: number;
   applicationStatus?: string;
   applicationStartDate?: string;
+  publishAt?: string | null;
   applicationEndDate?: string;
   _count?: { attendees?: number };
 }
@@ -494,6 +497,7 @@ export interface respnseUseState {
   coreTeamOnly?: boolean;
   applicationStatus: string;
   applicationStartDate?: string;
+  publishAt?: string | null;
   applicationEndDate?: string;
   posterUrl?: string;
   eventHeader?: string;
@@ -565,6 +569,7 @@ export interface EventByIdResponse {
     EventUrl?: string;
     applicationStatus: 'open' | 'closed';
     applicationStartDate?: string;
+    publishAt?: string | null;
     applicationEndDate?: string;
     clubName: string;
     clubId: string;
