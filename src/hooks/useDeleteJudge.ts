@@ -5,6 +5,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { logger } from '@/lib/logger';
 import { getSafeErrorMessage, readSafeErrorMessageFromResponse } from '@/lib/safe-error';
+import { backendAuthHeaders } from '@/lib/client-backend-auth';
 
 export type DeleteJudgePayload = {
   eventId: string;
@@ -16,7 +17,7 @@ async function deleteJudge(payload: DeleteJudgePayload) {
   const { eventId, judgeId } = payload;
   const res = await fetch(`/api/v1/events/${eventId}/judges/${judgeId}`, {
     method: 'DELETE',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...backendAuthHeaders() },
   });
 
   if (!res.ok) {

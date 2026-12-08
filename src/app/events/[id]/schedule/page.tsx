@@ -12,6 +12,7 @@ import { useAddSession } from '@/hooks/useAddSession';
 import { useDeleteSession } from '@/hooks/useDeleteSession';
 import { EventDetailSkeleton } from '@/components/feedback';
 import { formatTimeRange, getDefaultTimeRange } from '@/lib/schedule-time';
+import { backendAuthHeaders } from '@/lib/client-backend-auth';
 import {
   AddSessionPanel,
   getScheduleStats,
@@ -59,23 +60,26 @@ const SchedulePage = () => {
 
   useEffect(() => {
     if (!eventId || !token) return;
+    const controller = new AbortController();
+    setIsFounder(false);
 
     async function checkFounderStatus() {
       try {
         const checkFounder = await axios.get<{ msg: string }>(
           `/api/v1/user/isFounder?id=${eventId}`,
-          { headers: { authorization: `Bearer ${token}` } }
+          { headers: { authorization: `Bearer ${token}` }, signal: controller.signal }
         );
 
-        if (checkFounder.status === 200 && checkFounder.data.msg === 'identified') {
+        if (!controller.signal.aborted && checkFounder.status === 200 && checkFounder.data.msg === 'identified as founder') {
           setIsFounder(true);
         }
       } catch (error) {
-        console.error('Error checking founder status:', error);
+        if (!controller.signal.aborted) console.error('Error checking organizer status:', error);
       }
     }
 
     checkFounderStatus();
+    return () => controller.abort();
   }, [eventId, token]);
 
   useEffect(() => {
@@ -99,7 +103,7 @@ const SchedulePage = () => {
       setSavingEdit(true);
       try {
         const response = await fetch(`/api/v1/events/schedule/${eventId}/session/${editingId}`, {
-          method: 'PUT', headers: { 'Content-Type': 'application/json' },
+          method: 'PUT', headers: { 'Content-Type': 'application/json', ...backendAuthHeaders() },
           body: JSON.stringify({ ...formData, speakers: formData.speakers.split(',').map(s => s.trim()).filter(Boolean) }),
         });
         if (!response.ok) throw new Error('Unable to update session');
@@ -264,7 +268,7 @@ const SchedulePage = () => {
       {!isFounder && (
         <div className="rounded-xl border border-gray-800/80 bg-black/20 px-4 py-3 text-center text-sm text-gray-500">
           <Sparkles className="mx-auto mb-1 h-4 w-4 text-yellow-400/60" />
-          Only event founders can add or edit sessions.
+          Only the event creator, club head or core members can add or edit sessions.
         </div>
       )}
     </div>

@@ -135,7 +135,7 @@ export default function AddSpeakerModal({
     <AnimatePresence>
       {isOpen && (
         <div
-          className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4"
+          className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[100] p-4 pb-20 sm:pb-4"
           onClick={handleClose}
         >
           <motion.div
@@ -143,7 +143,7 @@ export default function AddSpeakerModal({
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.9 }}
             onClick={(e) => e.stopPropagation()}
-            className="bg-gray-900 border-2 border-yellow-500/30 rounded-xl p-6 w-full max-w-md max-h-[90vh] overflow-y-auto"
+            className="bg-gray-900 border-2 border-yellow-500/30 rounded-xl p-6 w-full max-w-md max-h-full overflow-y-auto"
           >
             <div className="flex justify-between items-center mb-6">
               <h3 className="text-2xl font-bold text-white">Add New Speaker</h3>

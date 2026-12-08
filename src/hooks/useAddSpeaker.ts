@@ -5,6 +5,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { logger } from '@/lib/logger';
 import { getSafeErrorMessage, readSafeErrorMessageFromResponse } from '@/lib/safe-error';
+import { backendAuthHeaders } from '@/lib/client-backend-auth';
 
 export type AddSpeakerPayload = {
   eventId: string;
@@ -22,7 +23,7 @@ export type AddSpeakerResponse = {
 async function addSpeaker(payload: AddSpeakerPayload): Promise<AddSpeakerResponse> {
   const res = await fetch(`/api/v1/events/addSpeakers`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...backendAuthHeaders() },
     body: JSON.stringify(payload),
   });
 
