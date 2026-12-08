@@ -163,7 +163,19 @@ const nextConfig = {
   },
   async redirects() {
     return [
-      // Vercel manages the apex-to-www redirect. Do not redirect www back here.
+      // Keep the canonical host consistent now that Cloudflare serves the zone.
+      // This also prevents the apex from exposing a stale origin response.
+      {
+        source: '/:path*',
+        has: [
+          {
+            type: 'host',
+            value: 'zynvosocial.com',
+          },
+        ],
+        destination: 'https://www.zynvosocial.com/:path*',
+        permanent: true,
+      },
       {
         source: '/:path*',
         has: [
