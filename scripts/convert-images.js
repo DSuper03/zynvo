@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports -- This standalone Node script uses CommonJS globals. */
 const sharp = require('sharp');
 const fs = require('fs');
 const path = require('path');

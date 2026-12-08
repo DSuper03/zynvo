@@ -13,6 +13,7 @@ export type UpdateJudgePayload = {
   description: string;
   achievement: string;
 };
+type JudgeMutationResponse = { msg?: string };
 
 async function updateJudge(payload: UpdateJudgePayload) {
   const { eventId, judgeId, name, description, achievement } = payload;
@@ -31,7 +32,7 @@ async function updateJudge(payload: UpdateJudgePayload) {
     throw new Error(message);
   }
 
-  return res.json();
+  return (await res.json()) as JudgeMutationResponse;
 }
 
 export const useUpdateJudge = () => {

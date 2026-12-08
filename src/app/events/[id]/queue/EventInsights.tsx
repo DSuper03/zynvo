@@ -12,6 +12,7 @@ type Insights = {
   autoApprovedCount: number;
   autoApproved: { userId: string; user: { name: string | null; collegeName: string } }[];
 };
+type InsightsSettingsUpdate = Partial<Insights['settings']>;
 
 export default function EventInsights({ eventId, refresh }: { eventId: string; refresh: number }) {
   const [insights, setInsights] = useState<Insights | null>(null);
@@ -25,7 +26,7 @@ export default function EventInsights({ eventId, refresh }: { eventId: string; r
       signal: controller.signal,
     }).then(async (res) => {
       if (!res.ok) throw new Error();
-      const data = await res.json();
+      const data = (await res.json()) as Insights;
       if (!controller.signal.aborted) setInsights(data);
     }).catch(() => { if (!controller.signal.aborted) setError('Could not load event insights.'); });
     return () => controller.abort();
@@ -40,7 +41,7 @@ export default function EventInsights({ eventId, refresh }: { eventId: string; r
         headers: { Authorization: 'Bearer ' + localStorage.getItem('token'), 'Content-Type': 'application/json' },
         body: JSON.stringify({ autoApproveSameCollege: enabled }),
       });
-      const data = await res.json();
+      const data = (await res.json()) as InsightsSettingsUpdate & { msg?: string };
       if (!res.ok) throw new Error(data.msg || 'Could not save approval settings.');
       setInsights(current => current && ({ ...current, settings: { ...current.settings, ...data } }));
     } catch (error) {

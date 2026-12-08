@@ -83,7 +83,7 @@ export default function CoreTeamByEmail({ clubId, token, onChanged }: Props) {
         headers: { authorization: `Bearer ${token}` },
       });
       if (!res.ok) return [];
-      const data = await res.json();
+      const data = (await res.json()) as { users?: unknown };
       return Array.isArray(data?.users) ? data.users : [];
     } catch {
       return [];

@@ -121,7 +121,7 @@ async function directFetch(
       method: request.method,
       headers,
       body: hasBody ? request.body : undefined,
-      // @ts-expect-error
+      // @ts-expect-error Node's streaming fetch requires duplex, though the DOM types omit it.
       duplex: 'half',
     });
   } catch {

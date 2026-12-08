@@ -9,7 +9,9 @@ import {
   type PublicClub,
 } from './publicDirectoryData';
 
-async function json(path: string, revalidate = 3600) {
+type PublicDirectoryResponse = { [key: string]: unknown; totalPages?: number; response?: unknown };
+
+async function json(path: string, revalidate = 3600): Promise<PublicDirectoryResponse | null> {
   const response = await fetch(getBackendBaseUrl() + path, {
     next: { revalidate },
     signal: AbortSignal.timeout(12000),
@@ -17,7 +19,7 @@ async function json(path: string, revalidate = 3600) {
   if (response.status === 404) return null;
   if (!response.ok)
     throw new Error('Public directory is temporarily unavailable');
-  return response.json();
+  return (await response.json()) as PublicDirectoryResponse;
 }
 async function collect<T>(
   path: string,
@@ -25,26 +27,28 @@ async function collect<T>(
   normalize: (value: unknown) => T | null
 ): Promise<T[]> {
   const first = await json(path + '?page=1&limit=100');
+  const totalPages = first?.totalPages;
   if (
     !first ||
     !Array.isArray(first[key]) ||
-    !Number.isInteger(first.totalPages) ||
-    first.totalPages < 0 ||
-    first.totalPages > 100
+    typeof totalPages !== 'number' ||
+    !Number.isInteger(totalPages) ||
+    totalPages < 0 ||
+    totalPages > 100
   )
     throw new Error('Invalid public directory response');
-  const pages = [first];
+  const pages: PublicDirectoryResponse[] = [first];
   // Bound concurrency so sitemap regeneration does not burst the backend.
-  for (let page = 2; page <= first.totalPages; page += 3) {
+  for (let page = 2; page <= totalPages; page += 3) {
     const batch = await Promise.all(
       Array.from(
-        { length: Math.min(3, first.totalPages - page + 1) },
+        { length: Math.min(3, totalPages - page + 1) },
         (_, offset) => json(path + '?page=' + (page + offset) + '&limit=100')
       )
     );
     if (batch.some((value) => !value || !Array.isArray(value[key])))
       throw new Error('Incomplete public directory response');
-    pages.push(...batch);
+    pages.push(...batch.filter((value): value is PublicDirectoryResponse => value !== null));
   }
   return pages
     .flatMap((page) => page[key])

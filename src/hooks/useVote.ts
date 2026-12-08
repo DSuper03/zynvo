@@ -7,6 +7,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { track } from '@/lib/analytics';
 
 export type VoteType = 'upvote' | 'downvote' | null;
+type VoteResponse = { upvoteCount?: number; downvoteCount?: number; userVote?: VoteType; msg?: string };
 
 export interface UseVoteOptions {
   postId: string;
@@ -132,7 +133,7 @@ export function useVote({
           }
         );
 
-        const data = await response.json().catch(() => ({}));
+        const data = (await response.json().catch(() => ({}))) as VoteResponse;
 
         if (!response.ok) {
           throw new Error(data.msg || `Failed to ${voteType}`);

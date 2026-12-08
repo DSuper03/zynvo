@@ -140,7 +140,7 @@ export default function ClubAdminPage() {
         headers: { authorization: `Bearer ${token}` },
       });
       if (!res.ok) return [];
-      const data = await res.json();
+      const data = (await res.json()) as { users?: unknown; resp?: unknown };
       return Array.isArray(data?.users) ? data.users : [];
     } catch {
       return [];

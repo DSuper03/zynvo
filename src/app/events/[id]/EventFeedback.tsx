@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react';
 
+type FeedbackResponse = { eligible: boolean; rating: number | null; msg?: string };
+
 export default function EventFeedback({ eventId }: { eventId: string }) {
   const [eligible, setEligible] = useState(false);
   const [rating, setRating] = useState(5);
@@ -17,7 +19,7 @@ export default function EventFeedback({ eventId }: { eventId: string }) {
     fetch(endpoint, { headers: { Authorization: 'Bearer ' + token }, signal: controller.signal })
       .then(async res => {
         if (!res.ok) return;
-        const data = await res.json();
+        const data = (await res.json()) as FeedbackResponse;
         if (controller.signal.aborted) return;
         setEligible(data.eligible);
         setSaved(data.rating);
@@ -36,7 +38,7 @@ export default function EventFeedback({ eventId }: { eventId: string }) {
         headers: { Authorization: 'Bearer ' + localStorage.getItem('token'), 'Content-Type': 'application/json' },
         body: JSON.stringify({ rating }),
       });
-      const data = await res.json();
+      const data = (await res.json()) as FeedbackResponse;
       if (!res.ok) throw new Error(data.msg || 'Could not save your rating.');
       setSaved(data.rating);
     } catch (error) {

@@ -10,6 +10,7 @@ export type DeleteJudgePayload = {
   eventId: string;
   judgeId: string;
 };
+type JudgeMutationResponse = { msg?: string };
 
 async function deleteJudge(payload: DeleteJudgePayload) {
   const { eventId, judgeId } = payload;
@@ -27,7 +28,7 @@ async function deleteJudge(payload: DeleteJudgePayload) {
     throw new Error(message);
   }
 
-  return res.json();
+  return (await res.json()) as JudgeMutationResponse;
 }
 
 export const useDeleteJudge = () => {
