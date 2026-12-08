@@ -51,3 +51,5 @@ zone_name = "zynvosocial.com"
 [vars]
 BACKEND_BASE_URL = "https://zynvo-backend-worker.anirbanghosh060.workers.dev"
 NEXT_PUBLIC_BACKEND_URL = "https://zynvo-backend-worker.anirbanghosh060.workers.dev"
+NEXT_PUBLIC_IMAGEKIT_PUBLIC_KEY = "public_iaaGLfVQn7wIIBa61NFj6rpsRYE="
+NEXT_PUBLIC_IMAGEKIT_URL_ENDPOINT = "https://ik.imagekit.io/lljhk5qgc/"
