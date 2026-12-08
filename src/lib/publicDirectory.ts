@@ -75,10 +75,10 @@ export const getEventAccess = cache(async (id: string) => {
     signal: AbortSignal.timeout(12000),
   });
   if (response.status === 404) {
-    // A scheduled event exists but is hidden until it goes live: its organisers
+    // A draft or scheduled event is hidden until it goes live: its organisers
     // load it client-side with their token, everyone else sees the access gate.
-    const body = (await response.json().catch(() => null)) as { scheduled?: boolean } | null;
-    return { found: Boolean(body?.scheduled), event: null };
+    const body = (await response.json().catch(() => null)) as { scheduled?: boolean; draft?: boolean } | null;
+    return { found: Boolean(body?.scheduled || body?.draft), event: null };
   }
   if (!response.ok) throw new Error('Public directory is temporarily unavailable');
   const data = (await response.json()) as PublicDirectoryResponse;
