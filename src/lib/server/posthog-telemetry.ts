@@ -55,8 +55,8 @@ export function getServerLoggerProvider(): LoggerProvider | null {
   provider = new LoggerProvider({
     resource: resourceFromAttributes({
       'service.name': SERVICE_NAME,
-      'deployment.environment': process.env.VERCEL_ENV || process.env.NODE_ENV || 'development',
-      'service.version': process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) || 'local',
+      'deployment.environment': process.env.APP_ENV || process.env.NODE_ENV || 'development',
+      'service.version': process.env.APP_VERSION?.slice(0, 7) || 'local',
     }),
     processors: [
       new BatchLogRecordProcessor({

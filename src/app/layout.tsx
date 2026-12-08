@@ -2,8 +2,6 @@ import type { Metadata } from 'next';
 import localFont from 'next/font/local';
 import './globals.css';
 import Script from 'next/script';
-import { Analytics } from '@vercel/analytics/next';
-import { SpeedInsights } from '@vercel/speed-insights/next';
 import { Toaster } from '@/components/ui/sonner';
 import MutationProgress from '@/components/MutationProgress';
 import { WarmupProvider } from '@/components/WarmupProvider';
@@ -183,8 +181,6 @@ export default function RootLayout({
               {children}
             </WarmupProvider>
           </QueryProvider>
-          <Analytics />
-          <SpeedInsights />
           <PerformanceMonitor />
           <Toaster />
           <MutationProgress />

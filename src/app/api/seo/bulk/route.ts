@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getAllSeo } from "@/lib/seo/store";
+import { getAllSeoAsync } from "@/lib/seo/store";
 
 /**
  * GET /api/seo/bulk
@@ -8,6 +8,6 @@ import { getAllSeo } from "@/lib/seo/store";
  * admin dashboards, and bulk export.
  */
 export async function GET() {
-  const all = getAllSeo();
+  const all = await getAllSeoAsync();
   return NextResponse.json({ records: all, total: all.length });
 }
