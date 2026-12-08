@@ -2229,8 +2229,11 @@ const CreateEventModal: React.FC<CreateEventModalProps> = ({
                   </div>
 
                   <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-lg px-4 py-3 text-yellow-400 text-sm">
-                    Review all details carefully. Once submitted your event goes
-                    live immediately.
+                    {saveAsDraft
+                      ? 'Your draft will remain private until an organizer publishes it.'
+                      : publishLater
+                        ? 'Your event will remain private until its scheduled publish time.'
+                        : 'Review all details carefully. Once submitted your event goes live immediately.'}
                   </div>
                 </div>
               </div>
