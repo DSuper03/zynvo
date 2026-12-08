@@ -2264,7 +2264,7 @@ const CreateEventModal: React.FC<CreateEventModalProps> = ({
             {step < 4 ? (
               <Button
                 type="button"
-                onClick={nextStep}
+                onClick={(event) => { event.preventDefault(); nextStep(); }}
                 className="px-6 py-2 bg-yellow-500 text-black rounded-lg font-medium hover:bg-yellow-400 transition-colors flex items-center"
               >
                 Zync It
