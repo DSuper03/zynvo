@@ -810,6 +810,14 @@ const CreateEventModal: React.FC<CreateEventModalProps> = ({
               ? `Event scheduled. It goes live ${formatPublishAt(scheduledFor)}.`
               : 'Event created! Start marketing now 🚀'
         );
+        if (createEvent.data?.id) {
+          const eventId = createEvent.data.id;
+          toast('Your event is ready to set up', {
+            description: 'Add speakers and judges, and plan each day with timed sessions.',
+            duration: 15000,
+            action: { label: 'Set up event', onClick: () => { onClose(); router.push(`/events/${eventId}`); } },
+          });
+        }
         // Lists on the events and club pages refetch right away.
         notifyDataChanged('event');
         router.refresh();

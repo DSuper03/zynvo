@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
+import { useQueryClient } from '@tanstack/react-query';
 import axios from 'axios';
 import { ArrowLeft, CalendarRange, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
@@ -40,6 +41,10 @@ const SchedulePage = () => {
   const [isAddingSession, setIsAddingSession] = useState(false);
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const [formData, setFormData] = useState(emptyForm);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [savingEdit, setSavingEdit] = useState(false);
+  const [extraDay, setExtraDay] = useState<number | null>(null);
+  const queryClient = useQueryClient();
 
   const {
     data: schedule = [],
@@ -74,12 +79,12 @@ const SchedulePage = () => {
   }, [eventId, token]);
 
   useEffect(() => {
-    if (schedule.length > 0 && !schedule.some((day) => day.day === activeDay)) {
+    if (schedule.length > 0 && activeDay !== extraDay && !schedule.some((day) => day.day === activeDay)) {
       setActiveDay(schedule[0].day);
     }
-  }, [schedule, activeDay]);
+  }, [schedule, activeDay, extraDay]);
 
-  const handleAddSession = () => {
+  const handleAddSession = async () => {
     if (!formData.time.trim() || !formData.title.trim() || !formData.location.trim()) {
       toast.error('Please fill in required fields');
       return;
@@ -90,6 +95,21 @@ const SchedulePage = () => {
       return;
     }
 
+    if (editingId) {
+      setSavingEdit(true);
+      try {
+        const response = await fetch(`/api/v1/events/schedule/${eventId}/session/${editingId}`, {
+          method: 'PUT', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...formData, speakers: formData.speakers.split(',').map(s => s.trim()).filter(Boolean) }),
+        });
+        if (!response.ok) throw new Error('Unable to update session');
+        await queryClient.invalidateQueries({ queryKey: ['schedule', eventId] });
+        setEditingId(null); setFormData(emptyForm); setIsAddingSession(false);
+        toast.success('Session updated');
+      } catch { toast.error('Unable to update session. Please try again.'); }
+      finally { setSavingEdit(false); }
+      return;
+    }
     addSessionMutation.mutate(
       {
         eventId,
@@ -112,7 +132,10 @@ const SchedulePage = () => {
     );
   };
 
-  const currentDaySchedule = schedule.find((day) => day.day === activeDay);
+  const visibleDays = extraDay && !schedule.some(day => day.day === extraDay)
+    ? [...schedule, { id: `new-${extraDay}`, day: extraDay, name: `Day ${extraDay}`, date: '', sessions: [] }]
+    : schedule;
+  const currentDaySchedule = visibleDays.find((day) => day.day === activeDay);
   const currentSessions = currentDaySchedule?.sessions ?? [];
   const { dayCount, totalSessions } = getScheduleStats(schedule);
   const activeDayLabel =
@@ -159,10 +182,14 @@ const SchedulePage = () => {
       {schedule.length > 0 && (
         <div className="rounded-2xl border border-gray-800 bg-[#0B0B0B] p-6">
           <ScheduleDayPicker
-            days={schedule}
+            days={visibleDays}
             activeDay={activeDay}
             onDayChange={setActiveDay}
           />
+          {isFounder && <button type="button" className="mt-4 text-sm text-yellow-300 underline" onClick={() => {
+            const next = Math.max(0, ...visibleDays.map(day => day.day)) + 1;
+            setExtraDay(next); setActiveDay(next); setEditingId(null); setFormData(emptyForm);
+          }}>Add another day</button>}
         </div>
       )}
 
@@ -198,6 +225,11 @@ const SchedulePage = () => {
                 )
               }
               onCancelDelete={() => setPendingDeleteId(null)}
+              onEdit={(session) => {
+                setEditingId(session.id);
+                setFormData({ ...session, speakers: session.speakers.join(', ') });
+                setIsAddingSession(true);
+              }}
             />
           ) : (
             <ScheduleEmptyState
@@ -212,12 +244,14 @@ const SchedulePage = () => {
         {isFounder && (
           <AddSessionPanel
             isOpen={isAddingSession}
-            isSubmitting={addSessionMutation.isPending}
+            isSubmitting={addSessionMutation.isPending || savingEdit}
+            isEditing={!!editingId}
             formData={formData}
             activeDayLabel={activeDayLabel}
             onOpen={() => setIsAddingSession(true)}
             onClose={() => {
               setIsAddingSession(false);
+              setEditingId(null);
               setFormData(emptyForm);
             }}
             onChange={setFormData}
