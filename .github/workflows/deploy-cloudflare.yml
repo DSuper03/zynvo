@@ -25,12 +25,17 @@ jobs:
       NEXT_PUBLIC_BACKEND_URL: https://zynvo-backend-worker.anirbanghosh060.workers.dev
       NEXT_PUBLIC_APP_URL: https://zynvosocial.com
       NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY }}
+      NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN: ${{ secrets.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN }}
+      NEXT_PUBLIC_POSTHOG_HOST: ${{ secrets.NEXT_PUBLIC_POSTHOG_HOST }}
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
     steps:
       - name: Check deployment credentials
         run: |
           test -n "$CLOUDFLARE_API_TOKEN" || { echo "Missing GitHub secret CLOUDFLARE_API_TOKEN"; exit 1; }
           test -n "$NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY" || { echo "Missing GitHub secret NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY"; exit 1; }
+          if [ -z "$NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN" ]; then
+            echo "WARNING: GitHub secret NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN is not set; PostHog analytics will stay disabled in this build (NEXT_PUBLIC_* is embedded at build time)."
+          fi
 
       - uses: actions/checkout@v4
 

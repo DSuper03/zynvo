@@ -14,6 +14,7 @@ The GitHub Actions workflow deploys the Worker after each push to `main`. Before
 
 - `CLOUDFLARE_API_TOKEN` with permission to deploy Workers for this account.
 - `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` for the production Clerk instance; it is embedded in the build.
+- `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` (the `phc_…` project token). Without it the build silently ships with PostHog disabled, because `NEXT_PUBLIC_*` values are embedded at build time. `NEXT_PUBLIC_POSTHOG_HOST` is optional.
 
 The workflow runs the TypeScript check, builds the Worker, deploys using `wrangler.toml`, then checks `/`, `/events`, and `/api/health`. A failed upload leaves the current deployment serving traffic. If a successful upload fails its health checks, the workflow rolls back to the preceding Worker version. Cloudflare retains recent versions for rollback; keep the Worker bindings and namespaces used by those versions in place.
 
