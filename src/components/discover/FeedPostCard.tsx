@@ -53,11 +53,11 @@ export function FeedPostCard({
           onOpenPost();
         }
       }}
-      className="group relative overflow-hidden rounded-2xl border border-zinc-800 bg-[#111113] transition-colors duration-150 hover:border-zinc-600 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-500/50 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+      className="group relative overflow-hidden app-card transition-colors duration-150 hover:border-app-border-strong cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-500/50 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
     >
       {/* Header */}
-      <div className="flex items-start gap-3 border-b border-gray-800/70 px-4 pt-4 pb-3 sm:px-5 sm:pt-5">
-        <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-full ring-1 ring-gray-700/80">
+      <div className="flex items-start gap-3 border-b border-app-border px-4 pt-4 pb-3 sm:px-5 sm:pt-5">
+        <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-full ring-1 ring-app-border">
           {post.author.profileAvatar ? (
             <Image
               src={post.author.profileAvatar}
@@ -67,8 +67,8 @@ export function FeedPostCard({
               className="h-full w-full object-cover"
             />
           ) : (
-            <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-yellow-500 to-amber-500">
-              <User className="h-5 w-5 text-black" aria-hidden />
+            <div className="flex h-full w-full items-center justify-center bg-app-raised">
+              <User className="h-5 w-5 text-zinc-400" aria-hidden />
             </div>
           )}
         </div>
@@ -78,16 +78,16 @@ export function FeedPostCard({
               {post.author.name || 'Anonymous'}
             </span>
             {!post.published && (
-              <span className="shrink-0 rounded-full bg-gray-700/80 px-2 py-0.5 text-[11px] font-medium text-gray-300">
+              <span className="shrink-0 rounded-md bg-app-raised px-1.5 py-0.5 text-[11px] font-medium text-zinc-400">
                 Draft
               </span>
             )}
           </div>
-          <div className="mt-0.5 flex items-center gap-1.5 text-xs text-gray-500">
+          <div className="mt-0.5 flex items-center gap-1.5 text-xs text-zinc-500">
             <Calendar className="h-3 w-3 shrink-0" aria-hidden />
             <span>{timeLabel}</span>
             {post.createdAt !== post.updatedAt && (
-              <span className="text-gray-600">· Edited</span>
+              <span className="text-zinc-600">· Edited</span>
             )}
           </div>
         </div>
@@ -98,7 +98,7 @@ export function FeedPostCard({
         <h2 className="text-lg font-semibold leading-snug tracking-tight text-white sm:text-xl">
           {post.title}
         </h2>
-        <div className="mt-2 text-sm leading-relaxed text-gray-300 sm:text-[15px]">
+        <div className="mt-2 text-sm leading-relaxed text-zinc-300 sm:text-[15px]">
           <TextWithLinks text={visible} />
           {needsTruncate && (
             <button
@@ -116,7 +116,7 @@ export function FeedPostCard({
 
         {post.image && (
           <div
-            className="relative mt-4 w-full max-w-2xl overflow-hidden rounded-lg border border-gray-800/80 bg-gray-900/50"
+            className="relative mt-4 w-full max-w-2xl overflow-hidden rounded-lg border border-app-border bg-app-raised"
             onClick={(e) => e.stopPropagation()}
           >
             <button
@@ -141,13 +141,13 @@ export function FeedPostCard({
 
         <div className="mt-4 flex flex-wrap gap-2">
           {post.collegeName && (
-            <span className="inline-flex items-center gap-1.5 rounded-md border border-blue-500/20 bg-blue-500/10 px-2.5 py-1 text-xs font-medium text-blue-200">
+            <span className="inline-flex items-center gap-1.5 rounded-md border border-app-border bg-app-raised px-2.5 py-1 text-xs font-medium text-zinc-300">
               <Building className="h-3.5 w-3.5 shrink-0 opacity-80" />
               {post.collegeName}
             </span>
           )}
           {post.clubName && (
-            <span className="inline-flex items-center gap-1.5 rounded-md border border-purple-500/20 bg-purple-500/10 px-2.5 py-1 text-xs font-medium text-purple-200">
+            <span className="inline-flex items-center gap-1.5 rounded-md border border-app-border bg-app-raised px-2.5 py-1 text-xs font-medium text-zinc-300">
               <Users className="h-3.5 w-3.5 shrink-0 opacity-80" />
               {post.clubName}
             </span>
@@ -156,7 +156,7 @@ export function FeedPostCard({
       </div>
 
       {/* Footer */}
-      <footer className="flex items-center justify-between gap-3 border-t border-gray-800/80 bg-black/25 px-4 py-3 sm:px-5">
+      <footer className="flex items-center justify-between gap-3 border-t border-app-border px-4 py-3 sm:px-5">
         <div
           className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4"
           onClick={(e) => e.stopPropagation()}
@@ -171,7 +171,7 @@ export function FeedPostCard({
             type="button"
             variant="ghost"
             size="sm"
-            className="h-10 shrink-0 gap-1.5 text-gray-400 hover:bg-gray-800/80 hover:text-yellow-400"
+            className="h-10 shrink-0 gap-1.5 text-zinc-400 hover:bg-app-raised hover:text-zinc-100"
             onClick={onShare}
           >
             <Share className="h-4 w-4" />

@@ -1092,7 +1092,7 @@ const Eventid = () => {
 
   if (loadError) {
     return (
-      <div className="min-h-screen bg-black text-white flex flex-col items-center justify-center px-4 py-12">
+      <div className="text-white flex min-h-[60vh] flex-col items-center justify-center py-12">
         <ErrorState
           title="Unable to load event"
           message={loadError}
@@ -1144,18 +1144,18 @@ const Eventid = () => {
       {/* Back Button */}
       <Link
         href="/events"
-        className="inline-flex items-center gap-2 text-gray-400 hover:text-yellow-400 transition-colors mb-6"
+        className="mb-5 mt-3 inline-flex items-center gap-1.5 text-sm text-zinc-400 transition-colors hover:text-zinc-100"
       >
         <ArrowLeft className="w-4 h-4" />
         <span>Back to Events</span>
       </Link>
 
       {/* Hero — framed panel for clearer hierarchy on dark bg */}
-      <section className="mb-8 pb-8 border-b border-gray-800">
-        <div className="rounded-2xl border border-yellow-500/25 bg-[#0B0B0B] shadow-lg shadow-black/20 overflow-hidden">
+      <section className="mb-8">
+        <div className="app-card overflow-hidden">
           {/* Poster — adapts to orientation: portraits centered at natural width, landscapes fill full width */}
           {data.posterUrl && (
-            <div className={`w-full bg-gray-950 flex items-center justify-center ${posterOrientation === 'landscape' ? '' : 'py-4'}`}>
+            <div className={`w-full bg-app-bg flex items-center justify-center border-b border-app-border ${posterOrientation === 'landscape' ? '' : 'py-4'}`}>
               <img
                 src={asWebp(data.posterUrl)}
                 alt={`${data.EventName || 'Event'} poster`}
@@ -1176,10 +1176,7 @@ const Eventid = () => {
             {/* Event Info */}
             <div className="space-y-4">
               <div>
-                <p className="text-yellow-400 text-xs uppercase tracking-wider mb-2">
-                  Event
-                </p>
-                <h1 className="text-3xl md:text-4xl lg:text-[2.75rem] font-bold text-white leading-[1.15] tracking-tight">
+                <h1 className="text-[1.75rem] font-semibold leading-tight tracking-tight text-zinc-50 md:text-4xl">
                   {data.EventName || 'Event Title'}
                 </h1>
                 {cancelled && <p role="status" className="mt-3 text-sm font-semibold text-red-300">This event was cancelled.</p>}
@@ -1188,31 +1185,32 @@ const Eventid = () => {
 
               {/* Event Meta Chips */}
               <div className="flex flex-wrap gap-2 md:gap-3 text-xs md:text-sm mt-2">
-                <div className="inline-flex items-center gap-2 rounded-md border border-gray-800 bg-gray-900/80 px-3 py-1.5 text-gray-200">
-                  <CalendarIcon className="w-3 h-3 md:w-4 md:h-4 text-yellow-400 shrink-0" />
+                <div className="inline-flex items-center gap-2 rounded-md border border-app-border bg-app-raised px-3 py-1.5 text-zinc-200">
+                  <CalendarIcon className="w-3 h-3 md:w-4 md:h-4 text-zinc-500 shrink-0" />
                   <span>{formatDateRange(data.startDate, data.endDate)}</span>
                 </div>
-                {displayLocation && (
-                  <div className="inline-flex items-center gap-2 rounded-md border border-gray-800 bg-gray-900/80 px-3 py-1.5 text-gray-200 max-w-full min-w-0">
-                    <MapPin className="w-3 h-3 md:w-4 md:h-4 text-yellow-400 shrink-0" />
+                {displayLocation &&
+                  !(isOnline && displayLocation.trim().toLowerCase() === 'online') && (
+                  <div className="inline-flex items-center gap-2 rounded-md border border-app-border bg-app-raised px-3 py-1.5 text-zinc-200 max-w-full min-w-0">
+                    <MapPin className="w-3 h-3 md:w-4 md:h-4 text-zinc-500 shrink-0" />
                     <span className="truncate">{displayLocation}</span>
                   </div>
                 )}
-                <div className="inline-flex items-center gap-2 rounded-md border border-gray-800 bg-gray-900/80 px-3 py-1.5 text-gray-200">
+                <div className="inline-flex items-center gap-2 rounded-md border border-app-border bg-app-raised px-3 py-1.5 text-zinc-200">
                   {isOnline ? (
-                    <Globe className="w-3 h-3 md:w-4 md:h-4 text-yellow-400" />
+                    <Globe className="w-3 h-3 md:w-4 md:h-4 text-zinc-500" />
                   ) : (
-                    <Square className="w-3 h-3 md:w-4 md:h-4 text-yellow-400" />
+                    <Square className="w-3 h-3 md:w-4 md:h-4 text-zinc-500" />
                   )}
                   <span>
                     {isOnline ? 'Online' : data.EventMode || 'Mode TBA'}
                   </span>
                 </div>
                 <div
-                  className={`inline-flex items-center gap-2 rounded-full px-3 py-1 border text-xs md:text-sm ${
+                  className={`inline-flex items-center gap-2 rounded-md px-3 py-1.5 border text-xs md:text-sm ${
                     registrationState === 'open'
-                      ? 'border-yellow-500/30 bg-yellow-500/10 text-yellow-300'
-                      : 'border-red-700 bg-red-50 text-red-700'
+                      ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
+                      : 'border-red-500/30 bg-red-500/10 text-red-300'
                   }`}
                 >
                   {registrationState === 'open' && (
@@ -1233,7 +1231,7 @@ const Eventid = () => {
                       Payment Required
                     </span>
                   </div>
-                  <p className="text-sm text-gray-300">
+                  <p className="text-sm text-zinc-300">
                     This is a paid event. After clicking register, you'll need
                     to scan the QR code and upload your payment screenshot.
                   </p>
@@ -1254,7 +1252,7 @@ const Eventid = () => {
                       </p>
                       {!isUserAttendingEvent() && !isFounder ? (
                         <>
-                          <p className="text-sm text-gray-300 leading-relaxed">
+                          <p className="text-sm text-zinc-300 leading-relaxed">
                             Filling out the form / details on this Event Website
                             is{' '}
                             <span className="text-amber-200 font-medium">
@@ -1264,7 +1262,7 @@ const Eventid = () => {
                             then click Register on Zynvo. After that, join the
                             WhatsApp group.
                           </p>
-                          <ol className="list-decimal list-inside text-xs text-gray-400 space-y-1">
+                          <ol className="list-decimal list-inside text-xs text-zinc-400 space-y-1">
                             <li>
                               Open the Event Website and fill what’s required
                             </li>
@@ -1275,7 +1273,7 @@ const Eventid = () => {
                           </ol>
                         </>
                       ) : (
-                        <p className="text-sm text-gray-300 leading-relaxed">
+                        <p className="text-sm text-zinc-300 leading-relaxed">
                           Visit the official event website for more information.
                         </p>
                       )}
@@ -1298,9 +1296,9 @@ const Eventid = () => {
                         onChange={(e) =>
                           setHasConfirmedExternalForm(e.target.checked)
                         }
-                        className="mt-1 h-4 w-4 rounded border-gray-600 bg-gray-800 text-yellow-500 focus:ring-yellow-500"
+                        className="mt-1 h-4 w-4 rounded border-gray-600 bg-app-raised text-yellow-500 focus:ring-yellow-500"
                       />
-                      <span className="text-sm text-gray-200">
+                      <span className="text-sm text-zinc-200">
                         I have filled out the form on the Event Website above
                       </span>
                     </label>
@@ -1387,7 +1385,7 @@ const Eventid = () => {
                           isRegistering ||
                           isRegistrationDisabled ||
                           (!!data.eventWebsite && !hasConfirmedExternalForm && !isFounder)
-                            ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                            ? 'bg-gray-300 text-zinc-500 cursor-not-allowed'
                             : 'bg-amber-900 hover:bg-amber-950 text-yellow-200'
                         }`}
                       >
@@ -1404,7 +1402,7 @@ const Eventid = () => {
                                 : 'Register Now'}
                       </Button>
                       {data.maxParticipants && (
-                        <div className="flex items-center gap-2 text-sm text-gray-300 bg-gray-900/60 px-4 py-2 border border-gray-800 rounded-lg">
+                        <div className="flex items-center gap-2 text-sm text-zinc-300 bg-app-surface/60 px-4 py-2 border border-app-border rounded-lg">
                           <span className="font-semibold text-yellow-400">
                             Capacity:
                           </span>
@@ -1420,17 +1418,17 @@ const Eventid = () => {
                         </p>
                       )}
                       {/* {isCollegeRestricted && data.university && (
-                          // <p className="text-sm text-gray-300 max-w-xl">
+                          // <p className="text-sm text-zinc-300 max-w-xl">
                           //   Organizer college:{' '}
                           //   <span className="text-yellow-300">{data.university}</span>
-                          //   <span className="text-gray-400">
+                          //   <span className="text-zinc-400">
                           //     {' '}
                           //     · Limited to students of this college
                           //   </span>
                           // </p>
                         )} */}
                       {isCollegeNameMissing && (
-                        <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-gray-300">
+                        <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-zinc-300">
                           <span>
                             Tap Register to add your college in the prompt, or
                             update your profile first.
@@ -1465,32 +1463,32 @@ const Eventid = () => {
                   href={googleCalendarHref}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2.5 bg-gray-900 border border-gray-800 hover:border-yellow-400/50 text-white transition-colors w-full sm:w-auto"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2.5 bg-app-surface border border-app-border hover:border-yellow-400/50 text-white transition-colors w-full sm:w-auto"
                 >
                   <CalendarIcon className="w-4 h-4" />
                   <span>Add to Calendar</span>
                 </a>
               </div>
 
-              <div className="max-w-2xl rounded-xl border border-yellow-500/40 bg-yellow-500/10 p-4">
-                <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-yellow-300">
-                  <Share2 className="h-3.5 w-3.5" />
-                  Event Invite Link
+              <div className="app-card max-w-2xl p-3.5">
+                <div className="mb-2 flex items-center gap-2 text-xs font-medium text-zinc-300">
+                  <Share2 className="h-3.5 w-3.5 text-zinc-500" />
+                  Invite link
                 </div>
-                <div className="flex overflow-hidden rounded-lg border border-yellow-500/30 bg-black/30">
+                <div className="flex overflow-hidden rounded-lg border border-app-border bg-app-bg">
                   <input
                     ref={inviteLinkInputRef}
                     readOnly
                     value={eventInviteFullUrl}
                     onClick={(e) => e.currentTarget.select()}
                     onFocus={(e) => e.currentTarget.select()}
-                    className="min-w-0 flex-1 bg-transparent px-3 py-2 text-xs text-gray-200 outline-none"
+                    className="min-w-0 flex-1 bg-transparent px-3 py-2 text-xs text-zinc-200 outline-none"
                     aria-label="Event invite link"
                   />
                   <button
                     type="button"
                     onClick={handleCopyInviteLink}
-                    className="inline-flex cursor-pointer items-center justify-center gap-1.5 bg-yellow-500 px-3 py-2 text-xs font-semibold text-black transition-colors hover:bg-yellow-400"
+                    className="inline-flex cursor-pointer items-center justify-center gap-1.5 border-l border-app-border bg-app-raised px-3 py-2 text-xs font-medium text-zinc-100 transition-colors hover:bg-zinc-800"
                     title="Copy event invite link"
                   >
                     {copiedInviteLink ? (
@@ -1502,11 +1500,11 @@ const Eventid = () => {
                   </button>
                 </div>
                 {copiedInviteLink ? (
-                  <p className="mt-2 text-xs text-green-300">
+                  <p className="mt-2 text-xs text-emerald-300">
                     Invite link copied to clipboard.
                   </p>
                 ) : (
-                  <p className="mt-2 text-xs text-yellow-100/70">
+                  <p className="mt-2 text-xs text-zinc-500">
                     Anyone with this link can view the event and sign in to register.
                   </p>
                 )}
@@ -1553,7 +1551,7 @@ const Eventid = () => {
 
               {/* WhatsApp — hero left column, aligned with poster row */}
               {!cancelled && data.whatsappLink && isUserAttendingEvent() && ['approved', 'confirmed'].includes(myRegistration.approvalStatus || registrationStatus) && (
-                <div className="mt-4 p-4 bg-gray-900/80 border border-gray-800 rounded-lg">
+                <div className="mt-4 p-4 bg-app-raised border border-app-border rounded-lg">
                   <div className="flex items-start gap-3">
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
@@ -1566,7 +1564,7 @@ const Eventid = () => {
                       <h3 className="font-semibold text-white text-sm mb-1">
                         Join the WhatsApp group
                       </h3>
-                      <p className="text-gray-300 text-sm mb-3">
+                      <p className="text-zinc-300 text-sm mb-3">
                         Stay updated and connect with other participants.
                       </p>
                       <a
@@ -1598,8 +1596,8 @@ const Eventid = () => {
       </section>
 
       {/* Tabs Navigation */}
-      <div className="mb-6">
-        <div className="flex gap-1 overflow-x-auto rounded-2xl border border-zinc-800 bg-[#111113] p-1 scrollbar-thin">
+      <div className="sticky top-0 z-30 -mx-4 mb-6 border-b border-app-border bg-app-bg/90 px-4 py-3 backdrop-blur-md sm:-mx-6 sm:px-6 md:-mx-8 md:px-8">
+        <div role="tablist" aria-label="Event sections" className="app-tabs max-w-full overflow-x-auto scrollbar-hide">
           {(
             [
               { id: 'overview', label: 'Overview' },
@@ -1612,12 +1610,11 @@ const Eventid = () => {
           ).map((t) => (
             <button
               key={t.id}
+              type="button"
+              role="tab"
+              aria-selected={activeTab === t.id}
               onClick={() => setActiveTab(t.id)}
-              className={`shrink-0 rounded-xl px-4 py-3 text-sm font-medium transition-colors duration-150 ${
-                activeTab === t.id
-                  ? 'bg-yellow-400 text-black'
-                  : 'text-zinc-400 hover:bg-zinc-800 hover:text-white'
-              }`}
+              className="app-tab shrink-0"
             >
               {t.label}
             </button>
@@ -1654,15 +1651,15 @@ const Eventid = () => {
             </aside>
           )}
           {activeTab === 'overview' && (
-            <div className="rounded-2xl bg-[#111113] border border-zinc-800 p-5 sm:p-6">
+            <div className="app-card p-5 sm:p-6">
               <h2 className="text-xl font-bold text-yellow-400 mb-4">
                 About This Event
               </h2>
               <RichDescription
                 text={data.description}
-                className="mb-6 text-gray-300"
+                className="mb-6 text-zinc-300"
                 empty={
-                  <p className="mb-6 text-gray-300 leading-relaxed">
+                  <p className="mb-6 text-zinc-300 leading-relaxed">
                     Event description will be available soon...
                   </p>
                 }
@@ -1675,35 +1672,35 @@ const Eventid = () => {
                   <h3 className="font-semibold text-white">
                     {eventTeamSize > 1 ? 'Who would you team up with?' : 'Meet someone before you go'}
                   </h3>
-                  <p className="mt-1 text-sm text-gray-300">
+                  <p className="mt-1 text-sm text-zinc-300">
                     Explore student profiles and find a shared interest to start a conversation.
                   </p>
                   <button
                     type="button"
                     aria-haspopup="dialog"
                     onClick={() => eventPreviewRef.current?.showModal()}
-                    className="mt-3 rounded-full bg-yellow-400 px-4 py-2 text-sm font-semibold text-black hover:bg-yellow-300"
+                    className="app-btn-primary mt-3"
                   >
                     Find someone to go with
                   </button>
                   <dialog
                     ref={eventPreviewRef}
                     aria-labelledby="event-preview-title"
-                    className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-yellow-400/20 bg-neutral-950 p-6 text-white backdrop:bg-black/75"
+                    className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-yellow-400/20 bg-app-surface p-6 text-white backdrop:bg-black/75"
                   >
                     <h3 id="event-preview-title" className="text-xl font-semibold">Find someone to go with</h3>
-                    <p className="mt-3 text-xs text-gray-400">Fictional profile example</p>
-                    <p className="mt-1 text-sm text-gray-200">Nisha wants to try a campus event for the first time. She would go if someone else was new too.</p>
-                    <p className="mt-3 text-sm text-gray-300">Explore student profiles and find a shared interest to start a conversation.</p>
+                    <p className="mt-3 text-xs text-zinc-400">Fictional profile example</p>
+                    <p className="mt-1 text-sm text-zinc-200">Nisha wants to try a campus event for the first time. She would go if someone else was new too.</p>
+                    <p className="mt-3 text-sm text-zinc-300">Explore student profiles and find a shared interest to start a conversation.</p>
                     <a
                       data-app-download="event_overview"
                       href={PLAY_STORE_URL + '&referrer=' + encodeURIComponent('utm_source=zynvo_web&utm_medium=event_overview&utm_campaign=campus_discovery')}
-                      className="mt-3 inline-block rounded-full bg-yellow-400 px-4 py-2 text-sm font-semibold text-black hover:bg-yellow-300"
+                      className="app-btn-primary mt-3"
                     >
                       Get Zynvo on Google Play
                     </a>
                     <form method="dialog" className="mt-3">
-                      <button className="rounded-full border border-white/20 px-4 py-2 text-sm font-semibold hover:bg-white/10">
+                      <button className="app-btn-secondary">
                         Back to event
                       </button>
                     </form>
@@ -1722,7 +1719,7 @@ const Eventid = () => {
 
                     {/* Payment Amount */}
                     <div className="bg-yellow-900/20 p-3 rounded border border-yellow-500/20">
-                      <p className="text-xs text-gray-400 uppercase tracking-wide mb-1">
+                      <p className="text-xs text-zinc-400 uppercase tracking-wide mb-1">
                         Payment Amount
                       </p>
                       <p className="text-2xl font-bold text-yellow-400">
@@ -1733,7 +1730,7 @@ const Eventid = () => {
                     {/* QR Code Display */}
                     {data.paymentQRCode ? (
                       <div className="space-y-2">
-                        <p className="text-sm text-gray-300">Payment QR Code</p>
+                        <p className="text-sm text-zinc-300">Payment QR Code</p>
                         <div className="bg-white p-3 rounded-lg inline-block">
                           <img
                             src={data.paymentQRCode}
@@ -1752,8 +1749,8 @@ const Eventid = () => {
                         </a>
                       </div>
                     ) : (
-                      <div className="bg-gray-900/70 p-4 rounded border border-dashed border-gray-700 text-center">
-                        <p className="text-gray-300 text-sm">
+                      <div className="bg-app-surface/70 p-4 rounded border border-dashed border-app-border-strong text-center">
+                        <p className="text-zinc-300 text-sm">
                           QR Code not available
                         </p>
                       </div>
@@ -1763,21 +1760,21 @@ const Eventid = () => {
               )}
 
               {/* Details Grid */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-gray-800">
-                <div className="rounded-lg border border-gray-800 bg-gray-900/70 p-4 space-y-1">
-                  <p className="text-xs text-gray-400 uppercase tracking-wide">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-app-border">
+                <div className="rounded-lg border border-app-border bg-app-surface/70 p-4 space-y-1">
+                  <p className="text-xs text-zinc-400 uppercase tracking-wide">
                     Location
                   </p>
                   <p className="text-white">{displayLocation || 'TBD'}</p>
                 </div>
-                <div className="rounded-lg border border-gray-800 bg-gray-900/70 p-4 space-y-1">
-                  <p className="text-xs text-gray-400 uppercase tracking-wide">
+                <div className="rounded-lg border border-app-border bg-app-surface/70 p-4 space-y-1">
+                  <p className="text-xs text-zinc-400 uppercase tracking-wide">
                     Mode
                   </p>
                   <p className="text-white">{data.EventMode || 'TBD'}</p>
                 </div>
-                <div className="rounded-lg border border-gray-800 bg-gray-900/70 p-4 space-y-1">
-                  <p className="text-xs text-gray-400 uppercase tracking-wide">
+                <div className="rounded-lg border border-app-border bg-app-surface/70 p-4 space-y-1">
+                  <p className="text-xs text-zinc-400 uppercase tracking-wide">
                     Start Date
                   </p>
                   <p className="text-white">
@@ -1786,8 +1783,8 @@ const Eventid = () => {
                       : 'TBD'}
                   </p>
                 </div>
-                <div className="rounded-lg border border-gray-800 bg-gray-900/70 p-4 space-y-1">
-                  <p className="text-xs text-gray-400 uppercase tracking-wide">
+                <div className="rounded-lg border border-app-border bg-app-surface/70 p-4 space-y-1">
+                  <p className="text-xs text-zinc-400 uppercase tracking-wide">
                     End Date
                   </p>
                   <p className="text-white">
@@ -1807,7 +1804,7 @@ const Eventid = () => {
                       Prizes & Highlights
                     </h3>
                   </div>
-                  <div className="text-sm text-gray-200 whitespace-pre-line leading-relaxed">
+                  <div className="text-sm text-zinc-200 whitespace-pre-line leading-relaxed">
                     {data.prizes}
                   </div>
                 </div>
@@ -1815,38 +1812,38 @@ const Eventid = () => {
 
               {/* Why you should join */}
               <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="rounded-lg border border-gray-800 bg-gray-900/70 p-4 space-y-2">
-                  <div className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-yellow-500/10 text-yellow-400">
+                <div className="rounded-lg border border-app-border bg-app-surface/70 p-4 space-y-2">
+                  <div className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-app-border bg-app-raised text-zinc-300">
                     <Trophy className="w-4 h-4" />
                   </div>
                   <h3 className="text-sm font-semibold text-white">
                     Compete & Win
                   </h3>
-                  <p className="text-xs text-gray-300 leading-relaxed">
+                  <p className="text-xs text-zinc-300 leading-relaxed">
                     Show off your skills, build your portfolio and take a shot
                     at exclusive campus-level prizes.
                   </p>
                 </div>
-                <div className="rounded-lg border border-gray-800 bg-gray-900/70 p-4 space-y-2">
-                  <div className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-yellow-500/10 text-yellow-400">
+                <div className="rounded-lg border border-app-border bg-app-surface/70 p-4 space-y-2">
+                  <div className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-app-border bg-app-raised text-zinc-300">
                     <Users className="w-4 h-4" />
                   </div>
                   <h3 className="text-sm font-semibold text-white">
                     Meet Smart People
                   </h3>
-                  <p className="text-xs text-gray-300 leading-relaxed">
+                  <p className="text-xs text-zinc-300 leading-relaxed">
                     Connect with organisers, speakers and participants from
                     across your campus network.
                   </p>
                 </div>
-                <div className="rounded-lg border border-gray-800 bg-gray-900/70 p-4 space-y-2">
-                  <div className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-yellow-500/10 text-yellow-400">
+                <div className="rounded-lg border border-app-border bg-app-surface/70 p-4 space-y-2">
+                  <div className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-app-border bg-app-raised text-zinc-300">
                     <AlarmClock className="w-4 h-4" />
                   </div>
                   <h3 className="text-sm font-semibold text-white">
                     Make Memories
                   </h3>
-                  <p className="text-xs text-gray-300 leading-relaxed">
+                  <p className="text-xs text-zinc-300 leading-relaxed">
                     Turn a normal week into something memorable with matches,
                     photos and late-night prep with your friends.
                   </p>
@@ -1858,7 +1855,7 @@ const Eventid = () => {
           {activeTab === 'speakers' && (
             <div className="space-y-6">
               {/* Speakers Section */}
-              <div className="rounded-2xl bg-[#111113] border border-zinc-800 p-6 space-y-4">
+              <div className="app-card p-6 space-y-4">
                 <div className="flex items-center justify-between">
                   <h2 className="text-xl font-bold text-yellow-400">
                     Speakers
@@ -1875,10 +1872,10 @@ const Eventid = () => {
                 </div>
 
                 {isSpeakersLoading ? (
-                  <p className="text-gray-400">Loading speakers...</p>
+                  <p className="text-zinc-400">Loading speakers...</p>
                 ) : speakers.length === 0 ? (
                   <div className="text-center py-8">
-                    <p className="text-gray-400 mb-4">
+                    <p className="text-zinc-400 mb-4">
                       Speakers will be revealed closer to the event.
                     </p>
                     {isFounder && (
@@ -1896,9 +1893,9 @@ const Eventid = () => {
                     {speakers.map((speaker) => (
                       <div
                         key={speaker.id}
-                        className="bg-black border border-yellow-500/20 rounded-lg p-4 flex gap-3"
+                        className="app-card p-4 flex gap-3"
                       >
-                        <div className="relative w-14 h-14 rounded-lg overflow-hidden bg-gray-800 flex-shrink-0">
+                        <div className="relative w-14 h-14 rounded-lg overflow-hidden bg-app-raised flex-shrink-0">
                           <Image
                             src={asWebp(
                               speaker.profilePic ||
@@ -1914,7 +1911,7 @@ const Eventid = () => {
                           <h3 className="text-sm font-semibold text-white truncate">
                             {speaker.name}
                           </h3>
-                          <p className="mt-1 text-xs text-gray-300 line-clamp-2">
+                          <p className="mt-1 text-xs text-zinc-300 line-clamp-2">
                             {speaker.about}
                           </p>
                         </div>
@@ -1925,7 +1922,7 @@ const Eventid = () => {
               </div>
 
               {/* Judges Section */}
-              <div className="rounded-2xl bg-[#111113] border border-zinc-800 p-6 space-y-4">
+              <div className="app-card p-6 space-y-4">
                 <div className="flex items-center justify-between">
                   <h2 className="text-xl font-bold text-yellow-400">Judges</h2>
                   {isFounder && (
@@ -1940,10 +1937,10 @@ const Eventid = () => {
                 </div>
 
                 {isJudgesLoading ? (
-                  <p className="text-gray-400">Loading judges...</p>
+                  <p className="text-zinc-400">Loading judges...</p>
                 ) : judges.length === 0 ? (
                   <div className="text-center py-8">
-                    <p className="text-gray-400 mb-4">
+                    <p className="text-zinc-400 mb-4">
                       Judges will be revealed closer to the event.
                     </p>
                     {isFounder && (
@@ -1961,7 +1958,7 @@ const Eventid = () => {
                     {judges.map((judge) => (
                       <div
                         key={judge.id}
-                        className="group bg-black border border-yellow-500/20 rounded-lg p-4 flex gap-3 relative"
+                        className="group app-card p-4 flex gap-3 relative"
                       >
                         <div className="w-14 h-14 rounded-lg bg-gradient-to-br from-yellow-400/20 to-yellow-600/20 border border-yellow-500/30 flex items-center justify-center flex-shrink-0 text-yellow-400 font-bold text-lg shadow-inner shadow-yellow-500/10">
                           {(judge.name || '')
@@ -1979,7 +1976,7 @@ const Eventid = () => {
                           <p className="text-xs text-yellow-400 truncate">
                             {judge.achievement}
                           </p>
-                          <p className="mt-1 text-xs text-gray-300 line-clamp-2">
+                          <p className="mt-1 text-xs text-zinc-300 line-clamp-2">
                             {judge.description}
                           </p>
                         </div>
@@ -1994,7 +1991,7 @@ const Eventid = () => {
                                   achievement: judge.achievement,
                                 })
                               }
-                              className="p-1.5 rounded-lg text-gray-400 hover:text-yellow-400 hover:bg-yellow-400/10 transition-colors"
+                              className="p-1.5 rounded-lg text-zinc-400 hover:text-yellow-400 hover:bg-yellow-400/10 transition-colors"
                               title="Edit judge"
                             >
                               <Pencil className="w-3.5 h-3.5" />
@@ -2007,7 +2004,7 @@ const Eventid = () => {
                                 })
                               }
                               disabled={deleteJudgeMutation.isPending}
-                              className="p-1.5 rounded-lg text-gray-400 hover:text-red-400 hover:bg-red-400/10 transition-colors disabled:opacity-50"
+                              className="p-1.5 rounded-lg text-zinc-400 hover:text-red-400 hover:bg-red-400/10 transition-colors disabled:opacity-50"
                               title="Remove judge"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -2023,13 +2020,13 @@ const Eventid = () => {
           )}
 
           {activeTab === 'schedule' && (
-            <div className="rounded-2xl bg-[#111113] border border-zinc-800 p-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 border-b border-gray-800/80 pb-5">
+            <div className="app-card p-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 border-b border-app-border/80 pb-5">
                 <div>
-                  <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-yellow-400/20 bg-yellow-400/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-yellow-300">
+                  <div className="mb-2 inline-flex items-center gap-2 text-xs font-medium text-zinc-500">
                     Timeline
                     {totalSessions > 0 && (
-                      <span className="text-yellow-400/80">
+                      <span className="text-zinc-500">
                         · {totalSessions} sessions
                       </span>
                     )}
@@ -2037,7 +2034,7 @@ const Eventid = () => {
                   <h2 className="text-xl font-bold text-yellow-400">
                     Event Schedule
                   </h2>
-                  <p className="text-xs text-gray-400 mt-1">
+                  <p className="text-xs text-zinc-400 mt-1">
                     Stay updated with the timeline and venues for all sessions.
                   </p>
                 </div>
@@ -2092,7 +2089,7 @@ const Eventid = () => {
           )}
 
           {activeTab === 'gallery' && (
-            <div className="rounded-2xl bg-[#111113] border border-zinc-800 p-6">
+            <div className="app-card p-6">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-xl font-bold text-yellow-400">Gallery</h2>
                 <a
@@ -2103,14 +2100,14 @@ const Eventid = () => {
                   <ChevronRight className="w-4 h-4" />
                 </a>
               </div>
-              <p className="text-gray-400">
+              <p className="text-zinc-400">
                 Click "View Gallery" to see photos and media from the event.
               </p>
             </div>
           )}
 
           {activeTab === 'announcement' && (
-            <div className="rounded-2xl bg-[#111113] border border-zinc-800 p-6">
+            <div className="app-card p-6">
               <h2 className="text-xl font-bold text-yellow-400 mb-4">
                 Announcements
               </h2>
@@ -2122,14 +2119,14 @@ const Eventid = () => {
           )}
 
           {activeTab === 'attendees' && (
-            <div className="rounded-2xl bg-[#111113] border border-zinc-800 p-6 space-y-4">
+            <div className="app-card p-6 space-y-4">
               <div className="flex flex-col gap-2 mb-4">
                 <div className="flex items-center justify-between flex-wrap gap-2">
                   <h2 className="text-xl font-bold text-yellow-400 flex items-center gap-2">
                     <Users className="w-5 h-5" />
                     Attendees
                     {csvAppendedCount > 0 && (
-                      <span className="text-xs font-normal bg-green-500/20 text-green-400 px-2 py-0.5 rounded-full">
+                      <span className="text-xs font-normal bg-emerald-500/10 text-emerald-300 px-2 py-0.5 rounded-md">
                         {csvAppendedCount} new
                       </span>
                     )}
@@ -2167,7 +2164,7 @@ const Eventid = () => {
                   )}
                 </div>
                 {canViewAttendees && (
-                  <p className="text-gray-500 text-sm">
+                  <p className="text-zinc-500 text-sm">
                     Last updated at{' '}
                     {lastCsvUpdatedAt
                       ? lastCsvUpdatedAt.toLocaleTimeString()
@@ -2179,18 +2176,18 @@ const Eventid = () => {
               {!canViewAttendees ? (
                 isResolvingAttendeeAccess ? (
                   <div className="text-center py-8">
-                    <p className="text-gray-400">Loading attendees...</p>
+                    <p className="text-zinc-400">Loading attendees...</p>
                   </div>
                 ) : (
                   <div className="text-center py-8">
-                    <p className="text-gray-400">
+                    <p className="text-zinc-400">
                       You are not allowed to view the attendees list.
                     </p>
                   </div>
                 )
               ) : isParticipantsLoading && !participantsData ? (
                 <div className="text-center py-8">
-                  <p className="text-gray-400">Loading attendees...</p>
+                  <p className="text-zinc-400">Loading attendees...</p>
                 </div>
               ) : participantsError && !participantsData ? (
                 <div className="text-center py-8">
@@ -2200,7 +2197,7 @@ const Eventid = () => {
                 </div>
               ) : participantsTotalAll === 0 && !debouncedAttendeeSearch ? (
                 <div className="text-center py-8">
-                  <p className="text-gray-400">No attendees registered yet.</p>
+                  <p className="text-zinc-400">No attendees registered yet.</p>
                 </div>
               ) : (
                 <AttendeesTable
@@ -2229,11 +2226,11 @@ const Eventid = () => {
           )}
 
           {/* CTA */}
-          <div className="pt-6 border-t border-gray-800/80">
+          <div className="pt-6 border-t border-app-border/80">
             <h3 className="text-xl font-bold text-yellow-400 mb-2">
               Make Your Campus Life Unforgettable
             </h3>
-            <p className="text-gray-300 mb-4 text-sm">
+            <p className="text-zinc-300 mb-4 text-sm">
               Join Zynvo and connect with your campus community.
             </p>
             <Button
@@ -2249,13 +2246,13 @@ const Eventid = () => {
         <div className="lg:col-span-1 space-y-6">
           {/* Contact Card */}
           {(data.contactEmail || data.contactPhone) && (
-            <div className="rounded-2xl bg-[#111113] border border-zinc-800 p-5">
+            <div className="app-card p-5">
               <h3 className="text-lg font-semibold mb-4 text-white">Contact</h3>
               <div className="space-y-3">
                 {data.contactEmail && (
                   <a
                     href={`mailto:${data.contactEmail}`}
-                    className="flex items-center gap-3 text-sm text-gray-300 hover:text-yellow-400 transition-colors"
+                    className="flex items-center gap-3 text-sm text-zinc-300 hover:text-yellow-400 transition-colors"
                   >
                     <Mail className="w-4 h-4 text-yellow-400 flex-shrink-0" />
                     <span className="break-all">{data.contactEmail}</span>
@@ -2264,19 +2261,19 @@ const Eventid = () => {
                 {data.contactPhone && (
                   <a
                     href={`tel:${data.contactPhone}`}
-                    className="flex items-center gap-3 text-sm text-gray-300 hover:text-yellow-400 transition-colors"
+                    className="flex items-center gap-3 text-sm text-zinc-300 hover:text-yellow-400 transition-colors"
                   >
                     <Phone className="w-4 h-4 text-yellow-400 flex-shrink-0" />
                     <span>{data.contactPhone}</span>
                   </a>
                 )}
               </div>
-              <div className="mt-4 pt-4 border-t border-gray-800">
+              <div className="mt-4 pt-4 border-t border-app-border">
                 <a
                   href={googleCalendarHref}
                   target="_blank"
                   rel="noreferrer"
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 bg-gray-900 border border-gray-800 hover:border-yellow-400/50 text-white transition-colors text-sm"
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 bg-app-surface border border-app-border hover:border-yellow-400/50 text-white transition-colors text-sm"
                 >
                   <Share2 className="w-4 h-4" />
                   Save / Share
@@ -2287,7 +2284,7 @@ const Eventid = () => {
 
           {/* Compact Poster Card */}
           {data.posterUrl && (
-            <div className="rounded-2xl bg-[#111113] border border-zinc-800 p-3">
+            <div className="app-card p-3">
               <div className={`rounded-lg overflow-hidden bg-gray-950 w-full flex items-center justify-center ${posterOrientation === 'portrait' ? 'py-2' : ''}`}>
                 <img
                   src={asWebp(data.posterUrl)}
@@ -2367,12 +2364,12 @@ const Eventid = () => {
       {/* Custom Questions Modal */}
       {showCustomQuestionsModal && data.customQuestions?.length ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4">
-          <div className="w-full max-w-lg rounded-xl border border-gray-800 bg-[#0B0B0B] p-6 shadow-xl">
+          <div className="w-full max-w-lg rounded-xl border border-app-border bg-[#0B0B0B] p-6 shadow-xl">
             <div className="mb-5">
               <h2 className="text-2xl font-bold text-white">
                 Registration Questions
               </h2>
-              <p className="mt-1 text-sm text-gray-400">
+              <p className="mt-1 text-sm text-zinc-400">
                 The organizer needs a few extra details before you register.
               </p>
             </div>
@@ -2402,7 +2399,7 @@ const Eventid = () => {
                             [questionId]: e.target.value,
                           }))
                         }
-                        className="w-full rounded-lg border border-gray-700 bg-gray-900 px-4 py-2 text-white outline-none focus:border-yellow-500"
+                        className="w-full rounded-lg border border-app-border-strong bg-app-surface px-4 py-2 text-white outline-none focus:border-yellow-500"
                       >
                         <option value="">Select an option</option>
                         {(question.options || []).map((option) => (
@@ -2422,7 +2419,7 @@ const Eventid = () => {
                             [questionId]: e.target.value,
                           }))
                         }
-                        className="w-full rounded-lg border border-gray-700 bg-gray-900 px-4 py-2 text-white outline-none focus:border-yellow-500"
+                        className="w-full rounded-lg border border-app-border-strong bg-app-surface px-4 py-2 text-white outline-none focus:border-yellow-500"
                         placeholder={
                           question.type === 'url'
                             ? 'https://...'
@@ -2439,7 +2436,7 @@ const Eventid = () => {
               <button
                 type="button"
                 onClick={() => setShowCustomQuestionsModal(false)}
-                className="rounded-lg bg-gray-800 px-4 py-2 font-semibold text-gray-300 transition-colors hover:bg-gray-700"
+                className="rounded-lg bg-app-raised px-4 py-2 font-semibold text-zinc-300 transition-colors hover:bg-gray-700"
               >
                 Cancel
               </button>
@@ -2467,13 +2464,13 @@ const Eventid = () => {
       {/* WhatsApp Group Modal */}
       {showWhatsappModal && registrationStatus === 'confirmed' && data.whatsappLink && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="bg-[#0B0B0B] border border-gray-800 rounded-xl p-8 max-w-md w-full mx-4">
+          <div className="bg-[#0B0B0B] border border-app-border rounded-xl p-8 max-w-md w-full mx-4">
             <div className="text-center">
               <div className="text-6xl mb-4">💚</div>
               <h2 className="text-2xl font-bold text-white mb-2">
                 Join WhatsApp Group!
               </h2>
-              <p className="text-gray-300 mb-6">
+              <p className="text-zinc-300 mb-6">
                 You&apos;ve registered on Zynvo
                 {data.eventWebsite
                   ? ' — make sure you also completed what’s required on the Event Website'
@@ -2493,7 +2490,7 @@ const Eventid = () => {
                 </a>
                 <button
                   onClick={() => setShowWhatsappModal(false)}
-                  className="w-full px-6 py-3 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-lg font-semibold transition-colors"
+                  className="w-full px-6 py-3 bg-app-raised hover:bg-gray-700 text-zinc-300 rounded-lg font-semibold transition-colors"
                 >
                   Maybe Later
                 </button>

@@ -4,7 +4,9 @@ import CampusPageHeader from '@/components/CampusPageHeader';
 import { useState } from 'react';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
-import { Trophy, RefreshCw, Crown } from 'lucide-react';
+import { Trophy, RefreshCw } from 'lucide-react';
+import { Stagger, StaggerItem } from '@/components/motion';
+import { LeaderboardSkeleton } from '@/components/feedback';
 
 type Period = 'week' | 'month' | 'all';
 type Kind = 'clubs' | 'events';
@@ -42,27 +44,7 @@ const periods: [Period, string][] = [
 ];
 const number = (value: number) => value.toLocaleString('en-IN');
 
-// Podium styling per place: gold, silver, bronze.
-const places = [
-  {
-    label: '1st',
-    block: 'h-32 sm:h-40 bg-gradient-to-b from-yellow-300 to-yellow-500',
-    ring: 'ring-yellow-300',
-    text: 'text-yellow-300',
-  },
-  {
-    label: '2nd',
-    block: 'h-24 sm:h-28 bg-gradient-to-b from-slate-200 to-slate-400',
-    ring: 'ring-slate-300',
-    text: 'text-slate-200',
-  },
-  {
-    label: '3rd',
-    block: 'h-16 sm:h-20 bg-gradient-to-b from-amber-600 to-amber-800',
-    ring: 'ring-amber-600',
-    text: 'text-amber-500',
-  },
-];
+const placeLabel = ['1st', '2nd', '3rd'];
 
 function Avatar({ entry, className }: { entry: Entry; className: string }) {
   return entry.image ? (
@@ -76,7 +58,7 @@ function Avatar({ entry, className }: { entry: Entry; className: string }) {
   ) : (
     <div
       aria-hidden
-      className={`${className} flex items-center justify-center bg-slate-800 font-bold text-white`}
+      className={`${className} flex items-center justify-center bg-app-raised font-semibold text-zinc-200`}
     >
       {entry.name.trim().charAt(0).toUpperCase() || '?'}
     </div>
@@ -84,55 +66,46 @@ function Avatar({ entry, className }: { entry: Entry; className: string }) {
 }
 
 function Podium({ entries, kind }: { entries: Entry[]; kind: Kind }) {
-  // Visual order: 2nd, 1st, 3rd so the winner stands in the middle.
-  const order = [1, 0, 2].filter((index) => entries[index]);
   return (
-    <ol
-      aria-label={`Top ${kind}`}
-      className="mx-auto mb-8 flex max-w-2xl items-end justify-center gap-2 sm:gap-4"
-    >
-      {order.map((index) => {
-        const entry = entries[index];
-        const place = places[index];
-        return (
-          <li key={entry.id} className="flex min-w-0 flex-1 flex-col items-center">
-            {index === 0 && (
-              <Crown aria-hidden size={26} className="mb-1 text-yellow-300" />
-            )}
-            <Avatar
-              entry={entry}
-              className={`mb-2 rounded-full ring-4 ${place.ring} ${index === 0 ? 'h-16 w-16 sm:h-20 sm:w-20' : 'h-12 w-12 sm:h-16 sm:w-16'}`}
-            />
-            <Link
-              href={`/${kind}/${entry.id}`}
-              className="line-clamp-2 w-full break-words text-center text-xs font-semibold text-white hover:text-yellow-300 sm:text-sm"
+    <Stagger className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
+      {entries.map((entry, index) => (
+        <StaggerItem key={entry.id}>
+          <Link
+            href={`/${kind}/${entry.id}`}
+            aria-label={`${placeLabel[index] ?? `#${entry.rank}`} place: ${entry.name}`}
+            className={`app-card-interactive flex h-full items-center gap-4 p-4 sm:flex-col sm:items-start sm:p-5 ${
+              index === 0 ? 'border-yellow-400/40 hover:border-yellow-400/60' : ''
+            }`}
+          >
+            <span
+              className={`inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md px-2 text-xs font-semibold tabular-nums ${
+                index === 0
+                  ? 'bg-yellow-400/15 text-yellow-300'
+                  : 'bg-app-raised text-zinc-300'
+              }`}
             >
-              {entry.name}
-            </Link>
-            <span className="mt-0.5 line-clamp-1 w-full text-center text-[11px] text-slate-400">
-              {kind === 'events' && entry.clubName
-                ? entry.clubName
-                : entry.college}
+              {index === 0 && <Trophy aria-hidden size={13} />}
+              {placeLabel[index] ?? `#${entry.rank}`}
             </span>
-            <span className={`mt-1 text-lg font-bold sm:text-2xl ${place.text}`}>
-              {number(entry.registrations)}
-            </span>
-            <span className="mb-2 text-[11px] text-slate-400">registrations</span>
-            <div
-              className={`flex w-full items-start justify-center rounded-t-xl pt-2 text-xl font-extrabold text-black sm:text-3xl ${place.block}`}
-            >
-              {entry.rank === 1
-                ? '1st'
-                : entry.rank === 2
-                  ? '2nd'
-                  : entry.rank === 3
-                    ? '3rd'
-                    : place.label}
+            <Avatar entry={entry} className="h-11 w-11 shrink-0 rounded-full border border-app-border sm:h-14 sm:w-14" />
+            <div className="min-w-0 flex-1 sm:w-full">
+              <p className="truncate text-sm font-semibold text-zinc-100 sm:text-base">
+                {entry.name}
+              </p>
+              <p className="truncate text-xs text-zinc-500">
+                {kind === 'events' && entry.clubName ? entry.clubName : entry.college}
+              </p>
             </div>
-          </li>
-        );
-      })}
-    </ol>
+            <div className="shrink-0 text-right sm:mt-2 sm:text-left">
+              <span className="block text-xl font-semibold tabular-nums text-zinc-50 sm:text-2xl">
+                {number(entry.registrations)}
+              </span>
+              <span className="block text-[11px] text-zinc-500">registrations</span>
+            </div>
+          </Link>
+        </StaggerItem>
+      ))}
+    </Stagger>
   );
 }
 
@@ -163,21 +136,13 @@ export default function LeaderboardPage() {
     : 1;
   const podium = page === 1 ? (data?.entries.slice(0, 3) ?? []) : [];
   const rest = page === 1 ? (data?.entries.slice(3) ?? []) : (data?.entries ?? []);
-  const button =
-    'rounded-xl px-4 py-2 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-yellow-300';
-  const tab = (active: boolean) =>
-    `${button} ${active ? 'bg-yellow-300 text-black' : 'text-slate-200 hover:bg-slate-800'}`;
 
   return (
-    <div className="mx-auto max-w-3xl px-1 pb-10 pt-16 text-slate-200 md:px-4 md:pt-2">
+    <div className="mx-auto max-w-4xl text-zinc-200">
       <CampusPageHeader eyebrow="Campus leaderboard" title={<>Campus standouts<span className="text-yellow-400">.</span></>} description={<>Top {kind}, ranked by eligible registrations.{period === 'all' ? ' Includes every past event.' : ''}</>} />
 
-      <div className="mb-8 flex flex-wrap items-center justify-center gap-3">
-        <div
-          className="flex gap-1 rounded-2xl bg-[#111113] p-1"
-          role="group"
-          aria-label="Ranked category"
-        >
+      <div className="mb-6 flex flex-wrap items-center gap-2">
+        <div className="app-tabs" role="group" aria-label="Ranked category">
           {(['clubs', 'events'] as const).map((value) => (
             <button
               key={value}
@@ -187,17 +152,13 @@ export default function LeaderboardPage() {
                 setKind(value);
                 setPage(1);
               }}
-              className={tab(kind === value)}
+              className="app-tab"
             >
               {value === 'clubs' ? 'Clubs' : 'Events'}
             </button>
           ))}
         </div>
-        <div
-          className="flex gap-1 rounded-2xl bg-[#111113] p-1"
-          role="group"
-          aria-label="Ranking period"
-        >
+        <div className="app-tabs" role="group" aria-label="Ranking period">
           {periods.map(([value, label]) => (
             <button
               key={value}
@@ -207,7 +168,7 @@ export default function LeaderboardPage() {
                 setPeriod(value);
                 setPage(1);
               }}
-              className={tab(period === value)}
+              className="app-tab"
             >
               {label}
             </button>
@@ -218,7 +179,7 @@ export default function LeaderboardPage() {
           disabled={isFetching}
           onClick={() => refetch()}
           aria-label="Refresh rankings"
-          className={`${button} border border-slate-600 disabled:opacity-60`}
+          className="app-btn-secondary ml-auto h-10 w-10 px-0"
         >
           <RefreshCw
             size={16}
@@ -229,22 +190,17 @@ export default function LeaderboardPage() {
       </div>
 
       {isPending ? (
-        <p
-          role="status"
-          className="rounded-2xl border border-zinc-800 p-10 text-center"
-        >
-          Loading rankings…
-        </p>
+        <LeaderboardSkeleton />
       ) : isError ? (
         <div
           role="alert"
-          className="rounded-2xl border border-red-900 bg-red-950/30 p-8 text-center"
+          className="app-card border-red-900/60 p-8 text-center"
         >
           <p>We couldn’t load the leaderboard. Please try again.</p>
           <button
             type="button"
             onClick={() => refetch()}
-            className={`${button} mt-4 bg-yellow-300 text-black`}
+            className="app-btn-primary mt-4"
           >
             Try again
           </button>
@@ -252,9 +208,9 @@ export default function LeaderboardPage() {
       ) : (
         data &&
         (data.entries.length === 0 ? (
-          <div className="rounded-2xl border border-zinc-800 p-10 text-center">
+          <div className="app-card p-10 text-center">
             <h2 className="text-lg font-semibold text-white">No rankings yet</h2>
-            <p className="mt-2 text-sm text-slate-300">
+            <p className="mt-2 text-sm text-zinc-400">
               No eligible registrations in this period. Try “All time”.
             </p>
           </div>
@@ -263,14 +219,14 @@ export default function LeaderboardPage() {
             {podium.length > 0 && <Podium entries={podium} kind={kind} />}
 
             {rest.length > 0 && (
-              <ol className="divide-y divide-slate-800 overflow-hidden rounded-2xl border border-zinc-800 bg-[#111113]">
+              <ol className="app-card divide-y divide-app-border overflow-hidden">
                 {rest.map((entry) => (
                   <li key={entry.id}>
                     <Link
                       href={`/${kind}/${entry.id}`}
-                      className="flex items-center gap-3 px-4 py-3 transition hover:bg-slate-800"
+                      className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-app-raised"
                     >
-                      <span className="w-8 shrink-0 text-center text-sm font-bold text-yellow-300">
+                      <span className="w-8 shrink-0 text-center text-sm font-medium tabular-nums text-zinc-500">
                         {entry.rank}
                       </span>
                       <Avatar entry={entry} className="h-9 w-9 shrink-0 rounded-full" />
@@ -278,17 +234,17 @@ export default function LeaderboardPage() {
                         <span className="block truncate text-sm font-semibold text-white">
                           {entry.name}
                         </span>
-                        <span className="block truncate text-xs text-slate-400">
+                        <span className="block truncate text-xs text-zinc-500">
                           {kind === 'events' && entry.clubName
                             ? `${entry.clubName} · ${entry.college}`
                             : entry.college}
                         </span>
                       </span>
                       <span className="shrink-0 text-right">
-                        <span className="block text-sm font-bold text-white">
+                        <span className="block text-sm font-semibold tabular-nums text-zinc-100">
                           {number(entry.registrations)}
                         </span>
-                        <span className="block text-[11px] text-slate-400">
+                        <span className="block text-[11px] text-zinc-500">
                           registrations
                         </span>
                       </span>
@@ -307,7 +263,7 @@ export default function LeaderboardPage() {
                   type="button"
                   disabled={page <= 1}
                   onClick={() => setPage(page - 1)}
-                  className={`${button} border border-slate-600 disabled:opacity-40`}
+                  className="app-btn-secondary"
                 >
                   Previous
                 </button>
@@ -318,7 +274,7 @@ export default function LeaderboardPage() {
                   type="button"
                   disabled={page >= pages}
                   onClick={() => setPage(page + 1)}
-                  className={`${button} border border-slate-600 disabled:opacity-40`}
+                  className="app-btn-secondary"
                 >
                   Next
                 </button>
@@ -328,7 +284,7 @@ export default function LeaderboardPage() {
         ))
       )}
 
-      <p className="mt-8 text-center text-xs leading-6 text-slate-400">
+      <p className="mt-8 text-xs leading-6 text-zinc-500">
         Counts approved registrations (paid ones once verified by the organiser),
         one per student per event. Weeks start Monday and months on the 1st, India
         time. These are registrations, not verified attendance.

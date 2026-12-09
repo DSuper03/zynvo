@@ -9,6 +9,7 @@ import CreateEventButton from './components/createEventButton';
 import CreateEventModal from './components/EventCreationModel';
 import EventCard from './components/EventCard';
 import EventFilters from './components/EventFilters';
+import CampusPageHeader from '@/components/CampusPageHeader';
 import { Button } from '@/components/ui/button';
 import { Calendar as CalendarComponent } from '@/components/ui/calendar';
 import { Badge } from '@/components/ui/badge';
@@ -16,7 +17,8 @@ import NoTokenModal from '@/components/modals/remindModal';
 import { usePathname, useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { buildAuthHref } from '@/lib/authReturnTo';
-import { EmptyState, ErrorState } from '@/components/feedback';
+import { EmptyState, ErrorState, EventGridSkeleton } from '@/components/feedback';
+import { scrollAppToTop } from '@/lib/scroll';
 import { cn } from '@/lib/utils';
 import { track } from '@/lib/analytics';
 import { normalizeTag } from '@/lib/eventTags';
@@ -48,55 +50,6 @@ function dateKeyFromEventField(value: unknown): string | null {
   if (Number.isNaN(parsed.getTime())) return null;
   return toLocalDateKey(parsed);
 }
-
-const EventCardSkeleton = () => {
-  return (
-    <div className="bg-gray-900 rounded-lg overflow-hidden border border-gray-800 hover:border-gray-700 transition-all duration-200">
-      <div className="relative h-48 bg-gray-800">
-        <div className="absolute top-3 right-3">
-          <div className="w-16 h-6 bg-gray-700 rounded animate-pulse" />
-        </div>
-      </div>
-
-      <div className="p-4 space-y-3">
-        <div className="space-y-2">
-          <div className="h-6 w-3/4 bg-gray-800 rounded animate-pulse" />
-          <div className="h-4 w-full bg-gray-800 rounded animate-pulse" />
-        </div>
-
-        <div className="flex items-center space-x-2">
-          <MapPin className="w-4 h-4 text-gray-600" />
-          <div className="h-4 w-24 bg-gray-800 rounded animate-pulse" />
-        </div>
-
-        <div className="flex items-center space-x-2">
-          <Clock className="w-4 h-4 text-gray-600" />
-          <div className="h-4 w-32 bg-gray-800 rounded animate-pulse" />
-        </div>
-
-        <div className="flex items-center space-x-2">
-          <Calendar className="w-4 h-4 text-gray-600" />
-          <div className="h-4 w-28 bg-gray-800 rounded animate-pulse" />
-        </div>
-
-        <div className="flex justify-between items-center pt-2">
-          <div className="h-8 w-20 bg-gray-800 rounded animate-pulse" />
-          <div className="h-8 w-24 bg-gray-700 rounded animate-pulse" />
-        </div>
-      </div>
-    </div>
-  );
-};
-
-const EventsGridSkeleton = () => {
-  return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
-      {Array.from({ length: 8 }, (_, index) => (
-        <EventCardSkeleton key={`skeleton-${index}`} />
-      ))}
-    </div>
-  );
-};
 
 export default function ZynvoEventsPage() {
   const [events, setEvents] = useState<eventData[] | null>(null);
@@ -442,12 +395,12 @@ export default function ZynvoEventsPage() {
         newPage !== searchPage
       ) {
         setSearchPage(newPage);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        scrollAppToTop();
       }
     } else {
       if (newPage >= 1 && newPage <= totalPages && newPage !== currentPage) {
         setCurrentPage(newPage);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        scrollAppToTop();
       }
     }
   };
@@ -473,36 +426,31 @@ export default function ZynvoEventsPage() {
   );
 
   return (
-    <div className="min-h-screen text-white">
-      <main className="max-w-7xl mx-auto py-4 md:py-6 px-1 sm:px-3 lg:px-5">
-        <header className="mb-8 border-b border-zinc-800 pb-7">
-          <p className="mb-3 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.22em] text-yellow-300">
-            <span className="h-1.5 w-1.5 rounded-full bg-yellow-400" />
-            The campus calendar
-          </p>
-          <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
-            <div>
-              <h1 className="text-4xl font-semibold tracking-tight text-zinc-100 sm:text-5xl">
-                Go where life happens<span className="text-yellow-400">.</span>
-              </h1>
-              <p className="mt-3 max-w-lg text-sm leading-relaxed text-zinc-400">
-                Big ideas, new people, and plans worth leaving your room for.
-                Find your next campus moment.
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
+    <div className="text-white">
+      <div>
+        <CampusPageHeader
+          eyebrow="The campus calendar"
+          title={
+            <>
+              Go where life happens<span className="text-yellow-400">.</span>
+            </>
+          }
+          description="Big ideas, new people, and plans worth leaving your room for. Find your next campus moment."
+          actions={
+            <>
               <Button
                 type="button"
+                variant="outline"
                 onClick={() => setIsCalendarModalOpen(true)}
-                className="h-11 rounded-xl border border-zinc-700 bg-zinc-950 px-4 text-zinc-200 hover:bg-zinc-800"
+                className="h-10 rounded-lg border-app-border bg-app-surface px-4 text-zinc-200 hover:bg-app-raised hover:text-white"
               >
                 <Calendar className="mr-2 h-4 w-4" />
                 Calendar
               </Button>
               <CreateEventButton onClick={() => setIsModalOpen(true)} />
-            </div>
-          </div>
-        </header>
+            </>
+          }
+        />
 
         {/* Create Event Modal */}
         <CreateEventModal
@@ -772,12 +720,12 @@ export default function ZynvoEventsPage() {
         )}
 
         {/* Search and Filter Bar */}
-        <div className="flex flex-col space-y-3 mb-6 md:mb-8">
-          <div className="flex flex-col space-y-4 md:space-y-0 md:flex-row md:justify-between md:gap-4">
+        <div className="mb-6 flex flex-col gap-3 md:mb-8">
+          <div className="flex flex-col gap-3 md:flex-row md:justify-between">
             <div className="relative w-full md:flex-1">
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                 <Search
-                  className={`h-5 w-5 ${isSearchLoading ? 'text-yellow-400 animate-pulse' : 'text-gray-400'}`}
+                  className={`h-4 w-4 ${isSearchLoading ? 'text-yellow-400 animate-pulse' : 'text-zinc-500'}`}
                 />
               </div>
               <input
@@ -786,14 +734,14 @@ export default function ZynvoEventsPage() {
                 onChange={(e) => handleSearchChange(e.target.value)}
                 aria-label="Search events"
                 maxLength={SEARCH_MAX_LENGTH}
-                className="h-11 bg-zinc-950 border border-zinc-700 text-white w-full pl-10 pr-10 rounded-xl focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:border-transparent transition-colors duration-150"
+                className="app-input pl-10 pr-10"
                 placeholder="Search by name, club, description…"
               />
               {searchTerm && (
                 <button
                   type="button"
                   onClick={() => setSearchTerm('')}
-                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-white transition-colors"
+                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-zinc-500 hover:text-white transition-colors"
                   aria-label="Clear search"
                 >
                   ✕
@@ -817,7 +765,7 @@ export default function ZynvoEventsPage() {
                 <button
                   type="button"
                   onClick={() => selectTag(activeTag)}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-yellow-400 px-3 py-1 text-xs font-semibold text-black hover:bg-yellow-300"
+                  className="app-chip app-chip-active"
                   aria-label={`Clear tag filter ${activeTag}`}
                 >
                   #{activeTag} <span aria-hidden>✕</span>
@@ -833,7 +781,7 @@ export default function ZynvoEventsPage() {
           )}
           {/* Search results count */}
           {isSearchMode && !isSearchLoading && (
-            <p className="text-sm text-gray-400">
+            <p className="text-sm text-zinc-400">
               {searchTotal === 0
                 ? `No results for "${searchTerm.trim()}"`
                 : `${searchTotal} result${searchTotal !== 1 ? 's' : ''} for "${searchTerm.trim()}"`}
@@ -844,7 +792,7 @@ export default function ZynvoEventsPage() {
         {/* Events Grid - Main Content */}
         <div className="min-h-[400px]">
           {displayedIsLoading ? (
-            <EventsGridSkeleton />
+            <EventGridSkeleton count={6} />
           ) : error && !isSearchMode ? (
             <ErrorState
               title="Could not load events"
@@ -881,7 +829,7 @@ export default function ZynvoEventsPage() {
                 <Button
                   type="button"
                   onClick={clearFilters}
-                  className="min-h-11 bg-yellow-400 hover:bg-yellow-500 text-gray-900 px-6 font-medium"
+                  className="app-btn-primary"
                 >
                   Clear filters
                 </Button>
@@ -892,15 +840,12 @@ export default function ZynvoEventsPage() {
 
         {/* Pagination Controls */}
         {!displayedIsLoading && !error && displayedTotalPages > 1 && (
-          <div className="flex flex-wrap justify-center items-center gap-2 mt-8 py-4">
+          <nav aria-label="Pagination" className="mt-10 flex flex-wrap items-center justify-center gap-1.5">
             <Button
               onClick={() => handlePageChange(displayedCurrentPage - 1)}
               disabled={displayedCurrentPage === 1}
-              className={`px-4 py-2 rounded-lg transition-colors ${
-                displayedCurrentPage === 1
-                  ? 'bg-gray-800 text-gray-500 cursor-not-allowed'
-                  : 'bg-gray-700 text-white hover:bg-gray-600'
-              }`}
+              variant="outline"
+              className="h-9 rounded-lg border-app-border bg-app-surface px-3 text-zinc-200 hover:bg-app-raised hover:text-white"
             >
               Previous
             </Button>
@@ -924,10 +869,12 @@ export default function ZynvoEventsPage() {
                   <Button
                     key={pageNumber}
                     onClick={() => handlePageChange(pageNumber)}
-                    className={`px-4 py-2 rounded-lg transition-colors ${
+                    variant="outline"
+                    aria-current={displayedCurrentPage === pageNumber ? 'page' : undefined}
+                    className={`h-9 min-w-9 rounded-lg px-3 tabular-nums ${
                       displayedCurrentPage === pageNumber
-                        ? 'bg-yellow-500 text-black font-bold'
-                        : 'bg-gray-700 text-white hover:bg-gray-600'
+                        ? 'border-yellow-400 bg-yellow-400 font-semibold text-black hover:bg-yellow-300 hover:text-black'
+                        : 'border-app-border bg-app-surface text-zinc-300 hover:bg-app-raised hover:text-white'
                     }`}
                   >
                     {pageNumber}
@@ -939,17 +886,14 @@ export default function ZynvoEventsPage() {
             <Button
               onClick={() => handlePageChange(displayedCurrentPage + 1)}
               disabled={displayedCurrentPage === displayedTotalPages}
-              className={`px-4 py-2 rounded-lg transition-colors ${
-                displayedCurrentPage === displayedTotalPages
-                  ? 'bg-gray-800 text-gray-500 cursor-not-allowed'
-                  : 'bg-gray-700 text-white hover:bg-gray-600'
-              }`}
+              variant="outline"
+              className="h-9 rounded-lg border-app-border bg-app-surface px-3 text-zinc-200 hover:bg-app-raised hover:text-white"
             >
               Next
             </Button>
-          </div>
+          </nav>
         )}
-      </main>
+      </div>
 
       <NoTokenModal
         isOpen={isAuthModalOpen}

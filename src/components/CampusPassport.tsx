@@ -32,21 +32,21 @@ export default function CampusPassport({
   return (
     <section
       aria-labelledby="campus-passport-heading"
-      className="mb-7 overflow-hidden rounded-2xl border border-zinc-700 bg-[#111113]"
+      className="app-card mb-6 overflow-hidden"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-dashed border-zinc-700 px-5 py-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-app-border px-5 py-4">
         <div>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-yellow-300">
-            Zynvo / Campus passport
+          <p className="text-xs font-medium text-zinc-500">
+            Campus passport
           </p>
           <h2
             id="campus-passport-heading"
-            className="mt-1 text-lg font-semibold text-white"
+            className="mt-0.5 text-base font-semibold text-zinc-100"
           >
             Your story is taking shape.
           </h2>
         </div>
-        <span className="rounded-lg border border-yellow-400/25 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-widest text-yellow-200">
+        <span className={`rounded-md px-2 py-1 text-xs font-medium ${completed === 5 ? 'bg-emerald-500/10 text-emerald-300' : 'bg-yellow-400/10 text-yellow-300'}`}>
           {completed === 5 ? 'Profile complete' : 'Make it yours'}
         </span>
       </div>
@@ -81,27 +81,27 @@ export default function CampusPassport({
           </button>
         </div>
         <div className="flex gap-3">
-          <div className="min-w-20 rounded-xl border border-zinc-700 px-4 py-3">
+          <div className="min-w-20 rounded-lg border border-app-border bg-app-bg/60 px-4 py-3">
             <p className="text-xl font-semibold tabular-nums text-white">
               {clubs}
             </p>
-            <p className="mt-1 text-[10px] uppercase tracking-wider text-zinc-400">
+            <p className="mt-0.5 text-xs text-zinc-500">
               Clubs
             </p>
           </div>
-          <div className="min-w-20 rounded-xl border border-zinc-700 px-4 py-3">
+          <div className="min-w-20 rounded-lg border border-app-border bg-app-bg/60 px-4 py-3">
             <p className="text-xl font-semibold tabular-nums text-white">
               {events}
             </p>
-            <p className="mt-1 text-[10px] uppercase tracking-wider text-zinc-400">
+            <p className="mt-0.5 text-xs text-zinc-500">
               Events
             </p>
           </div>
         </div>
       </div>
       {completed === 5 && (
-        <p className="flex items-center gap-2 border-t border-zinc-800 px-5 py-3 text-xs text-emerald-300">
-          <Check className="h-3.5 w-3.5" />
+        <p className="flex items-center gap-2 border-t border-app-border px-5 py-3 text-xs text-zinc-400">
+          <Check className="h-3.5 w-3.5 text-emerald-400" />
           Name, college, bio, avatar, and interests added.
         </p>
       )}

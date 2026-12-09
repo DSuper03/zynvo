@@ -33,9 +33,9 @@ const ResourcesPage = () => {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   return (
-    <div className="min-h-screen bg-transparent py-10 px-4">
-      <div className="mx-auto max-w-6xl"><CampusPageHeader eyebrow="The campus toolkit" title="A little help getting started." description="Guides to finding your people and bringing your campus plans to life." /></div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto">
+    <div>
+      <div><CampusPageHeader eyebrow="The campus toolkit" title="A little help getting started." description="Guides to finding your people and bringing your campus plans to life." /></div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         {tutorials.map((tutorial, idx) => (
           <Card
             key={tutorial.name}

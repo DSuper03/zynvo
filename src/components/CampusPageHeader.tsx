@@ -1,5 +1,6 @@
 ﻿import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
+import { FadeIn } from '@/components/motion';
 
 export default function CampusPageHeader({
   eyebrow,
@@ -15,21 +16,18 @@ export default function CampusPageHeader({
   className?: string;
 }) {
   return (
-    <header
+    <FadeIn
+      as="section"
       className={cn(
-        'mb-7 flex flex-col justify-between gap-5 border-b border-zinc-800 pb-6 sm:flex-row sm:items-end',
+        'mb-8 flex flex-col justify-between gap-5 border-b border-app-border pb-6 sm:flex-row sm:items-end',
         className
       )}
     >
       <div className="min-w-0">
-        <p className="mb-3 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.22em] text-yellow-300">
-          <span
-            aria-hidden
-            className="h-1.5 w-1.5 rounded-full bg-yellow-400"
-          />
+        <p className="mb-2 text-xs font-medium uppercase tracking-[0.14em] text-yellow-400/90">
           {eyebrow}
         </p>
-        <h1 className="text-3xl font-semibold leading-tight tracking-tight text-zinc-100 sm:text-4xl">
+        <h1 className="text-[1.75rem] font-semibold leading-tight tracking-tight text-zinc-50 sm:text-4xl">
           {title}
         </h1>
         {description && (
@@ -43,6 +41,6 @@ export default function CampusPageHeader({
           {actions}
         </div>
       )}
-    </header>
+    </FadeIn>
   );
 }

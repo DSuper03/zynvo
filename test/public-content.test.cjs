@@ -16,6 +16,14 @@ function loadTs(relative) {
   const loaded = new Module(source, module);
   loaded.filename = source;
   loaded.paths = Module._nodeModulePaths(path.dirname(source));
+  // Follow relative imports of sibling TypeScript modules (e.g. './scheduledPublish').
+  loaded.require = (id) => {
+    const sibling = path.join(path.dirname(source), id + '.ts');
+    if (id.startsWith('.') && fs.existsSync(sibling)) {
+      return loadTs(path.relative(__dirname, sibling));
+    }
+    return Module.prototype.require.call(loaded, id);
+  };
   loaded._compile(result.outputText, source);
   return loaded.exports;
 }

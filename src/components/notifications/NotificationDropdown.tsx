@@ -35,9 +35,9 @@ const typeIcons: Record<NotificationType, React.ReactNode> = {
 };
 
 const typeColors: Record<NotificationType, string> = {
-  upcoming: 'bg-blue-500/20 text-blue-400 border-blue-500/30',
-  activity: 'bg-green-500/20 text-green-400 border-green-500/30',
-  update: 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30',
+  upcoming: 'bg-app-raised text-zinc-300 border-app-border',
+  activity: 'bg-app-raised text-zinc-300 border-app-border',
+  update: 'bg-yellow-400/10 text-yellow-300 border-yellow-400/20',
 };
 
 const serverTypeIcon = (type: string) => {
@@ -79,14 +79,14 @@ function UpcomingRow({ notification, isSelected, onSelect }: {
       onClick={onSelect}
       className={`
         w-full flex items-start gap-3 p-3 text-left transition-all duration-200
-        hover:bg-gray-800/50 focus:bg-gray-800/50 focus:outline-none
-        ${isSelected ? 'bg-gray-800/70 ring-1 ring-yellow-500/30' : ''}
+        hover:bg-app-raised focus:bg-app-raised focus:outline-none
+        ${isSelected ? 'bg-app-raised/70 ring-1 ring-yellow-500/30' : ''}
         border-l-2 border-transparent
       `}
       role="option"
       aria-selected={isSelected}
     >
-      <div className="relative flex-shrink-0 w-10 h-10 rounded-lg overflow-hidden bg-gray-700">
+      <div className="relative flex-shrink-0 w-10 h-10 rounded-lg overflow-hidden bg-zinc-800">
         <Image src={notification.image} alt="" fill className="object-cover" unoptimized />
       </div>
       <div className="flex-1 min-w-0 overflow-hidden">
@@ -96,8 +96,8 @@ function UpcomingRow({ notification, isSelected, onSelect }: {
             {typeIcons[notification.type]}
           </span>
         </div>
-        <p className="text-xs text-gray-400 line-clamp-2 sm:line-clamp-1 mt-0.5 break-words">{notification.subtitle}</p>
-        <p className={`text-[11px] mt-1 ${isFuture ? 'text-blue-400' : 'text-gray-500'}`}>{relativeTime}</p>
+        <p className="text-xs text-zinc-400 line-clamp-2 sm:line-clamp-1 mt-0.5 break-words">{notification.subtitle}</p>
+        <p className={`text-[11px] mt-1 ${isFuture ? 'text-yellow-400/80' : 'text-zinc-500'}`}>{relativeTime}</p>
       </div>
     </button>
   );
@@ -114,22 +114,22 @@ function ServerRow({ notification, isSelected, onSelect }: {
       onClick={onSelect}
       className={`
         w-full flex items-start gap-3 p-3 text-left transition-all duration-200
-        hover:bg-gray-800/50 focus:bg-gray-800/50 focus:outline-none
-        ${isSelected ? 'bg-gray-800/70 ring-1 ring-yellow-500/30' : ''}
+        hover:bg-app-raised focus:bg-app-raised focus:outline-none
+        ${isSelected ? 'bg-app-raised/70 ring-1 ring-yellow-500/30' : ''}
         ${!notification.read ? 'border-l-2 border-yellow-500 bg-yellow-500/[0.03]' : 'border-l-2 border-transparent'}
       `}
       role="option"
       aria-selected={isSelected}
     >
-      <div className="relative flex-shrink-0 w-10 h-10 rounded-lg overflow-hidden bg-gray-800 flex items-center justify-center">
+      <div className="relative flex-shrink-0 w-10 h-10 rounded-lg overflow-hidden bg-app-raised flex items-center justify-center">
         {image ? <Image src={image} alt="" fill className="object-cover" unoptimized /> : serverTypeIcon(notification.type)}
       </div>
       <div className="flex-1 min-w-0 overflow-hidden">
-        <h4 className={`text-sm truncate ${notification.read ? 'text-gray-200' : 'text-white font-semibold'}`}>
+        <h4 className={`text-sm truncate ${notification.read ? 'text-zinc-200' : 'text-white font-semibold'}`}>
           {notification.title}
         </h4>
-        <p className="text-xs text-gray-400 line-clamp-2 mt-0.5 break-words">{notification.body}</p>
-        <p className="text-[11px] mt-1 text-gray-500">{getRelativeTime(notification.createdAt)}</p>
+        <p className="text-xs text-zinc-400 line-clamp-2 mt-0.5 break-words">{notification.body}</p>
+        <p className="text-[11px] mt-1 text-zinc-500">{getRelativeTime(notification.createdAt)}</p>
       </div>
     </button>
   );
@@ -356,16 +356,16 @@ export default function NotificationDropdown() {
   const tabClass = (tab: TabType) => `
     flex-1 px-4 py-2.5 text-sm font-medium transition-all duration-200
     ${activeTab === tab
-      ? 'text-yellow-400 border-b-2 border-yellow-500 bg-yellow-500/5'
-      : 'text-gray-400 hover:text-white hover:bg-gray-800/50'}
+      ? 'text-zinc-50 border-b-2 border-yellow-400'
+      : 'text-zinc-400 border-b-2 border-transparent hover:text-white'}
   `;
 
   const renderForYou = () => {
     if (!token) {
       return (
         <div className="flex flex-col items-center justify-center py-12 px-6 text-center">
-          <Bell className="w-10 h-10 text-gray-600 mb-3" />
-          <p className="text-gray-400 text-sm">Sign in to see your notifications</p>
+          <Bell className="w-10 h-10 text-zinc-600 mb-3" />
+          <p className="text-zinc-400 text-sm">Sign in to see your notifications</p>
           <button
             onClick={() => { close(); router.push('/auth/signin'); }}
             className="mt-3 text-sm font-medium text-yellow-400 hover:text-yellow-300"
@@ -375,15 +375,30 @@ export default function NotificationDropdown() {
         </div>
       );
     }
+    if (items.length === 0 && loading) {
+      return (
+        <div aria-busy="true" aria-label="Loading notifications" className="divide-y divide-app-border">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="flex gap-3 px-4 py-3.5">
+              <div className="h-10 w-10 shrink-0 animate-pulse rounded-lg bg-zinc-800" />
+              <div className="flex-1 space-y-2 pt-0.5">
+                <div className="h-3.5 w-3/4 animate-pulse rounded bg-zinc-800" />
+                <div className="h-3 w-1/2 animate-pulse rounded bg-zinc-800" />
+              </div>
+            </div>
+          ))}
+        </div>
+      );
+    }
     if (items.length === 0) {
       return (
         <div className="flex flex-col items-center justify-center py-12 text-center">
-          <Bell className="w-10 h-10 text-gray-600 mb-3" />
-          <p className="text-gray-400 text-sm">
+          <Bell className="w-10 h-10 text-zinc-600 mb-3" />
+          <p className="text-zinc-400 text-sm">
             {loading ? 'Loading…' : loadError ? "Couldn't load notifications" : 'No notifications yet'}
           </p>
           {!loading && !loadError && (
-            <p className="text-gray-500 text-xs mt-1">We&apos;ll let you know when something happens</p>
+            <p className="text-zinc-500 text-xs mt-1">We&apos;ll let you know when something happens</p>
           )}
         </div>
       );
@@ -405,18 +420,17 @@ export default function NotificationDropdown() {
         onClick={() => { setIsOpen(!isOpen); setSelectedIndex(-1); }}
         onKeyDown={handleKeyDown}
         className={`
-          relative p-2.5 rounded-xl transition-all duration-200
-          bg-yellow-500 hover:bg-yellow-400
-          focus:outline-none focus:ring-2 focus:ring-yellow-500/50
-          ${isOpen ? 'ring-2 ring-yellow-300' : ''}
+          relative flex h-10 w-10 items-center justify-center rounded-lg border transition-colors duration-150
+          focus:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400/60
+          ${isOpen ? 'border-app-border-strong bg-app-raised text-white' : 'border-app-border bg-app-surface text-zinc-300 hover:bg-app-raised hover:text-white'}
         `}
         aria-label={`Notifications${unreadCount > 0 ? `, ${unreadCount} unread` : ''}`}
         aria-expanded={isOpen}
         aria-haspopup="listbox"
       >
-        <Bell className="w-5 h-5 text-black" />
+        <Bell className="h-[18px] w-[18px]" />
         {unreadCount > 0 && (
-          <span className="absolute -top-1 -right-1 flex items-center justify-center min-w-[20px] h-[20px] px-1 text-[10px] font-bold text-yellow-500 bg-black border-2 border-yellow-500 rounded-full">
+          <span className="absolute -right-1.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-yellow-400 px-1 text-[10px] font-semibold tabular-nums text-black ring-2 ring-app-bg">
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}
@@ -425,7 +439,7 @@ export default function NotificationDropdown() {
       {isOpen && mounted && createPortal(
         <div
           ref={dropdownRef}
-          className="fixed bg-gray-900 border border-gray-800 rounded-2xl shadow-2xl shadow-black/60 overflow-hidden overflow-x-hidden box-border"
+          className="fixed bg-app-surface border border-app-border rounded-xl shadow-2xl shadow-black/60 overflow-hidden overflow-x-hidden box-border"
           style={{
             top: dropdownPosition.top,
             left: dropdownPosition.left,
@@ -438,25 +452,25 @@ export default function NotificationDropdown() {
           aria-label="Notifications"
           onKeyDown={handleKeyDown}
         >
-          <div className="flex items-center justify-between px-4 py-3 border-b border-gray-800">
+          <div className="flex items-center justify-between px-4 py-3 border-b border-app-border">
             <h3 className="text-base font-semibold text-white">Notifications</h3>
             <div className="flex items-center gap-1">
               {activeTab === 'foryou' && unreadCount > 0 && (
                 <button
                   onClick={markAllRead}
-                  className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs text-yellow-400 hover:bg-gray-800"
+                  className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs text-yellow-400 hover:bg-app-raised"
                 >
                   <CheckCheck className="w-3.5 h-3.5" />
                   Mark all read
                 </button>
               )}
-              <button onClick={close} className="p-1 rounded-lg hover:bg-gray-800 transition-colors" aria-label="Close notifications">
-                <X className="w-4 h-4 text-gray-400" />
+              <button onClick={close} className="p-1 rounded-lg hover:bg-app-raised transition-colors" aria-label="Close notifications">
+                <X className="w-4 h-4 text-zinc-400" />
               </button>
             </div>
           </div>
 
-          <div className="flex border-b border-gray-800">
+          <div className="flex border-b border-app-border">
             <button
               onClick={() => { setActiveTab('foryou'); setSelectedIndex(-1); }}
               className={tabClass('foryou')}
@@ -465,7 +479,7 @@ export default function NotificationDropdown() {
             >
               For you
               {unreadCount > 0 && (
-                <span className="ml-1.5 px-1.5 py-0.5 text-[10px] bg-yellow-500 text-black rounded-full">
+                <span className="ml-1.5 rounded bg-yellow-400/15 px-1.5 py-0.5 text-[10px] tabular-nums text-yellow-300">
                   {unreadCount > 99 ? '99+' : unreadCount}
                 </span>
               )}
@@ -477,11 +491,11 @@ export default function NotificationDropdown() {
               aria-selected={activeTab === 'upcoming'}
             >
               Upcoming
-              <span className="ml-1.5 px-1.5 py-0.5 text-[10px] bg-gray-800 rounded-full">{upcoming.length}</span>
+              <span className="ml-1.5 px-1.5 py-0.5 text-[10px] bg-app-raised rounded tabular-nums">{upcoming.length}</span>
             </button>
           </div>
 
-          <div ref={listRef} className="max-h-[360px] overflow-y-auto divide-y divide-gray-800/50 scrollbar-overlay">
+          <div ref={listRef} className="max-h-[360px] overflow-y-auto divide-y divide-app-border scrollbar-overlay">
             {activeTab === 'foryou'
               ? renderForYou()
               : upcoming.length > 0
@@ -495,8 +509,8 @@ export default function NotificationDropdown() {
                   ))
                 : (
                   <div className="flex flex-col items-center justify-center py-12 text-center">
-                    <Calendar className="w-10 h-10 text-gray-600 mb-3" />
-                    <p className="text-gray-400 text-sm">No upcoming events</p>
+                    <Calendar className="w-10 h-10 text-zinc-600 mb-3" />
+                    <p className="text-zinc-400 text-sm">No upcoming events</p>
                   </div>
                 )}
           </div>

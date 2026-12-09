@@ -101,7 +101,7 @@ export default function EventTicketPanel({
   const timings = useMemo(() => {
     if (!startDate) return '';
     const d = new Date(startDate);
-    return Number.isNaN(d.getTime()) ? '' : d.toLocaleString();
+    return Number.isNaN(d.getTime()) ? '' : d.toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
   }, [startDate]);
 
   const handleDownload = async () => {
@@ -128,7 +128,7 @@ export default function EventTicketPanel({
     return (
       <section
         aria-labelledby="event-ticket-title"
-        className="mt-4 rounded-xl border border-gray-800 bg-gray-900/80 p-4"
+        className="mt-4 app-card p-4"
       >
         <h3
           id="event-ticket-title"
@@ -143,7 +143,7 @@ export default function EventTicketPanel({
         >
           {lock.title}
         </p>
-        <p className="mt-1 text-xs text-gray-400">{lock.message}</p>
+        <p className="mt-1 text-xs text-zinc-400">{lock.message}</p>
       </section>
     );
   }
@@ -151,7 +151,7 @@ export default function EventTicketPanel({
   return (
     <section
       aria-labelledby="event-ticket-title"
-      className="mt-4 rounded-xl border border-gray-800 bg-gray-900/80 p-4"
+      className="mt-4 app-card p-4"
     >
       <div className="mb-3 flex items-center justify-between gap-3">
         <h3
@@ -165,7 +165,7 @@ export default function EventTicketPanel({
           type="button"
           onClick={handleDownload}
           disabled={isDownloading || isQrGenerating || !qrCodeDataUrl}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-yellow-400 px-3 py-1.5 text-xs font-semibold text-black transition-colors hover:bg-yellow-500 disabled:opacity-60"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-yellow-400 px-3 py-1.5 text-xs font-semibold text-black transition-colors hover:bg-yellow-300 disabled:opacity-60"
         >
           <Download className="h-3.5 w-3.5" aria-hidden />
           {isDownloading ? 'Saving…' : 'Download'}
@@ -173,7 +173,7 @@ export default function EventTicketPanel({
       </div>
       <p
         aria-live="polite"
-        className={`mb-3 text-xs ${checkInState === 'checked_in' ? 'text-emerald-300' : 'text-gray-400'}`}
+        className={`mb-3 text-xs ${checkInState === 'checked_in' ? 'text-emerald-300' : 'text-zinc-400'}`}
       >
         {checkInState === 'checked_in'
           ? `You're checked in${
