@@ -2,7 +2,7 @@
 
 import { setClubGroup, track } from '@/lib/analytics';
 import { eventTime, indiaCalendarDate } from '@/lib/eventTime';
-import { formatPublishAt, publishInputToIso, publishInputValue } from '@/lib/scheduledPublish';
+import { formatPublishAt, creationPublishSchedule, publishInputValue } from '@/lib/scheduledPublish';
 import React, { useEffect, useState, useCallback, use } from 'react';
 import {
   X,
@@ -524,17 +524,10 @@ const CreateEventModal: React.FC<CreateEventModalProps> = ({
         if (!img) {
           newErrors.image = 'Event image is required';
         }
-        if (publishLater) {
-          const publishAt = publishInputToIso(publishAtInput);
-          const eventStart = eventTime(formData.eventStartDate, 'start');
-          if (!publishAt) {
-            newErrors.publishAt = 'Choose when the event goes live';
-          } else if (Date.parse(publishAt) <= Date.now() + 2 * 60_000) {
-            newErrors.publishAt = 'Pick a time at least a few minutes from now';
-          } else if (eventStart !== null && Date.parse(publishAt) > eventStart) {
-            newErrors.publishAt = 'The event must go live before it starts';
-          }
-        }
+        const schedule = creationPublishSchedule(
+          publishLater, publishAtInput, eventTime(formData.eventStartDate, 'start'),
+        );
+        if (schedule.error) newErrors.publishAt = schedule.error;
         break;
     }
 
@@ -749,8 +742,16 @@ const CreateEventModal: React.FC<CreateEventModalProps> = ({
         delete payload.paymentAmount;
       }
       delete payload.isPaidEvent;
-      const scheduledFor = publishLater ? publishInputToIso(publishAtInput) : null;
-      if (scheduledFor) payload.publishAt = scheduledFor;
+      // Recheck after uploads/network requests in case the chosen time has passed.
+      const schedule = creationPublishSchedule(
+        publishLater, publishAtInput, eventTime(formData.eventStartDate, 'start'),
+      );
+      if (schedule.error) {
+        setErrors((prev) => ({ ...prev, publishAt: schedule.error! }));
+        return;
+      }
+      Object.assign(payload, schedule.payload);
+      const scheduledFor = schedule.payload.publishAt;
       if (saveAsDraft) payload.draft = true;
 
       const createEvent = await axios.post<{
@@ -2029,6 +2030,8 @@ const CreateEventModal: React.FC<CreateEventModalProps> = ({
                       </label>
                       <input
                         id="publishAt"
+                        aria-invalid={Boolean(errors.publishAt)}
+                        aria-describedby="publishAt-help"
                         type="datetime-local"
                         value={publishAtInput}
                         onChange={(e) => {
@@ -2044,10 +2047,10 @@ const CreateEventModal: React.FC<CreateEventModalProps> = ({
                         }`}
                       />
                       {errors.publishAt ? (
-                        <p className="mt-1 text-sm text-red-400">{errors.publishAt}</p>
+                        <p id="publishAt-help" role="alert" className="mt-1 text-sm text-red-400">{errors.publishAt}</p>
                       ) : (
-                        <p className="mt-1 text-xs text-gray-400">
-                          Until then only your club's organizers can see it. Followers are notified when it goes live.
+                        <p id="publishAt-help" className="mt-1 text-xs text-gray-400">
+                          Times use your device local time zone. Until then only your club's organizers can see it. Followers are notified when it goes live.
                         </p>
                       )}
                     </div>
