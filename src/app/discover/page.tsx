@@ -7,12 +7,10 @@ import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import {
   CalendarDays,
-  Flame,
   MapPin,
   MessageCircle,
   Download,
   PenSquare,
-  Sparkles,
   X,
 } from 'lucide-react';
 
@@ -123,7 +121,7 @@ function EventPinCard({
     <button
       type="button"
       onClick={onOpenEvents}
-      className="group relative mb-3 w-full break-inside-avoid overflow-hidden rounded-2xl border border-white/10 bg-gray-900/60 text-left shadow-lg shadow-black/25 transition-all duration-300 hover:-translate-y-1 hover:border-yellow-400/40 hover:shadow-yellow-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400/70"
+      className="group relative mb-3 w-full break-inside-avoid overflow-hidden rounded-xl border border-app-border bg-app-surface text-left transition duration-200 hover:-translate-y-0.5 hover:border-app-border-strong motion-reduce:transform-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400/70"
     >
       <div className={`relative ${event.heightClass} overflow-hidden`}>
         <Image
@@ -131,26 +129,25 @@ function EventPinCard({
           alt={event.title}
           fill
           sizes={sizes}
-          className="object-cover transition-transform duration-500 group-hover:scale-110"
+          className="object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none"
         />
         <div
-          className={`absolute inset-0 bg-gradient-to-t ${event.accent} to-transparent opacity-85`}
+          className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent"
         />
         <div className="absolute inset-x-0 bottom-0 p-3">
-          <div className="mb-2 inline-flex items-center gap-1 rounded-full border border-white/15 bg-black/45 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-white backdrop-blur-md">
-            <Sparkles className="h-3 w-3 text-yellow-300" />
+          <p className="mb-1 text-[11px] font-medium text-zinc-300">
             {event.category}
-          </div>
+          </p>
           <h3 className="text-sm font-semibold leading-tight text-white drop-shadow">
             {event.title}
           </h3>
           <div className="mt-2 space-y-1 text-[11px] text-white/85">
             <span className="flex items-center gap-1">
-              <CalendarDays className="h-3 w-3 text-yellow-300" />
+              <CalendarDays className="h-3 w-3 text-zinc-400" />
               {event.date}
             </span>
             <span className="flex items-center gap-1">
-              <MapPin className="h-3 w-3 text-yellow-300" />
+              <MapPin className="h-3 w-3 text-zinc-400" />
               {event.location}
             </span>
           </div>
@@ -333,16 +330,22 @@ export default function Feed() {
     postData();
   }, [page, feedRetryNonce]);
 
-  // Infinite scroll handler with debouncing
+  // Infinite scroll handler with debouncing. The feed scrolls inside the
+  // app shell's <main>, not the window, so listen to whichever scrolls.
   useEffect(() => {
     let ticking = false;
+    const scroller = document.getElementById('app-main');
+
+    const nearBottom = () =>
+      scroller
+        ? scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 200
+        : window.innerHeight + window.scrollY >= document.body.offsetHeight - 200;
 
     const handleScroll = () => {
       if (!ticking) {
         window.requestAnimationFrame(() => {
           if (
-            window.innerHeight + window.scrollY >=
-              document.body.offsetHeight - 200 &&
+            nearBottom() &&
             hasMore &&
             !isLoading &&
             !isFetchingMore
@@ -355,19 +358,30 @@ export default function Feed() {
       }
     };
 
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    const target: HTMLElement | Window = scroller ?? window;
+    target.addEventListener('scroll', handleScroll, { passive: true });
+    return () => target.removeEventListener('scroll', handleScroll);
   }, [hasMore, isLoading, isFetchingMore]);
 
   return (
-    <div className="min-h-screen w-full bg-transparent overflow-y-auto">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
-        <CampusPageHeader eyebrow="Around campus" title="The campus edit." description="People, ideas, and moments worth being part of." />
+    <div className="w-full">
+      <div>
+        <CampusPageHeader
+          eyebrow="Around campus"
+          title="The campus edit."
+          description="People, ideas, and moments worth being part of."
+          actions={
+            <div className="hidden items-center gap-2 sm:flex">
+              <NotificationDropdown />
+              <CreatePostButton onClick={openDownloadDialog} />
+            </div>
+          }
+        />
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-6">
           {/* Column 1-2: Main Content */}
           <div className="lg:col-span-2 space-y-4 sm:space-y-6">
-            {/* Responsive buttons/actions row */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            {/* Mobile actions row (desktop actions live in the page header) */}
+            <div className="flex flex-col gap-4 sm:hidden">
               {/* Mobile View - Profile Header and Create Post */}
               <div className="flex sm:hidden items-center justify-between gap-3 w-full">
                 {/* Profile Header Compact - Left side */}
@@ -385,21 +399,13 @@ export default function Feed() {
                     onClick={openDownloadDialog}
                     aria-haspopup="dialog"
                     aria-label="Create Post"
-                    className="h-12 w-12 rounded-full bg-yellow-400 text-black hover:bg-yellow-300"
+                    className="h-10 w-10 rounded-lg bg-yellow-400 p-0 text-black hover:bg-yellow-300"
                   >
                     <PenSquare aria-hidden className="h-5 w-5" />
                   </Button>
                 </div>
               </div>
 
-              {/* Desktop View - Create Post and Notifications */}
-              <div className="hidden sm:flex items-center gap-3">
-                <NotificationDropdown />
-                <CreatePostButton
-                  onClick={openDownloadDialog}
-                  className="w-full sm:w-auto"
-                />
-              </div>
             </div>
 
             <DiscoverCampusPreviews />
@@ -411,7 +417,7 @@ export default function Feed() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Get Zynvo on Google Play"
-              className="hidden lg:block overflow-hidden rounded-2xl border border-yellow-500/25 shadow-lg shadow-black/30 transition-colors hover:border-zinc-500"
+              className="hidden lg:block overflow-hidden rounded-xl border border-app-border transition-colors hover:border-app-border-strong"
             >
               <Image
                 src={PLAY_STORE_PROMO.wide}
@@ -427,28 +433,25 @@ export default function Feed() {
             <div className="lg:hidden mt-2">
               <div className="mb-3 flex items-center justify-between">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.22em] text-yellow-400/80">
+                  <h2 className="app-section-title">
                     Happening soon
-                  </p>
-                  <h2 className="text-lg font-semibold text-white">
-                    Event inspiration
                   </h2>
                 </div>
                 <Button
                   type="button"
                   variant="ghost"
                   onClick={openEventsPage}
-                  className="h-9 text-yellow-300 hover:bg-yellow-500/10 hover:text-yellow-200"
+                  className="h-9 text-yellow-400 hover:bg-app-raised hover:text-yellow-300"
                 >
                   View all
                 </Button>
               </div>
               <div
-                className="relative w-full overflow-hidden rounded-2xl"
+                className="relative w-full overflow-hidden rounded-xl"
                 ref={sliderRef}
               >
                 <div
-                  className="flex transition-transform duration-700"
+                  className="flex transition-transform duration-700 motion-reduce:transition-none"
                   style={{ transform: `translateX(-${slideIdx * 100}%)` }}
                 >
                   {sliderEvents.map((ev, i) => (
@@ -466,7 +469,7 @@ export default function Feed() {
                   {sliderEvents.map((_, i) => (
                     <span
                       key={i}
-                      className={`inline-block w-2 h-2 rounded-full ${slideIdx === i ? 'bg-yellow-400' : 'bg-gray-600'}`}
+                      className={`inline-block h-1.5 w-1.5 rounded-full transition-all ${slideIdx === i ? 'w-4 bg-yellow-400' : 'bg-zinc-600'}`}
                     />
                   ))}
                 </div>
@@ -480,7 +483,7 @@ export default function Feed() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Get Zynvo on Google Play"
-              className="lg:hidden block overflow-hidden rounded-2xl border border-yellow-500/25 shadow-lg shadow-black/30 transition-colors hover:border-zinc-500"
+              className="lg:hidden block overflow-hidden rounded-xl border border-app-border transition-colors hover:border-app-border-strong"
             >
               <Image
                 src={PLAY_STORE_PROMO.wideAlt}
@@ -535,7 +538,7 @@ export default function Feed() {
                   />
                 ))
               ) : (
-                <div className="rounded-xl border border-yellow-500/15 bg-gray-900/40 p-2 sm:p-4">
+                <div className="app-card p-2 sm:p-4">
                   <EmptyState
                     icon={MessageCircle}
                     title="No posts yet"
@@ -545,7 +548,7 @@ export default function Feed() {
                       type="button"
                       onClick={openDownloadDialog}
                       aria-haspopup="dialog"
-                      className="min-h-11 bg-yellow-500 hover:bg-yellow-400 text-black px-6 font-medium"
+                      className="h-10 rounded-lg bg-yellow-400 px-5 font-semibold text-black hover:bg-yellow-300"
                     >
                       Create Post
                     </Button>
@@ -554,31 +557,23 @@ export default function Feed() {
               )}
 
               {/* Loading more indicator */}
-              {isFetchingMore && (
-                <div className="flex justify-center items-center py-4">
-                  <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-yellow-500"></div>
-                  <span className="ml-2 text-yellow-400 text-sm">
-                    Loading more posts...
-                  </span>
-                </div>
-              )}
+              {isFetchingMore && <FeedPostSkeleton count={1} />}
             </div>
           </div>
 
           {/* Column 3: Event masonry sidebar */}
           <aside className="hidden lg:block">
-            <div className="sticky top-6 max-h-[calc(100vh-3rem)] overflow-y-auto pr-1 scrollbar-thin">
-              <div className="mb-4 rounded-2xl border border-zinc-800 bg-[#111113] p-5">
+            <div className="sticky top-0 max-h-[100dvh] overflow-y-auto pr-1 scrollbar-thin">
+              <div className="app-card mb-4 p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.24em] text-yellow-400/80">
-                      <Flame className="h-3.5 w-3.5" />
+                    <p className="text-xs font-medium text-zinc-500">
                       Discover events
                     </p>
-                    <h2 className="mt-2 text-xl font-semibold leading-tight text-white">
+                    <h2 className="mt-1 text-base font-semibold leading-tight text-zinc-100">
                       Your week, looking good.
                     </h2>
-                    <p className="mt-2 text-sm leading-relaxed text-gray-400">
+                    <p className="mt-2 text-sm leading-relaxed text-zinc-400">
                       Discover events, new ideas, and meetups
                       without leaving the feed.
                     </p>
@@ -587,7 +582,8 @@ export default function Feed() {
                     type="button"
                     size="sm"
                     onClick={openEventsPage}
-                    className="shrink-0 bg-yellow-500 px-3 text-black hover:bg-yellow-400"
+                    variant="outline"
+                    className="h-8 shrink-0 rounded-md border-app-border bg-app-raised px-3 text-zinc-100 hover:bg-zinc-800 hover:text-white"
                   >
                     View all
                   </Button>
@@ -606,14 +602,14 @@ export default function Feed() {
               </div>
 
               {/* Desktop Play Store promo */}
-              <div className="sticky bottom-0 z-10 mt-4 pt-2 bg-gradient-to-t from-black/90 via-black/60 to-transparent pb-2">
+              <div className="sticky bottom-0 z-10 mt-4 bg-gradient-to-t from-app-bg via-app-bg/80 to-transparent pb-2 pt-2">
                 <a
                   data-app-download="discover_bottom"
                   href={PLAY_STORE_URL}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Get Zynvo on Google Play"
-                  className="block overflow-hidden rounded-2xl border-2 border-yellow-400/40 bg-black/90 shadow-[0_16px_40px_rgba(0,0,0,0.5)] backdrop-blur-md transition hover:-translate-y-1 hover:border-yellow-400/60"
+                  className="block overflow-hidden rounded-xl border border-app-border bg-app-surface transition hover:border-app-border-strong"
                 >
                   <Image
                     src={PLAY_STORE_PROMO.portrait}
@@ -646,7 +642,7 @@ export default function Feed() {
             event.currentTarget.close();
           }
         }}
-        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-yellow-400/20 bg-gray-950 p-6 text-white shadow-2xl backdrop:bg-black/80"
+        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-xl border border-app-border bg-app-surface p-6 text-white shadow-2xl backdrop:bg-black/80"
       >
         <div className="mb-5 flex items-center justify-between">
           <Download aria-hidden className="h-7 w-7 text-yellow-400" />
@@ -655,17 +651,17 @@ export default function Feed() {
             autoFocus
             aria-label="Close"
             onClick={() => downloadDialogRef.current?.close()}
-            className="rounded-full p-2 text-gray-400 hover:bg-white/10 hover:text-white"
+            className="rounded-md p-2 text-zinc-400 hover:bg-app-raised hover:text-white"
           >
             <X aria-hidden className="h-5 w-5" />
           </button>
         </div>
-        <h2 id="download-to-post-title" className="text-2xl font-bold">
+        <h2 id="download-to-post-title" className="text-xl font-semibold">
           Create posts on the Zynvo app
         </h2>
         <p
           id="download-to-post-description"
-          className="mt-3 text-sm leading-6 text-gray-300"
+          className="mt-3 text-sm leading-6 text-zinc-400"
         >
           Download Zynvo for Android to share posts with your campus. Posting is
           available in the app.
@@ -673,7 +669,7 @@ export default function Feed() {
         <a
           href={PLAY_STORE_URL}
           data-app-download="discover_create_post_modal"
-          className="mt-6 flex items-center justify-center gap-2 rounded-xl bg-yellow-400 px-5 py-3 font-semibold text-black hover:bg-yellow-300"
+          className="app-btn-primary mt-6 h-11 w-full"
         >
           <Download aria-hidden className="h-5 w-5" />
           Download Android
@@ -681,7 +677,7 @@ export default function Feed() {
         <button
           type="button"
           onClick={() => downloadDialogRef.current?.close()}
-          className="mt-3 w-full rounded-xl border border-white/10 px-5 py-3 text-sm text-gray-300 hover:bg-white/5"
+          className="app-btn-ghost mt-2 h-11 w-full"
         >
           Maybe later
         </button>

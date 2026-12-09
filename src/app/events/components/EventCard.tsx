@@ -12,7 +12,8 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { eventData } from '@/types/global-Interface';
-import { Skeleton } from '@/components/ui/skeleton';
+import { EventCardSkeleton } from '@/components/feedback/Skeletons';
+import { Stagger, StaggerItem } from '@/components/motion';
 import { track } from '@/lib/analytics';
 import { eventShareUrl } from '@/lib/eventLinks';
 import { descriptionToPlainText } from '@/lib/richDescription';
@@ -72,20 +73,10 @@ export default function EventCard({
   };
 
   return (
-    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+    <Stagger className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
       {isLoading ? (
         Array.from({ length: 6 }, (_, index) => (
-          <div
-            key={index}
-            className="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950"
-          >
-            <Skeleton className="aspect-[4/3] w-full rounded-none bg-zinc-900" />
-            <div className="space-y-4 p-5">
-              <Skeleton className="h-6 w-3/4" />
-              <Skeleton className="h-4 w-full" />
-              <Skeleton className="h-10 w-full" />
-            </div>
-          </div>
+          <EventCardSkeleton key={index} />
         ))
       ) : error ? (
         <p
@@ -105,9 +96,9 @@ export default function EventCard({
           const location =
             event.university || event.clubName || 'Location to be announced';
           return (
+            <StaggerItem key={event.id} className="flex min-w-0">
             <article
-              key={event.id}
-              className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-zinc-800 bg-[#111113] transition-colors duration-150 hover:border-zinc-600 focus-within:border-yellow-400/60"
+              className="app-card-interactive group flex w-full min-w-0 flex-col overflow-hidden focus-within:border-yellow-400/60"
             >
               <div className="relative aspect-[4/3] overflow-hidden bg-zinc-900">
                 <Link
@@ -120,11 +111,11 @@ export default function EventCard({
                     alt={`${event.EventName} poster`}
                     fill
                     sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
-                    className="object-cover"
+                    className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                   />
                 </Link>
                 <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/65 to-transparent" />
-                <div className="pointer-events-none absolute left-4 top-4 flex h-16 w-14 flex-col items-center justify-center rounded-xl bg-[#fff9e8] text-zinc-950 shadow-sm">
+                <div className="pointer-events-none absolute left-4 top-4 flex h-16 w-14 flex-col items-center justify-center rounded-lg bg-zinc-50 text-zinc-950 shadow-sm">
                   {date ? (
                     <>
                       <span className="text-[10px] font-bold uppercase tracking-widest">
@@ -143,7 +134,7 @@ export default function EventCard({
                 </div>
                 <span className="pointer-events-none absolute bottom-4 left-4 rounded-md bg-black/75 px-2.5 py-1 text-xs font-medium text-white">
                   {event.isPaidEvent
-                    ? `INR ${event.paymentAmount ?? 'ï¿½'}`
+                    ? event.paymentAmount != null ? `INR ${event.paymentAmount}` : 'Paid entry'
                     : 'Free entry'}
                 </span>
                 {isScheduledEvent(event.publishAt) ? (
@@ -165,10 +156,10 @@ export default function EventCard({
                 </button>
               </div>
               <div className="flex flex-1 flex-col p-5">
-                <p className="mb-2 truncate text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-400">
+                <p className="mb-1.5 truncate text-xs font-medium text-zinc-500">
                   {event.clubName || 'Around campus'}
                 </p>
-                <h3 className="mb-2 text-xl font-semibold leading-tight tracking-tight text-zinc-100">
+                <h3 className="mb-2 text-lg font-semibold leading-snug tracking-tight text-zinc-100">
                   <Link
                     href={`/events/${event.id}`}
                     className="rounded-sm hover:text-yellow-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-yellow-400"
@@ -212,7 +203,7 @@ export default function EventCard({
                     attending
                   </p>
                 </div>
-                <div className="mt-5 flex items-center justify-between gap-3 border-t border-dashed border-zinc-700 pt-4">
+                <div className="mt-5 flex items-center justify-between gap-3 border-t border-app-border pt-4">
                   <span
                     className={`flex items-center gap-1 text-xs ${attending ? 'text-emerald-300' : 'text-zinc-500'}`}
                   >
@@ -221,9 +212,7 @@ export default function EventCard({
                         <Check className="h-3.5 w-3.5" />
                         You are attending
                       </>
-                    ) : (
-                      'Make a campus memory'
-                    )}
+                    ) : null}
                   </span>
                   <Link
                     href={`/events/${event.id}`}
@@ -235,6 +224,7 @@ export default function EventCard({
                 </div>
               </div>
             </article>
+            </StaggerItem>
           );
         })
       ) : (
@@ -242,6 +232,6 @@ export default function EventCard({
           No events found
         </p>
       )}
-    </div>
+    </Stagger>
   );
 }

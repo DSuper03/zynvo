@@ -108,6 +108,8 @@ import { buildAuthHref } from '@/lib/authReturnTo';
 import { getSafeErrorMessage } from '@/lib/safe-error';
 import { setClubGroup, track } from '@/lib/analytics';
 import { useDataChanged } from '@/lib/dataEvents';
+import { FadeIn } from '@/components/motion';
+import { ClubDetailSkeleton, EmptyState } from '@/components/feedback';
 
 // All dynamic content is driven by backend data; no hardcoded demo content
 
@@ -382,9 +384,7 @@ useEffect(() => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-900 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-yellow-500"></div>
-      </div>
+      <ClubDetailSkeleton />
     );
   }
 
@@ -393,10 +393,10 @@ useEffect(() => {
     const primaryLabel = requiresSignin ? 'Sign in to continue' : 'Sign up to join';
 
     return (
-      <div className="min-h-screen bg-[#0c0c0e] flex items-center justify-center px-4">
-        <div className="max-w-lg w-full rounded-2xl border border-yellow-400/30 bg-gray-950/90 p-6 text-center shadow-[0_0_30px_rgba(255,215,0,0.08)]">
-          <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-full bg-yellow-400 text-black">
-            <UserPlus className="h-7 w-7" />
+      <div className="flex min-h-[70vh] items-center justify-center">
+        <div className="app-card w-full max-w-lg p-6 text-center">
+          <div className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-xl border border-app-border bg-app-raised text-yellow-400">
+            <UserPlus className="h-6 w-6" />
           </div>
           <h1 className="text-2xl font-bold text-white mb-2">Join this club on Zynvo</h1>
           <p className="text-gray-300 mb-6">
@@ -424,12 +424,16 @@ useEffect(() => {
 
   if (!club || !club.id) {
     return (
-      <div className="min-h-screen bg-gray-900 flex items-center justify-center">
-        <div className="text-white text-center">
-          <h1 className="text-2xl font-bold mb-4">Club not found</h1>
-          <p className="text-gray-400">The club you're looking for doesn't exist or has been removed.</p>
-        </div>
-      </div>
+      <EmptyState
+        icon={Users}
+        title="Club not found"
+        description="The club you're looking for doesn't exist or has been removed."
+        className="min-h-[60vh]"
+      >
+        <Link href="/clubs" className="app-btn-secondary">
+          Browse clubs
+        </Link>
+      </EmptyState>
     );
   }
 
@@ -668,16 +672,16 @@ useEffect(() => {
       admin: {
         emoji: '⚡',
         label: 'Club Admin',
-        color: 'text-purple-400',
-        bgColor: 'bg-purple-400/10',
-        borderColor: 'border-purple-400/30',
+        color: 'text-zinc-200',
+        bgColor: 'bg-zinc-800',
+        borderColor: 'border-zinc-700',
       },
       member: {
         emoji: '🤝',
         label: 'Club Member',
-        color: 'text-blue-400',
-        bgColor: 'bg-blue-400/10',
-        borderColor: 'border-blue-400/30',
+        color: 'text-zinc-400',
+        bgColor: 'bg-app-raised',
+        borderColor: 'border-app-border',
       },
     };
     return config[role] || config.member;
@@ -691,85 +695,79 @@ useEffect(() => {
     return matchesText && (eventFilter === 'all' || state === eventFilter);
   });
 
+  const clubTabs = [
+    { id: 'events', label: 'Events', icon: Calendar, count: event.length },
+    { id: 'members', label: 'Members', icon: Users, count: getMemberCount(club) },
+    { id: 'social', label: 'Social', icon: Share2 },
+    { id: 'announcements', label: 'Announcements', icon: Bell },
+  ] as const;
+
   return (
-    <div className="min-h-screen bg-[#0c0c0e] w-full h-full pointer-events-auto">
-      <div className="mx-auto max-w-7xl px-4 pt-6">
-        <Breadcrumbs
-          items={[
-            { name: 'Home', path: '/' },
-            { name: 'Clubs', path: '/clubs' },
-            { name: club.name || 'Club', path: '/clubs/' + String(param.id || '') },
-          ]}
-        />
-      </div>
-      {/* Hero Section - Compact & Minimalist */}
-      <div className="relative w-full bg-[#0c0c0e] pointer-events-auto">
-        {/* Compact Header with Club Info */}
-        <div className="relative max-w-7xl mx-auto px-4 pt-8 pb-6">
-          <div className="flex flex-col md:flex-row items-start md:items-center gap-6">
-            {/* Club Logo - Compact */}
-            <div className="relative flex-shrink-0">
-              <div className="relative w-24 h-24 md:w-32 md:h-32 rounded-2xl overflow-hidden border border-zinc-700 bg-zinc-900">
-                <ClubLogo
-                  src={club.image}
-                  name={club.name}
-                  width={128}
-                  height={128}
-                  className="object-cover w-full h-full"
-                  priority
-                />
-              </div>
-            </div>
+    <div className="w-full pointer-events-auto">
+      <Breadcrumbs
+        items={[
+          { name: 'Home', path: '/' },
+          { name: 'Clubs', path: '/clubs' },
+          { name: club.name || 'Club', path: '/clubs/' + String(param.id || '') },
+        ]}
+      />
 
-            {/* Club Info Section */}
-            <div className="flex-1 min-w-0">
-              {/* College Name - Compact */}
-              <div className="flex items-center gap-2 mb-3">
-                <MapPin size={14} className="text-yellow-400 flex-shrink-0" />
-                <span className="text-gray-300 text-sm font-medium truncate">
-                  {club.collegeName}
-                </span>
-              </div>
-
-              {/* Club Name */}
-              <h1 className="text-3xl md:text-4xl font-semibold tracking-tight text-white mb-2 leading-tight">
-                {club.name}
-              </h1>
-
-              {/* Quick Stats - Compact */}
-              <div className="flex flex-wrap items-center gap-2">
-                <div className="flex items-center text-gray-300 bg-gray-800/50 px-2.5 py-1 rounded-lg text-xs">
-                  <Users size={12} className="mr-1.5 text-yellow-400" />
-                  <span>{getMemberCount(club)} members</span>
-                </div>
-                <span className="bg-gray-800/50 text-gray-200 px-2.5 py-1 rounded-lg text-xs border border-gray-700/50">
-                  {String(club.category || club.type || 'general').toString()}
-                </span>
-              </div>
-            </div>
+      {/* Club header */}
+      <FadeIn as="section" className="mt-6 flex flex-col gap-5 border-b border-app-border pb-6 sm:flex-row sm:items-center">
+        <div className="relative h-20 w-20 flex-shrink-0 overflow-hidden rounded-xl border border-app-border bg-app-raised md:h-24 md:w-24">
+          <ClubLogo
+            src={club.image}
+            name={club.name}
+            width={128}
+            height={128}
+            className="object-cover w-full h-full"
+            priority
+          />
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="mb-1.5 flex items-center gap-1.5 text-sm text-zinc-400">
+            <MapPin size={14} className="flex-shrink-0 text-zinc-500" />
+            <span className="truncate">{club.collegeName}</span>
+          </p>
+          <h1 className="text-[1.75rem] font-semibold leading-tight tracking-tight text-zinc-50 sm:text-4xl">
+            {club.name}
+          </h1>
+          <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
+            <span className="app-chip cursor-default hover:border-app-border hover:text-zinc-300">
+              <Users size={12} className="text-zinc-500" />
+              {getMemberCount(club)} members
+            </span>
+            <span className="app-chip cursor-default capitalize hover:border-app-border hover:text-zinc-300">
+              {String(club.category || club.type || 'general').toString()}
+            </span>
+            {club.isPopular && (
+              <span className="app-chip app-chip-active cursor-default">Popular</span>
+            )}
+            {club.isNew && (
+              <span className="app-chip app-chip-active cursor-default">New</span>
+            )}
           </div>
         </div>
-      </div>
+      </FadeIn>
 
-      {/* Club Details - Compact Layout */}
-      <div className="max-w-7xl mx-auto px-4 pt-6 pb-4">
-        <div className="flex flex-col lg:flex-row gap-6 mb-6">
-          {/* Left: Description & Info */}
-          <div className="flex-1 space-y-4">
-            {/* Description */}
-            <div className="bg-gray-900/30 backdrop-blur-sm rounded-xl p-4 border border-gray-800/50">
-              <div className="flex items-start justify-between gap-3 mb-2">
-                <h3 className="text-sm font-semibold text-yellow-400 uppercase tracking-wide">About</h3>
+      {/* Club details */}
+      <FadeIn delay={0.05} className="pt-6">
+        <div className="flex flex-col gap-6 lg:flex-row">
+          {/* Left: Description */}
+          <div className="flex-1">
+            <div className="app-card p-5">
+              <div className="mb-2 flex items-start justify-between gap-3">
+                <h2 className="text-sm font-semibold text-zinc-100">About</h2>
                 <button
                   onClick={() => setOpenCriteriaModal(true)}
-                  className="text-xs text-yellow-400/80 hover:text-yellow-300 transition-colors"
+                  className="text-xs font-medium text-yellow-400/90 transition-colors hover:text-yellow-300"
                   title="View membership criteria"
                 >
-                  Membership Criteria →
+                  Membership criteria
                 </button>
               </div>
               <p
-                className="text-gray-300 text-sm leading-relaxed"
+                className="text-sm leading-relaxed text-zinc-300"
                 style={
                   isDescriptionExpanded
                     ? undefined
@@ -786,64 +784,49 @@ useEffect(() => {
               {club?.description && club.description.length > 150 && (
                 <button
                   onClick={() => setIsDescriptionExpanded((v) => !v)}
-                  className="mt-2 text-xs text-yellow-400 hover:text-yellow-300 font-medium transition-colors"
+                  className="mt-2 text-xs font-medium text-yellow-400 transition-colors hover:text-yellow-300"
                 >
                   {isDescriptionExpanded ? 'Show less' : 'Read more'}
                 </button>
               )}
             </div>
-
-            {/* Additional Info Tags */}
-            <div className="flex flex-wrap gap-2">
-              {club.isPopular && (
-                <span className="bg-yellow-500/20 text-yellow-400 px-2.5 py-1 rounded-lg text-xs border border-yellow-400/30 font-medium">
-                  Popular
-                </span>
-              )}
-              {club.isNew && (
-                <span className="bg-yellow-500 text-black px-2.5 py-1 rounded-lg text-xs font-medium">
-                  New
-                </span>
-              )}
-            </div>
           </div>
 
-          {/* Right: Action Buttons - Compact */}
-          <div className="flex flex-col gap-3 lg:min-w-[200px] pointer-events-auto">
+          {/* Right: Actions */}
+          <div className="flex flex-col gap-3 pointer-events-auto lg:w-[340px]">
             <Button
               onClick={handleJoinClick}
-              className="w-full bg-yellow-500 hover:bg-yellow-400 text-black font-medium py-2.5 transition-all shadow-lg shadow-yellow-500/20 relative z-10 pointer-events-auto"
+              className="relative z-10 h-11 w-full rounded-lg bg-yellow-400 font-semibold text-black hover:bg-yellow-300 pointer-events-auto"
             >
-
-              <UserPlus className="w-4 h-4 mr-2" />
-              Join Club
+              <UserPlus className="h-4 w-4" />
+              Join club
             </Button>
 
             {isAdmin && (
               <Link href={`/admin/${id}`}>
                 <Button
                   variant="outline"
-                  className="w-full bg-blue-500/10 hover:bg-blue-500/20 border-blue-500/50 text-blue-400 hover:text-blue-300 font-medium py-2.5 transition-all text-sm"
+                  className="h-10 w-full rounded-lg border-app-border bg-app-surface text-zinc-200 hover:bg-app-raised hover:text-white"
                 >
-                  <Settings className="w-4 h-4 mr-2" />
-                  Admin Controls
+                  <Settings className="h-4 w-4" />
+                  Admin controls
                 </Button>
               </Link>
             )}
 
-            <div className="rounded-xl border border-yellow-500/40 bg-yellow-500/10 p-3">
-              <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-yellow-300">
-                <UserPlus className="h-3.5 w-3.5" />
-                Invite Link
+            <div className="app-card p-3.5">
+              <div className="mb-2 flex items-center gap-2 text-xs font-medium text-zinc-300">
+                <UserPlus className="h-3.5 w-3.5 text-zinc-500" />
+                Invite link
               </div>
-              <div className="flex overflow-hidden rounded-lg border border-yellow-500/30 bg-black/30">
+              <div className="flex overflow-hidden rounded-lg border border-app-border bg-app-bg">
                 <input
                   ref={inviteLinkInputRef}
                   readOnly
                   value={inviteFullUrl}
                   onClick={(e) => e.currentTarget.select()}
                   onFocus={(e) => e.currentTarget.select()}
-                  className="min-w-0 flex-1 bg-transparent px-3 py-2 text-xs text-gray-200 outline-none"
+                  className="min-w-0 flex-1 bg-transparent px-3 py-2 text-xs text-zinc-300 outline-none"
                   aria-label="Club invite link"
                 />
                 <button
@@ -853,160 +836,85 @@ useEffect(() => {
                     e.stopPropagation();
                     handleCopyInviteLink();
                   }}
-                  className="relative z-10 inline-flex cursor-pointer items-center justify-center gap-1.5 bg-yellow-500 px-3 py-2 text-xs font-semibold text-black transition-colors hover:bg-yellow-400"
+                  className="relative z-10 inline-flex cursor-pointer items-center justify-center gap-1.5 border-l border-app-border bg-app-raised px-3 py-2 text-xs font-medium text-zinc-100 transition-colors hover:bg-zinc-800"
                   title="Copy invite link"
                 >
                   {copiedInviteLink ? (
-                    <Check className="h-3.5 w-3.5" />
+                    <Check className="h-3.5 w-3.5 text-emerald-400" />
                   ) : (
                     <Copy className="h-3.5 w-3.5" />
                   )}
                   {copiedInviteLink ? 'Copied' : 'Copy'}
                 </button>
               </div>
-              {copiedInviteLink ? (
-                <p className="mt-2 text-xs text-green-300">Invite link copied to clipboard.</p>
-              ) : (
-                <p className="mt-2 text-xs text-yellow-100/70">Share this with students to bring them back here after signup.</p>
-              )}
+              <p className={`mt-2 text-xs ${copiedInviteLink ? 'text-emerald-300' : 'text-zinc-500'}`}>
+                {copiedInviteLink
+                  ? 'Invite link copied to clipboard.'
+                  : 'Share this with students to bring them back here after signup.'}
+              </p>
             </div>
 
-            <div className="flex gap-2">
+            <div className="grid grid-cols-2 gap-2">
               <Button
                 onClick={() => void handleShare()}
                 variant="outline"
-                size="icon"
-                className="flex-1 bg-gray-800/50 hover:bg-gray-700/50 text-white border-gray-700/50 transition-colors"
+                className="h-10 rounded-lg border-app-border bg-app-surface text-zinc-200 hover:bg-app-raised hover:text-white"
                 title="Share this club"
               >
-                <Share2 size={18} />
+                <Share2 className="h-4 w-4" />
+                Share
               </Button>
               <Button
                 variant="outline"
-                size="icon"
-                className="flex-1 bg-gray-800/50 hover:bg-gray-700/50 text-white border-gray-700/50 transition-colors"
+                className="h-10 rounded-lg border-app-border bg-app-surface text-zinc-400 hover:bg-app-raised hover:text-white"
                 title="Report club"
               >
-                <Flag size={18} />
+                <Flag className="h-4 w-4" />
+                Report
               </Button>
             </div>
           </div>
         </div>
+      </FadeIn>
+
+      {/* Section tabs */}
+      <div className="sticky top-0 z-30 -mx-4 mt-8 border-b border-app-border bg-app-bg/90 px-4 py-3 backdrop-blur-md sm:-mx-6 sm:px-6 md:-mx-8 md:px-8">
+        <div
+          role="tablist"
+          aria-label="Club sections"
+          className="app-tabs max-w-full overflow-x-auto scrollbar-hide"
+        >
+          {clubTabs.map((tab) => {
+            const Icon = tab.icon;
+            const selected = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                onClick={() => setActiveTab(tab.id)}
+                className="app-tab flex-shrink-0"
+              >
+                <Icon className="h-4 w-4" />
+                {tab.label}
+                {'count' in tab && (
+                  <span
+                    className={`rounded px-1.5 text-xs tabular-nums ${
+                      selected ? 'bg-yellow-400/15 text-yellow-300' : 'bg-app-raised text-zinc-500'
+                    }`}
+                  >
+                    {tab.count}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
-       {/* Navigation Tabs - Responsive Design */}
-       <div className="sticky top-0 z-40 backdrop-blur-xl mt-6 sm:mt-8">
-         <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-8">
-           {/* Mobile: Horizontal scroll tabs */}
-           <div className="block sm:hidden py-4">
-             <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-2">
-               <Button
-                 onClick={() => setActiveTab('events')}
-                 className={`flex-shrink-0 px-4 py-3 rounded-full font-semibold transition-colors duration-150 flex items-center gap-2 ${
-                   activeTab === 'events'
-                     ? 'bg-gradient-to-r from-yellow-500 to-yellow-400 text-black shadow-lg'
-                     : 'text-gray-400 bg-gray-800/50 hover:text-white hover:bg-gray-700/50'
-                 }`}
-               >
-                 <Calendar className="w-4 h-4" />
-                 <span className="text-sm">Events</span>
-                 <span className="px-1.5 py-0.5 bg-gray-600/50 text-xs rounded-full">{event.length}</span>
-               </Button>
-               <Button
-                 onClick={() => setActiveTab('members')}
-                 className={`flex-shrink-0 px-4 py-3 rounded-full font-semibold transition-colors duration-150 flex items-center gap-2 ${
-                   activeTab === 'members'
-                     ? 'bg-gradient-to-r from-yellow-500 to-yellow-400 text-black shadow-lg'
-                     : 'text-gray-400 bg-gray-800/50 hover:text-white hover:bg-gray-700/50'
-                 }`}
-               >
-                 <Users className="w-4 h-4" />
-                 <span className="text-sm">Members</span>
-                 <span className="px-1.5 py-0.5 bg-gray-600/50 text-xs rounded-full">{getMemberCount(club)}</span>
-               </Button>
-               <Button
-                 onClick={() => setActiveTab('social')}
-                 className={`flex-shrink-0 px-4 py-3 rounded-full font-semibold transition-colors duration-150 flex items-center gap-2 ${
-                   activeTab === 'social'
-                     ? 'bg-gradient-to-r from-yellow-500 to-yellow-400 text-black shadow-lg'
-                     : 'text-gray-400 bg-gray-800/50 hover:text-white hover:bg-gray-700/50'
-                 }`}
-               >
-                 <Share2 className="w-4 h-4" />
-                 <span className="text-sm">Social</span>
-               </Button>
-               <Button
-                 onClick={() => setActiveTab('announcements')}
-                 className={`flex-shrink-0 px-4 py-3 rounded-full font-semibold transition-colors duration-150 flex items-center gap-2 ${
-                   activeTab === 'announcements'
-                     ? 'bg-gradient-to-r from-yellow-500 to-yellow-400 text-black shadow-lg'
-                     : 'text-gray-400 bg-gray-800/50 hover:text-white hover:bg-gray-700/50'
-                 }`}
-               >
-                 <Bell className="w-4 h-4" />
-                 <span className="text-sm">Announcements</span>
-               </Button>
-             </div>
-           </div>
-
-           {/* Desktop: Centered tabs */}
-           <div className="hidden sm:flex justify-center py-6">
-             <div className="bg-gray-800/30 backdrop-blur-sm rounded-2xl p-2 shadow-2xl">
-               <div className="flex items-center gap-2">
-                 <Button
-                   onClick={() => setActiveTab('events')}
-                   className={`px-6 lg:px-8 py-3 lg:py-4 rounded-xl font-semibold transition-colors duration-150 flex items-center gap-2 lg:gap-3 ${
-                     activeTab === 'events'
-                       ? 'bg-gradient-to-r from-yellow-500 to-yellow-400 text-black shadow-lg shadow-yellow-500/25 transform scale-105'
-                       : 'text-gray-400 hover:text-white hover:bg-gray-700/50 hover:scale-105'
-                   }`}
-                 >
-                   <Calendar className="w-4 h-4 lg:w-5 lg:h-5" />
-                   <span className="text-sm lg:text-base">Events</span>
-                   <span className="px-2 py-1 bg-gray-600/50 text-xs rounded-full">{event.length}</span>
-                 </Button>
-                 <Button
-                   onClick={() => setActiveTab('members')}
-                   className={`px-6 lg:px-8 py-3 lg:py-4 rounded-xl font-semibold transition-colors duration-150 flex items-center gap-2 lg:gap-3 ${
-                     activeTab === 'members'
-                       ? 'bg-gradient-to-r from-yellow-500 to-yellow-400 text-black shadow-lg shadow-yellow-500/25 transform scale-105'
-                       : 'text-gray-400 hover:text-white hover:bg-gray-700/50 hover:scale-105'
-                   }`}
-                 >
-                   <Users className="w-4 h-4 lg:w-5 lg:h-5" />
-                   <span className="text-sm lg:text-base">Members</span>
-                   <span className="px-2 py-1 bg-gray-600/50 text-xs rounded-full">{getMemberCount(club)}</span>
-                 </Button>
-                 <Button
-                   onClick={() => setActiveTab('social')}
-                   className={`px-6 lg:px-8 py-3 lg:py-4 rounded-xl font-semibold transition-colors duration-150 flex items-center gap-2 lg:gap-3 ${
-                     activeTab === 'social'
-                       ? 'bg-gradient-to-r from-yellow-500 to-yellow-400 text-black shadow-lg shadow-yellow-500/25 transform scale-105'
-                       : 'text-gray-400 hover:text-white hover:bg-gray-700/50 hover:scale-105'
-                   }`}
-                 >
-                   <Share2 className="w-4 h-4 lg:w-5 lg:h-5" />
-                   <span className="text-sm lg:text-base">Social</span>
-                 </Button>
-                 <Button
-                   onClick={() => setActiveTab('announcements')}
-                   className={`px-6 lg:px-8 py-3 lg:py-4 rounded-xl font-semibold transition-colors duration-150 flex items-center gap-2 lg:gap-3 ${
-                     activeTab === 'announcements'
-                       ? 'bg-gradient-to-r from-yellow-500 to-yellow-400 text-black shadow-lg shadow-yellow-500/25 transform scale-105'
-                       : 'text-gray-400 hover:text-white hover:bg-gray-700/50 hover:scale-105'
-                   }`}
-                 >
-                   <Bell className="w-4 h-4 lg:w-5 lg:h-5" />
-                   <span className="text-sm lg:text-base">Announcements</span>
-                 </Button>
-               </div>
-             </div>
-           </div>
-         </div>
-       </div>
-
       {/* Main Content - Responsive Design */}
-      <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-8 py-4 sm:py-6 md:py-8 bg-[#0c0c0e]">
+      <div className="py-6 md:py-8">
         {/* Tab Content */}
         <div className="space-y-4 sm:space-y-6 md:space-y-8">
           {/* Events Tab */}
@@ -1015,8 +923,8 @@ useEffect(() => {
               <summary className="cursor-pointer font-semibold text-yellow-300">Curious about joining this club?</summary>
               <div className="mt-3 space-y-2">
                 <h3 className="font-semibold">{recruitmentNotice.Title}</h3>
-                <p className="whitespace-pre-line break-words text-sm text-gray-300">{recruitmentNotice.Description}</p>
-                <p className="text-sm text-gray-300">You can also browse club announcements in the Android app.</p>
+                <p className="whitespace-pre-line break-words text-sm text-zinc-300">{recruitmentNotice.Description}</p>
+                <p className="text-sm text-zinc-300">You can also browse club announcements in the Android app.</p>
                 <CampusPreviewPlayLink placement="club_recruitment" />
               </div>
             </details>
@@ -1052,14 +960,14 @@ useEffect(() => {
                 </div>
                 <div className="flex items-center gap-2 sm:gap-3">
                   <div className="relative flex-1 sm:flex-none">
-                    <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
                       type="text"
                       aria-label="Search club events"
                       value={eventSearch}
                       onChange={(e) => setEventSearch(e.target.value)}
                       placeholder="Search events..."
-                      className="bg-gray-800/50 rounded-lg sm:rounded-lg md:rounded-xl px-4 py-2 pl-10 text-white text-sm w-full sm:w-48 lg:w-64"
+                      className="bg-app-raised border border-app-border rounded-lg px-4 py-2 pl-10 text-white text-sm w-full sm:w-48 lg:w-64"
                     />
                   </div>
 <select aria-label="Filter club events" value={eventFilter} onChange={(e) => setEventFilter(e.target.value)} className="rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-zinc-200"><option value="all">All events</option><option value="open">Registration open</option><option value="ended">Past events</option></select>
@@ -1067,13 +975,13 @@ useEffect(() => {
               </div>
 
               {publishedEvents.length === 0 ? (
-                <div className="bg-gray-900/50 backdrop-blur-sm rounded-xl sm:rounded-2xl p-8 sm:p-12 md:p-16 text-center">
-                  <div className="w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 mx-auto bg-gray-800/50 rounded-full flex items-center justify-center mb-4 sm:mb-6">
-                    <CalendarDays className="w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 text-gray-400" />
+                <div className="app-card p-8 sm:p-12 md:p-16 text-center">
+                  <div className="w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 mx-auto bg-app-raised rounded-xl flex items-center justify-center mb-4 sm:mb-6">
+                    <CalendarDays className="w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 text-zinc-400" />
                   </div>
                   <h3 className="text-lg sm:text-xl font-bold text-white mb-2">No Events Yet</h3>
-                  <p className="text-gray-400 mb-4 sm:mb-6 text-sm sm:text-base">This club hasn't posted any events yet. Be the first to create one!</p>
-                  <Button onClick={() => setIsCreateEventModalOpen(true)} className="px-4 py-2 sm:px-6 sm:py-3 bg-yellow-500 hover:bg-yellow-400 text-black rounded-lg sm:rounded-xl font-semibold transition-colors text-sm sm:text-base touch-manipulation">
+                  <p className="text-zinc-400 mb-4 sm:mb-6 text-sm sm:text-base">This club hasn't posted any events yet. Be the first to create one!</p>
+                  <Button onClick={() => setIsCreateEventModalOpen(true)} className="px-4 py-2 sm:px-6 sm:py-3 bg-yellow-500 hover:bg-yellow-400 text-black rounded-lg font-semibold transition-colors text-sm sm:text-base touch-manipulation">
                     Create First Event
                   </Button>
                 </div>
@@ -1086,7 +994,7 @@ useEffect(() => {
                     <Link
                       key={eventItem.id}
                       href={`/events/${eventItem.id}`}
-                      className="block group bg-gray-900/50 backdrop-blur-sm rounded-xl sm:rounded-2xl transition-colors duration-150 overflow-hidden hover:ring-2 hover:ring-yellow-400/50 cursor-pointer"
+                      className="block group app-card-interactive overflow-hidden cursor-pointer"
                     >
                       <div className="flex flex-col md:flex-row">
                         {/* Event Image - Mobile Optimized */}
@@ -1101,7 +1009,7 @@ useEffect(() => {
                           />
                           <div className="absolute inset-0 bg-gradient-to-t md:bg-gradient-to-r from-black/60 via-transparent to-transparent"></div>
                           <div className="absolute top-3 left-3 sm:top-4 sm:left-4">
-                            <span className="px-2 py-1 sm:px-3 sm:py-1 bg-yellow-500/90 text-black text-xs font-semibold rounded-full">
+                            <span className="px-2 py-1 sm:px-3 sm:py-1 bg-black/70 text-white text-xs font-medium rounded-md backdrop-blur-sm">
                               {eventItem.createdAt.toLocaleDateString()}
                             </span>
                           </div>
@@ -1117,11 +1025,11 @@ useEffect(() => {
                                 </h3>
                               </div>
 
-                              <p className="text-gray-300 mb-3 sm:mb-4 leading-relaxed text-sm sm:text-base line-clamp-2">
+                              <p className="text-zinc-300 mb-3 sm:mb-4 leading-relaxed text-sm sm:text-base line-clamp-2">
                                 {eventItem.description}
                               </p>
 
-                              <div className="flex flex-wrap items-center gap-2 sm:gap-4 mb-3 sm:mb-4 text-xs sm:text-sm text-gray-400">
+                              <div className="flex flex-wrap items-center gap-2 sm:gap-4 mb-3 sm:mb-4 text-xs sm:text-sm text-zinc-400">
                                 <div className="flex items-center gap-1 sm:gap-2">
                                    <MapPin className="w-3 h-3 sm:w-4 sm:h-4 flex-shrink-0" />
                                   <span className="truncate">{eventItem.Venue}</span>
@@ -1151,7 +1059,7 @@ useEffect(() => {
                                     e.preventDefault();
                                     router.push(`/events/${eventItem.id}`);
                                   }}
-                                  className="px-4 py-2 sm:px-6 sm:py-2 bg-yellow-500 hover:bg-yellow-400 text-black rounded-lg sm:rounded-xl font-semibold text-xs sm:text-sm transition-all duration-200 hover:scale-105 active:scale-95 touch-manipulation"
+                                  className="px-4 py-2 sm:px-6 sm:py-2 bg-yellow-500 hover:bg-yellow-400 text-black rounded-lg font-semibold text-xs sm:text-sm transition-all duration-200 hover:scale-105 active:scale-95 touch-manipulation"
                                 >
                                   <UserPlus className="w-3 h-3 sm:w-4 sm:h-4 inline mr-1 sm:mr-2" />
                                   {registrationState === 'open' ? 'RSVP' : 'View event'}
@@ -1162,7 +1070,7 @@ useEffect(() => {
                                     e.preventDefault();
                                     void handleShare(eventItem);
                                   }}
-                                  className="px-3 py-2 sm:px-4 sm:py-2 bg-gray-800/50 hover:bg-gray-700/50 text-gray-300 hover:text-white rounded-lg sm:rounded-xl font-medium text-xs sm:text-sm transition-all touch-manipulation"
+                                  className="px-3 py-2 sm:px-4 sm:py-2 bg-app-raised border border-app-border hover:bg-zinc-800 text-zinc-300 hover:text-white rounded-lg font-medium text-xs sm:text-sm transition-all touch-manipulation"
                                   title="Share this event"
                                 >
                                   <Share className="w-3 h-3 sm:w-4 sm:h-4 inline mr-1 sm:mr-2" />
@@ -1170,7 +1078,7 @@ useEffect(() => {
                                 </button>
                               </div>
                               <span
-                                className="p-2 rounded-lg bg-gray-800/50 hover:bg-gray-700/50 text-gray-400 hover:text-white transition-all touch-manipulation self-end sm:self-auto inline-flex"
+                                className="p-2 rounded-lg bg-app-raised border border-app-border hover:bg-zinc-800 text-zinc-400 hover:text-white transition-all touch-manipulation self-end sm:self-auto inline-flex"
                                 title="View event"
                               >
                                 <ExternalLink className="w-3 h-3 sm:w-4 sm:h-4" />
@@ -1198,14 +1106,14 @@ useEffect(() => {
                 </div>
                 <div className="flex items-center gap-2 sm:gap-3">
                   <div className="relative flex-1 sm:flex-none">
-                    <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
                       type="text"
                       placeholder="Search members..."
-                      className="bg-gray-800/50 rounded-lg sm:rounded-xl px-4 py-2 pl-10 text-white text-sm w-full sm:w-48 lg:w-64"
+                      className="bg-app-raised border border-app-border rounded-lg px-4 py-2 pl-10 text-white text-sm w-full sm:w-48 lg:w-64"
                     />
                   </div>
-                  <select className="bg-gray-800/50 rounded-lg sm:rounded-xl px-3 py-2 text-white text-sm">
+                  <select className="bg-app-raised border border-app-border rounded-lg px-3 py-2 text-white text-sm">
                     <option>All</option>
                     <option>Admins</option>
                     <option>Recent</option>
@@ -1221,10 +1129,10 @@ useEffect(() => {
                     if (founder) {
                       const founderRole = getRoleBadgeConfig('founder');
                       return (
-                        <div className="bg-gradient-to-r from-yellow-500/10 to-yellow-400/5 border-2 border-yellow-400/40 rounded-xl sm:rounded-2xl p-4 sm:p-5">
+                        <div className="app-card border-yellow-400/30 p-4 sm:p-5">
                           <div className="flex items-start gap-4">
                             <div className="relative flex-shrink-0">
-                              <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-lg sm:rounded-xl overflow-hidden border-2 border-yellow-400/50">
+                              <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-lg overflow-hidden border-2 border-yellow-400/50">
                                 <Image
                                   src={founder.profileAvatar || '/default-avatar.jpg'}
                                   alt={founder.name || 'Founder'}
@@ -1233,24 +1141,24 @@ useEffect(() => {
                                   className="w-full h-full object-cover"
                                 />
                               </div>
-                              <div className="absolute -top-2 -right-2 w-8 h-8 bg-yellow-400 rounded-full flex items-center justify-center text-black text-lg font-bold">👑</div>
+                              
                             </div>
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center gap-2 mb-1">
                                 <h3 className="text-base sm:text-lg font-bold text-yellow-300">
                                   {founder.name || founder.fullName || founder.username || 'Founder'}
                                 </h3>
-                                <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${founderRole.bgColor} ${founderRole.color} border ${founderRole.borderColor}`}>
+                                <span className={`px-2 py-0.5 rounded-md text-xs font-medium ${founderRole.bgColor} ${founderRole.color} border ${founderRole.borderColor}`}>
                                   {founderRole.label}
                                 </span>
                               </div>
                               {founder.course && (
-                                <p className="text-sm text-gray-300">
+                                <p className="text-sm text-zinc-300">
                                   {founder.course} {founder.year && `• ${founder.year} Year`}
                                 </p>
                               )}
                               {founder.email && (
-                                <p className="text-xs text-gray-400 truncate mt-1">{founder.email}</p>
+                                <p className="text-xs text-zinc-400 truncate mt-1">{founder.email}</p>
                               )}
                             </div>
                           </div>
@@ -1262,7 +1170,7 @@ useEffect(() => {
 
                   {/* Other Members List */}
                   <div className="space-y-3">
-                    <h3 className="text-sm font-semibold text-gray-400 uppercase tracking-wide pl-1">
+                    <h3 className="text-sm font-semibold text-zinc-400 uppercase tracking-wide pl-1">
                       Other Members ({getSortedMembers().filter(m => getMemberRole(m) !== 'founder').length})
                     </h3>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
@@ -1272,12 +1180,12 @@ useEffect(() => {
                         return (
                           <div
                             key={member.id || index}
-                            className="group bg-gray-900/50 backdrop-blur-sm rounded-xl sm:rounded-2xl p-3 sm:p-4 transition-colors duration-150 border border-gray-800 hover:border-gray-700"
+                            className="group app-card p-3 sm:p-4 transition-colors duration-150 hover:border-app-border-strong"
                           >
                             <div className="flex items-center gap-3 sm:gap-4">
                               {/* Avatar - Mobile Optimized */}
                               <div className="relative flex-shrink-0">
-                                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl overflow-hidden transition-colors">
+                                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-lg overflow-hidden transition-colors">
                                   <Image
                                     src={member.profileAvatar || '/default-avatar.jpg'}
                                     alt={member.name || 'Member'}
@@ -1296,10 +1204,10 @@ useEffect(() => {
                                     {member.name || member.fullName || member.username || 'Member'}
                                   </h4>
                                 </div>
-                                <span className={`inline-block px-2 py-0.5 rounded-full text-xs font-semibold ${roleConfig.bgColor} ${roleConfig.color} border ${roleConfig.borderColor} mb-1`}>
-                                  {roleConfig.emoji} {roleConfig.label}
+                                <span className={`inline-block px-2 py-0.5 rounded-md text-xs font-medium ${roleConfig.bgColor} ${roleConfig.color} border ${roleConfig.borderColor} mb-1`}>
+                                  {roleConfig.label}
                                 </span>
-                                <div className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm text-gray-400">
+                                <div className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm text-zinc-400">
                                   {member.course && (
                                     <span className="truncate">{member.course}</span>
                                   )}
@@ -1309,7 +1217,7 @@ useEffect(() => {
                                   )}
                                 </div>
                                 {member.email && (
-                                  <p className="text-xs text-gray-500 truncate">{member.email}</p>
+                                  <p className="text-xs text-zinc-500 truncate">{member.email}</p>
                                 )}
                               </div>
                             </div>
@@ -1322,21 +1230,21 @@ useEffect(() => {
                   {/* Load More */}
                   {club.members.length > 20 && (
                     <div className="text-center">
-                      <button className="px-6 py-3 bg-gray-800/50 hover:bg-gray-700/50 text-gray-300 hover:text-white rounded-xl font-medium transition-all">
+                      <button className="px-6 py-3 bg-app-raised border border-app-border hover:bg-zinc-800 text-zinc-300 hover:text-white rounded-xl font-medium transition-all">
                         Load More Members ({club.members.length - 20} remaining)
                       </button>
                     </div>
                   )}
                 </div>
               ) : (
-                <div className="bg-gray-900/50 backdrop-blur-sm rounded-2xl p-16 text-center">
-                  <div className="w-24 h-24 mx-auto bg-gray-800/50 rounded-full flex items-center justify-center mb-6">
-                    <Users className="w-12 h-12 text-gray-400" />
+                <div className="app-card p-16 text-center">
+                  <div className="w-24 h-24 mx-auto bg-app-raised rounded-xl flex items-center justify-center mb-6">
+                    <Users className="w-12 h-12 text-zinc-400" />
                   </div>
                   <h3 className="text-xl font-bold text-white mb-2">No Members Yet</h3>
-                  <p className="text-gray-400 mb-6">Be the first to join this amazing club!</p>
+                  <p className="text-zinc-400 mb-6">Be the first to join this club.</p>
                   {usersClub ? (
-                    <div className="px-6 py-3 bg-gradient-to-r from-green-600 to-green-500 text-white rounded-xl font-semibold flex items-center justify-center">
+                    <div className="app-btn-primary">
                       <UserCheck className="w-5 h-5 mr-2" />
                       You are already joined
                     </div>
@@ -1373,10 +1281,10 @@ useEffect(() => {
                       href={socialLinks.instagram}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group bg-gradient-to-br from-purple-600 via-pink-600 to-orange-500 rounded-xl sm:rounded-2xl p-6 sm:p-8 transition-colors duration-150 hover:scale-105 hover:shadow-lg hover:shadow-pink-500/25"
+                      className="group app-card-interactive p-6 sm:p-8"
                     >
                       <div className="flex flex-col items-center text-center space-y-4">
-                        <div className="w-16 h-16 sm:w-20 sm:h-20 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center group-hover:bg-white/30 transition-colors">
+                        <div className="w-16 h-16 sm:w-20 sm:h-20 bg-app-raised rounded-xl flex items-center justify-center transition-colors group-hover:bg-zinc-800">
                           <Instagram className="w-8 h-8 sm:w-10 sm:h-10 text-white" />
                         </div>
                         <div>
@@ -1397,10 +1305,10 @@ useEffect(() => {
                       href={socialLinks.linkedin}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group bg-gradient-to-br from-blue-600 to-blue-700 rounded-xl sm:rounded-2xl p-6 sm:p-8 transition-colors duration-150 hover:scale-105 hover:shadow-lg hover:shadow-blue-500/25"
+                      className="group app-card-interactive p-6 sm:p-8"
                     >
                       <div className="flex flex-col items-center text-center space-y-4">
-                        <div className="w-16 h-16 sm:w-20 sm:h-20 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center group-hover:bg-white/30 transition-colors">
+                        <div className="w-16 h-16 sm:w-20 sm:h-20 bg-app-raised rounded-xl flex items-center justify-center transition-colors group-hover:bg-zinc-800">
                           <Linkedin className="w-8 h-8 sm:w-10 sm:h-10 text-white" />
                         </div>
                         <div>
@@ -1421,10 +1329,10 @@ useEffect(() => {
                       href={socialLinks.twitter}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group bg-gradient-to-br from-sky-500 to-blue-500 rounded-xl sm:rounded-2xl p-6 sm:p-8 transition-colors duration-150 hover:scale-105 hover:shadow-lg hover:shadow-sky-500/25"
+                      className="group app-card-interactive p-6 sm:p-8"
                     >
                       <div className="flex flex-col items-center text-center space-y-4">
-                        <div className="w-16 h-16 sm:w-20 sm:h-20 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center group-hover:bg-white/30 transition-colors">
+                        <div className="w-16 h-16 sm:w-20 sm:h-20 bg-app-raised rounded-xl flex items-center justify-center transition-colors group-hover:bg-zinc-800">
                           <Twitter className="w-8 h-8 sm:w-10 sm:h-10 text-white" />
                         </div>
                         <div>
@@ -1440,12 +1348,12 @@ useEffect(() => {
                   )}
                 </div>
               ) : (
-                <div className="bg-gray-900/50 backdrop-blur-sm rounded-xl sm:rounded-2xl p-8 sm:p-12 md:p-16 text-center">
-                  <div className="w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 mx-auto bg-gray-800/50 rounded-full flex items-center justify-center mb-4 sm:mb-6">
-                    <Share2 className="w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 text-gray-400" />
+                <div className="app-card p-8 sm:p-12 md:p-16 text-center">
+                  <div className="w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 mx-auto bg-app-raised rounded-xl flex items-center justify-center mb-4 sm:mb-6">
+                    <Share2 className="w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 text-zinc-400" />
                   </div>
                   <h3 className="text-lg sm:text-xl font-bold text-white mb-2">No Social Media Links</h3>
-                  <p className="text-gray-400 mb-4 sm:mb-6 text-sm sm:text-base">This club hasn't added any social media links yet.</p>
+                  <p className="text-zinc-400 mb-4 sm:mb-6 text-sm sm:text-base">This club hasn't added any social media links yet.</p>
                 </div>
               )}
             </div>
@@ -1462,31 +1370,31 @@ useEffect(() => {
       </div>
 
       {/* Footer - Mobile Optimized */}
-      <footer className="bg-black/80 backdrop-blur-sm mt-8 sm:mt-12 md:mt-16 border-t border-gray-800/50 w-full">
+      <footer className="mt-8 sm:mt-12 border-t border-app-border w-full">
         <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-8 py-6 sm:py-8">
           <div className="flex flex-col sm:flex-row justify-between items-center gap-4 sm:gap-6">
             <div className="flex items-center gap-2 sm:gap-3">
-              <div className="w-6 h-6 sm:w-8 sm:h-8 bg-gradient-to-r from-yellow-500 to-yellow-400 rounded-lg flex items-center justify-center">
+              <div className="w-6 h-6 sm:w-8 sm:h-8 bg-yellow-400 rounded-lg flex items-center justify-center">
                 <span className="text-black font-bold text-sm sm:text-base">Z</span>
               </div>
               <span className="text-base sm:text-lg font-bold text-white">Zynvo</span>
-              <span className="text-gray-500 text-xs sm:text-sm hidden sm:inline">• Campus Communities</span>
+              <span className="text-zinc-500 text-xs sm:text-sm hidden sm:inline">• Campus Communities</span>
             </div>
 
             <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-6">
               <div className="flex items-center gap-3 sm:gap-4">
-                <a href="#" className="text-gray-400 hover:text-yellow-400 transition-colors touch-manipulation">
+                <a href="#" className="text-zinc-400 hover:text-yellow-400 transition-colors touch-manipulation">
                   <Globe className="w-4 h-4" />
                 </a>
                 <button
                   onClick={() => void handleShare()}
-                  className="text-gray-400 hover:text-yellow-400 transition-colors touch-manipulation"
+                  className="text-zinc-400 hover:text-yellow-400 transition-colors touch-manipulation"
                   title="Share this club"
                 >
                   <Share2 className="w-4 h-4" />
                 </button>
               </div>
-              <p className="text-gray-500 text-xs sm:text-sm text-center sm:text-left">
+              <p className="text-zinc-500 text-xs sm:text-sm text-center sm:text-left">
                 © 2026 Zynvo. All rights reserved.
               </p>
             </div>
@@ -1517,7 +1425,7 @@ useEffect(() => {
       {openCriteriaModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center">
           <div className="absolute inset-0 bg-black/70" onClick={() => setOpenCriteriaModal(false)}></div>
-          <div className="relative z-10 w-full max-w-xl mx-4 bg-gray-950 border border-yellow-400/30 rounded-2xl p-6 text-white shadow-[0_0_30px_rgba(255,215,0,0.08)]">
+          <div className="relative z-10 w-full max-w-xl mx-4 bg-app-surface border border-app-border rounded-xl p-6 text-white shadow-2xl">
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-xl font-semibold text-yellow-300">Membership Criteria</h3>
               <button
@@ -1527,7 +1435,7 @@ useEffect(() => {
                 Close
               </button>
             </div>
-            <div className="max-h-80 overflow-auto pr-1 text-gray-200 leading-relaxed whitespace-pre-wrap">
+            <div className="max-h-80 overflow-auto pr-1 text-zinc-200 leading-relaxed whitespace-pre-wrap">
               {club?.requirements?.trim() ? club.requirements : 'No membership criteria provided.'}
             </div>
           </div>

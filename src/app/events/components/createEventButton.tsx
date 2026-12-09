@@ -15,7 +15,7 @@ export default function CreateEventButton({
     <Button
       type="button"
       onClick={onClick}
-      className={`inline-flex h-11 items-center gap-2 rounded-xl bg-yellow-400 px-4 text-sm font-semibold text-black transition-colors duration-150 hover:bg-yellow-300 ${className}`}
+      className={`h-10 rounded-lg bg-yellow-400 px-4 font-semibold text-black hover:bg-yellow-300 ${className}`}
     >
       <Plus className="h-4 w-4" />
       Create event

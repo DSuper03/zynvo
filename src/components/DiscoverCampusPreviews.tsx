@@ -38,12 +38,12 @@ function TodayEvents() {
     staleTime: 60_000,
   });
 
-  if (isPending) return <p role="status" className="text-sm text-gray-300">Looking for events today?</p>;
+  if (isPending) return <div role="status" aria-label="Loading today's events" className="space-y-2"><div className="h-4 w-40 animate-pulse rounded bg-zinc-800" /><div className="h-3 w-28 animate-pulse rounded bg-zinc-800" /></div>;
   if (isError) {
-    return <button type="button" onClick={() => refetch()} className="text-sm text-yellow-300 underline">Could not load events. Try again</button>;
+    return <button type="button" onClick={() => refetch()} className="text-sm text-yellow-400 hover:text-yellow-300">Could not load events. Try again</button>;
   }
   if (!data.length) {
-    return <Link href="/events" className="text-sm text-yellow-300 underline">No matches in the latest listings. Browse all events</Link>;
+    return <Link href="/events" className="text-sm text-yellow-400 hover:text-yellow-300">No matches in the latest listings. Browse all events</Link>;
   }
 
   return (
@@ -51,8 +51,8 @@ function TodayEvents() {
       <ul className="space-y-2 text-sm">
         {data.map((event) => (
           <li key={event.id}>
-            <Link href={`/events/${encodeURIComponent(event.id)}`} className="font-semibold text-yellow-300 hover:underline">{event.EventName}</Link>
-            {event.Venue && <p className="text-gray-300">{event.Venue}</p>}
+            <Link href={`/events/${encodeURIComponent(event.id)}`} className="font-medium text-zinc-100 hover:text-yellow-300">{event.EventName}</Link>
+            {event.Venue && <p className="text-zinc-400">{event.Venue}</p>}
           </li>
         ))}
       </ul>
@@ -69,21 +69,21 @@ export default function DiscoverCampusPreviews() {
 
   return (
     <section aria-label="Campus ideas" className="mb-5 grid gap-3 sm:grid-cols-2">
-      <div className="space-y-3 rounded-xl border border-yellow-400/20 bg-neutral-950 p-4">
-        <h2 className="font-semibold text-white">Free between classes?</h2>
+      <div className="app-card space-y-3 p-4">
+        <h2 className="text-sm font-semibold text-zinc-100">Free between classes?</h2>
         <button
           type="button"
           aria-expanded={showToday}
           onClick={() => setShowToday((shown) => !shown)}
-          className="text-sm font-semibold text-yellow-300 underline underline-offset-4"
+          className="text-sm font-medium text-yellow-400 transition-colors hover:text-yellow-300"
         >
           {showToday ? 'Hide events' : 'See what starts today'}
         </button>
         {showToday && <TodayEvents />}
       </div>
-      <div className="space-y-3 rounded-xl border border-yellow-400/20 bg-neutral-950 p-4">
-        <p className="text-xs font-semibold text-yellow-300">Campus Drop sample</p>
-        <h2 className="font-semibold text-white">A class gets cancelled. What do you do?</h2>
+      <div className="app-card space-y-3 p-4">
+        <p className="text-xs font-medium text-zinc-500">Campus Drop sample</p>
+        <h2 className="text-sm font-semibold text-zinc-100">A class gets cancelled. What do you do?</h2>
         <div role="group" aria-label="Sample answers" className="flex flex-wrap gap-2">
           {sampleAnswers.map((option) => (
             <button
@@ -91,7 +91,7 @@ export default function DiscoverCampusPreviews() {
               type="button"
               aria-pressed={answer === option}
               onClick={() => setAnswer(option)}
-              className="rounded-full border border-white/25 px-3 py-1.5 text-xs text-white hover:bg-white/10 aria-pressed:border-yellow-400 aria-pressed:text-yellow-300"
+              className="app-chip aria-pressed:border-yellow-400/60 aria-pressed:bg-yellow-400/10 aria-pressed:text-yellow-200"
             >
               {option}
             </button>
@@ -99,7 +99,7 @@ export default function DiscoverCampusPreviews() {
         </div>
         {answer && (
           <div className="space-y-2">
-            <p role="status" className="text-sm text-gray-300">Your pick: {answer}. In a live Drop, you can compare your answer with your campus.</p>
+            <p role="status" className="text-sm text-zinc-400">Your pick: {answer}. In a live Drop, you can compare your answer with your campus.</p>
             <CampusPreviewPlayLink placement="discover_drop_sample" />
           </div>
         )}

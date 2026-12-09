@@ -61,7 +61,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = true, onClose }) => {
   return (
     <aside
       className={cn(
-        'relative z-30 h-full min-h-screen shrink-0 border-r border-zinc-800/70 bg-[#09090b] text-white transition-[width] duration-150 motion-reduce:transition-none',
+        'relative z-30 h-full min-h-screen shrink-0 border-r border-zinc-800/70 bg-app-sidebar text-white transition-[width] duration-150 motion-reduce:transition-none',
         isOpen ? 'w-56' : 'w-16'
       )}
       aria-label="Primary navigation"
@@ -129,9 +129,16 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = true, onClose }) => {
             </div>
             {showText && (
               <div className="min-w-0 flex-1">
-                <p className="truncate text-xs font-semibold text-white">
-                  {loading ? 'Loading...' : name || 'Zynvo User'}
-                </p>
+                {loading ? (
+                  <span
+                    aria-label="Loading profile"
+                    className="block h-3 w-24 animate-pulse rounded bg-zinc-800 motion-reduce:animate-none"
+                  />
+                ) : (
+                  <p className="truncate text-xs font-semibold text-white">
+                    {name || 'Zynvo User'}
+                  </p>
+                )}
                 <div className="mt-0.5 flex items-center gap-1.5">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
                   <p className="truncate text-[11px] text-zinc-500">Online</p>
@@ -163,7 +170,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = true, onClose }) => {
                 title={!showText ? item.label : undefined}
                 aria-current={isActive ? 'page' : undefined}
                 className={cn(
-                  'group relative flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-zinc-400 transition-colors duration-150 hover:bg-zinc-900 hover:text-zinc-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-yellow-400',
+                  'group relative flex items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-zinc-400 transition-colors duration-150 hover:bg-zinc-900 hover:text-zinc-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-yellow-400',
                   !isOpen && 'justify-center px-0',
                   isActive &&
                     'bg-yellow-400/[0.08] text-yellow-100 shadow-[inset_0_0_0_1px_rgba(250,204,21,0.12)]',
@@ -189,8 +196,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = true, onClose }) => {
                   </span>
                 )}
                 {showText && item.label === 'Brands' && (
-                  <span className="rounded-full bg-yellow-500/20 border border-yellow-500/30 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-yellow-400">
-                    NEW
+                  <span className="text-[11px] font-medium text-yellow-400/80">
+                    New
                   </span>
                 )}
               </Link>

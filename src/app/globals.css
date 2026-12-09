@@ -156,6 +156,105 @@
 }
 
 @layer base {
+  /* ============================================================
+     In-app design tokens (logged-in product surfaces).
+     Applied by <AppShell>. Maps shadcn variables onto the existing
+     Zynvo palette (near-black zinc neutrals + yellow accent) so
+     primitives such as Button/Input/Skeleton render correctly on the
+     dark app background instead of falling back to the light theme.
+     ============================================================ */
+  :root {
+    --app-bg: #0c0c0e;
+    --app-sidebar: #09090b;
+    --app-surface: #111113;
+    --app-surface-raised: #18181b;
+    --app-border: #27272a;
+    --app-border-strong: #3f3f46;
+  }
+
+  .app-theme {
+    --background: 240 8% 5%;
+    --foreground: 240 5% 96%;
+    --card: 240 6% 7%;
+    --card-foreground: 240 5% 96%;
+    --popover: 240 6% 7%;
+    --popover-foreground: 240 5% 96%;
+    --primary: 48 96% 53%;
+    --primary-foreground: 240 10% 4%;
+    --secondary: 240 4% 12%;
+    --secondary-foreground: 240 5% 96%;
+    --muted: 240 4% 14%;
+    --muted-foreground: 240 5% 65%;
+    --accent: 240 4% 14%;
+    --accent-foreground: 240 5% 96%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 240 4% 16%;
+    --input: 240 4% 16%;
+    --ring: 48 96% 53%;
+    --radius: 0.75rem;
+    color-scheme: dark;
+  }
+}
+
+/* Shared in-app primitives. Keep new product UI on these so cards,
+   inputs, chips, tabs and buttons look the same on every page. */
+@layer components {
+  .app-card {
+    @apply rounded-xl border border-app-border bg-app-surface;
+  }
+  .app-card-interactive {
+    @apply rounded-xl border border-app-border bg-app-surface transition duration-200 ease-out hover:-translate-y-0.5 hover:border-app-border-strong hover:shadow-[0_10px_30px_-12px_rgba(0,0,0,0.7)] motion-reduce:transform-none;
+  }
+  .app-input {
+    @apply h-11 w-full rounded-lg border border-app-border bg-app-surface px-3.5 text-sm text-zinc-100 transition-colors placeholder:text-zinc-500 hover:border-app-border-strong focus:border-yellow-400/60 focus:outline-none focus:ring-2 focus:ring-yellow-400/20;
+  }
+  .app-chip {
+    @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-app-border bg-app-surface px-2.5 py-1 text-xs font-medium text-zinc-300 transition-colors hover:border-app-border-strong hover:text-zinc-100;
+  }
+  .app-chip-active {
+    @apply border-yellow-400/50 bg-yellow-400/10 text-yellow-200 hover:border-yellow-400/70 hover:text-yellow-100;
+  }
+  .app-tabs {
+    @apply inline-flex items-center gap-1 rounded-lg border border-app-border bg-app-surface p-1;
+  }
+  .app-tab {
+    @apply inline-flex h-8 items-center justify-center gap-2 whitespace-nowrap rounded-md px-3 text-sm font-medium text-zinc-400 transition-colors hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400/60;
+  }
+  .app-tab[aria-selected='true'],
+  .app-tab[aria-pressed='true'],
+  .app-tab[data-active='true'] {
+    @apply bg-app-raised text-zinc-50 shadow-[inset_0_0_0_1px_var(--app-border-strong)];
+  }
+  .app-btn {
+    @apply inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 text-sm font-medium transition duration-150 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400/60 motion-reduce:active:scale-100;
+  }
+  .app-btn-primary {
+    @apply app-btn bg-yellow-400 font-semibold text-black hover:bg-yellow-300;
+  }
+  .app-btn-secondary {
+    @apply app-btn border border-app-border bg-app-surface text-zinc-200 hover:border-app-border-strong hover:bg-app-raised hover:text-white;
+  }
+  .app-btn-ghost {
+    @apply app-btn text-zinc-400 hover:bg-app-raised hover:text-white;
+  }
+  .app-section-title {
+    @apply text-lg font-semibold tracking-tight text-zinc-100;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-theme *,
+  .app-theme *::before,
+  .app-theme *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@layer base {
   * {
     @apply border-border;
   }

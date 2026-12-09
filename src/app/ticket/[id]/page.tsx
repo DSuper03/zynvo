@@ -6,7 +6,20 @@ import axios from 'axios';
 import EventBadgeCard from '@/components/ticket';
 import { ticketLock } from '@/lib/ticketAccess';
 import { Button } from '@/components/ui/button';
-import { AlertCircle, CheckCircle, Download, Eye, Loader2, Share2 } from 'lucide-react';
+import { toast } from 'sonner';
+import CampusPageHeader from '@/components/CampusPageHeader';
+import { TicketSkeleton } from '@/components/feedback';
+
+const formatTicketDate = (value: Date | string) =>
+  new Date(value).toLocaleString(undefined, {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+import { AlertCircle, CheckCircle, Download, Eye, Share2 } from 'lucide-react';
 
 type EventData = {
   eventName: string;
@@ -111,7 +124,10 @@ export default function Page() {
         })
         .catch(() => null);
     } else {
-      navigator.clipboard?.writeText(shareUrl).catch(() => null);
+      navigator.clipboard
+        ?.writeText(shareUrl)
+        .then(() => toast.success('Ticket link copied'))
+        .catch(() => toast.error('Could not copy the link'));
     }
   };
 
@@ -135,58 +151,54 @@ export default function Page() {
   const renderStatusPill =(status?: EventData['status']) => {
     if (!status) return null;
     const map = {
-      upcoming: 'bg-yellow-400 text-black',
-      active: 'bg-green-400 text-black',
-      past: 'bg-gray-300 text-black',
+      upcoming: 'bg-yellow-400/10 text-yellow-300',
+      active: 'bg-emerald-500/10 text-emerald-300',
+      past: 'bg-app-raised text-zinc-400',
     };
     const label = status.charAt(0).toUpperCase() + status.slice(1);
-    return <span className={`px-3 py-1 rounded-full text-xs font-semibold ${map[status]}`}>{label}</span>;
+    return <span className={`inline-flex h-7 items-center rounded-md px-2.5 text-xs font-medium ${map[status]}`}>{label}</span>;
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#0a0a0a] via-[#0f0f0f] to-[#050505] text-white">
-      <header className="sticky top-0 z-20 backdrop-blur-xl bg-black/70 border-b border-yellow-500/20">
-        <div className="max-w-6xl mx-auto flex items-center justify-between px-4 py-3">
-          <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-full bg-yellow-400 text-black font-extrabold flex items-center justify-center shadow-lg">
-              Z
-            </div>
-            <div>
-              <p className="text-xs uppercase tracking-[0.25em] text-yellow-200">Ticket Center</p>
-              <h1 className="text-lg font-semibold text-white">Your Zynvo Ticket</h1>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
+    <div className="text-white">
+      <CampusPageHeader
+        eyebrow="Ticket center"
+        title="Your ticket"
+        description="Show the QR code at check-in, or save the pass to your device."
+        actions={
+          <>
             {renderStatusPill(data?.status)}
             <Button
               variant="outline"
-              className="border-yellow-400/60 text-yellow-200 hover:bg-yellow-500 hover:text-black"
+              className="h-10 rounded-lg border-app-border bg-app-surface text-zinc-200 hover:bg-app-raised hover:text-white"
               onClick={() => setPreviewOpen((p) => !p)}
             >
-              <Eye className="h-4 w-4 mr-2" />
+              <Eye className="h-4 w-4" />
               Quick preview
             </Button>
-          </div>
-        </div>
-      </header>
+          </>
+        }
+      />
 
-      <main className="max-w-6xl mx-auto px-4 py-10 flex flex-col gap-8">
+      <div className="flex flex-col gap-6">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="col-span-2">
-            <label className="text-xs uppercase tracking-wide text-yellow-200">Search</label>
+            <label htmlFor="ticket-search" className="text-sm font-medium text-zinc-300">Search</label>
             <input
               value={search}
+              id="ticket-search"
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by event, club, or college"
-              className="mt-2 w-full rounded-xl border border-yellow-500/30 bg-black/40 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400"
+              className="app-input mt-2"
             />
           </div>
           <div>
-            <label className="text-xs uppercase tracking-wide text-yellow-200">Status</label>
+            <label htmlFor="ticket-status" className="text-sm font-medium text-zinc-300">Status</label>
             <select
               value={statusFilter}
+              id="ticket-status"
               onChange={(e) => setStatusFilter(e.target.value as any)}
-              className="mt-2 w-full rounded-xl border border-yellow-500/30 bg-black/40 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400"
+              className="app-input mt-2"
             >
               <option value="all">All</option>
               <option value="upcoming">Upcoming</option>
@@ -197,11 +209,10 @@ export default function Page() {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-          <div className="bg-black/50 border border-yellow-500/20 rounded-2xl p-6 shadow-2xl">
+          <div className="app-card p-5 sm:p-6">
             <div className="flex items-center justify-between mb-4">
               <div>
-                <p className="text-xs uppercase tracking-[0.2em] text-yellow-200">Ticket</p>
-                <h2 className="text-xl font-semibold text-white">Preview & Download</h2>
+                <h2 className="app-section-title">Preview</h2>
               </div>
               {downloaded ? (
                 <span className="flex items-center gap-2 text-green-400 text-sm">
@@ -211,15 +222,12 @@ export default function Page() {
             </div>
 
             <div
-              className="bg-gradient-to-br from-[#111] to-black rounded-2xl border border-yellow-500/10 p-6"
+              className="rounded-xl border border-app-border bg-app-bg p-4 sm:p-6"
               aria-live="polite"
               aria-busy={loading}
             >
               {loading && (
-                <div className="flex flex-col items-center justify-center py-16 gap-3 text-yellow-200">
-                  <Loader2 className="h-6 w-6 animate-spin" />
-                  <p className="text-sm">Loading your ticket…</p>
-                </div>
+                <TicketSkeleton />
               )}
               {error && (
                 <div className="flex items-center gap-3 text-red-300 bg-red-500/10 border border-red-500/30 px-4 py-3 rounded-xl">
@@ -233,7 +241,7 @@ export default function Page() {
                     eventName={filteredVisible.eventName || 'Tech Fest'}
                     eventTimings={
                       filteredVisible.startDate
-                        ? new Date(filteredVisible.startDate).toLocaleString()
+                        ? formatTicketDate(filteredVisible.startDate)
                         : 'Date to be announced'
                     }
                     collegeName={filteredVisible.collegeName || 'Campus'}
@@ -260,22 +268,22 @@ export default function Page() {
                 </div>
               )}
               {!loading && !error && !filteredVisible && (
-                <div className="text-sm text-yellow-200/80 py-6">No ticket matches your search/filter.</div>
+                <div className="py-6 text-center text-sm text-zinc-400">No ticket matches your search or filter.</div>
               )}
             </div>
 
             <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
               <Button
-                className="bg-yellow-400 text-black hover:bg-yellow-300 font-semibold flex items-center justify-center gap-2 py-3 text-sm"
+                className="h-11 rounded-lg bg-yellow-400 font-semibold text-black hover:bg-yellow-300"
                 onClick={handleDownload}
                 disabled={!filteredVisible || loading || !!lock}
               >
                 <Download className="h-4 w-4" />
-                One-click download
+                Download ticket
               </Button>
               <Button
                 variant="outline"
-                className="border-yellow-400/60 text-yellow-200 hover:bg-yellow-500 hover:text-black flex items-center justify-center gap-2 py-3 text-sm"
+                className="h-11 rounded-lg border-app-border bg-app-surface text-zinc-200 hover:bg-app-raised hover:text-white"
                 onClick={handleShare}
                 disabled={!filteredVisible || loading || !!lock}
               >
@@ -284,83 +292,80 @@ export default function Page() {
               </Button>
             </div>
 
-            <p className="mt-3 text-xs text-gray-400">
+            <p className="mt-3 text-xs text-zinc-500">
               Tip: QR is optimized for mobile entry. Keep brightness high at check-in.
             </p>
           </div>
 
           <div className="space-y-4">
-            <div className="bg-[#0c0c0c] border border-yellow-500/15 rounded-2xl p-5 shadow-xl">
-              <h3 className="text-lg font-semibold text-white">Ticket details</h3>
-              <ul className="mt-4 space-y-3 text-sm text-gray-200">
-                <li className="flex items-start justify-between gap-3">
-                  <span className="text-gray-400">Event</span>
-                  <span className="font-semibold text-white text-right">{data?.eventName || 'Loading…'}</span>
+            <div className="app-card p-5">
+              <h3 className="app-section-title">Ticket details</h3>
+              <ul className="mt-4 divide-y divide-app-border text-sm text-zinc-200">
+                <li className="flex items-start justify-between gap-3 py-2.5 first:pt-0 last:pb-0">
+                  <span className="text-zinc-500">Event</span>
+                  <span className="text-right font-medium text-zinc-100">{data?.eventName || (loading ? <span className="inline-block h-4 w-28 animate-pulse rounded bg-zinc-800 align-middle" /> : '—')}</span>
                 </li>
-                <li className="flex items-start justify-between gap-3">
-                  <span className="text-gray-400">Date & time</span>
-                  <span className="font-semibold text-white text-right">
-                    {data?.startDate ? new Date(data.startDate).toLocaleString() : '—'}
+                <li className="flex items-start justify-between gap-3 py-2.5 first:pt-0 last:pb-0">
+                  <span className="text-zinc-500">Date & time</span>
+                  <span className="text-right font-medium text-zinc-100">
+                    {data?.startDate ? formatTicketDate(data.startDate) : '—'}
                   </span>
                 </li>
-                <li className="flex items-start justify-between gap-3">
-                  <span className="text-gray-400">College</span>
-                  <span className="font-semibold text-white text-right">{data?.collegeName || '—'}</span>
+                <li className="flex items-start justify-between gap-3 py-2.5 first:pt-0 last:pb-0">
+                  <span className="text-zinc-500">College</span>
+                  <span className="text-right font-medium text-zinc-100">{data?.collegeName || '—'}</span>
                 </li>
-                <li className="flex items-start justify-between gap-3">
-                  <span className="text-gray-400">Club</span>
-                  <span className="font-semibold text-white text-right">{data?.clubName || '—'}</span>
+                <li className="flex items-start justify-between gap-3 py-2.5 first:pt-0 last:pb-0">
+                  <span className="text-zinc-500">Club</span>
+                  <span className="text-right font-medium text-zinc-100">{data?.clubName || '—'}</span>
                 </li>
               </ul>
             </div>
 
-            <div className="bg-[#0c0c0c] border border-yellow-500/15 rounded-2xl p-5 shadow-xl">
-              <h3 className="text-lg font-semibold text-white">Fast actions</h3>
+            <div className="app-card p-5">
+              <h3 className="app-section-title">Actions</h3>
               <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
                 <button
-                  className="rounded-xl border border-yellow-500/30 bg-black/40 px-4 py-3 text-yellow-200 hover:bg-yellow-500 hover:text-black transition"
+                  className="app-btn-secondary h-11"
                   onClick={() => setPreviewOpen(true)}
                 >
                   Quick view
                 </button>
                 <button
-                  className="rounded-xl border border-yellow-500/30 bg-black/40 px-4 py-3 text-yellow-200 hover:bg-yellow-500 hover:text-black transition"
+                  className="app-btn-secondary h-11"
                   onClick={handleShare}
                 >
                   Share link
                 </button>
                 <button
-                  className="rounded-xl border border-yellow-500/30 bg-black/40 px-4 py-3 text-yellow-200 hover:bg-yellow-500 hover:text-black transition"
+                  className="app-btn-secondary h-11"
                   onClick={handleDownload}
                   disabled={!filteredVisible || loading || !!lock}
                 >
                   Save to device
                 </button>
                 <button
-                  className="rounded-xl border border-yellow-500/30 bg-black/40 px-4 py-3 text-yellow-200 hover:bg-yellow-500 hover:text-black transition"
+                  className="app-btn-secondary h-11"
                   onClick={() => window.location.reload()}
                 >
                   Refresh
                 </button>
               </div>
-              <p className="mt-3 text-xs text-gray-400">
-                Works great on mobile — buttons are sized for thumb taps (44px+).
-              </p>
             </div>
           </div>
         </div>
-      </main>
+      </div>
 
       {previewOpen && filteredVisible && (
         <div
-          className="fixed inset-0 z-30 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-[60] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
         >
-          <div className="relative bg-[#0b0b0b] border border-yellow-500/30 rounded-3xl p-6 w-full max-w-xl shadow-2xl">
+          <div className="app-card relative w-full max-w-xl p-6 shadow-2xl">
             <button
               onClick={() => setPreviewOpen(false)}
-              className="absolute top-3 right-3 text-gray-300 hover:text-white"
+              className="absolute right-3 top-3 rounded-md p-1.5 text-zinc-400 hover:bg-app-raised hover:text-white"
               aria-label="Close preview"
             >
               ✕
@@ -370,7 +375,7 @@ export default function Page() {
                 eventName={filteredVisible.eventName}
                 eventTimings={
                   filteredVisible.startDate
-                    ? new Date(filteredVisible.startDate).toLocaleString()
+                    ? formatTicketDate(filteredVisible.startDate)
                     : 'Date to be announced'
                 }
                 collegeName={filteredVisible.collegeName}
@@ -383,7 +388,7 @@ export default function Page() {
               />
               <div className="flex flex-wrap gap-3 w-full">
                 <Button
-                  className="bg-yellow-400 text-black hover:bg-yellow-300 font-semibold flex items-center gap-2"
+                  className="rounded-lg bg-yellow-400 font-semibold text-black hover:bg-yellow-300"
                   onClick={handleDownload}
                 >
                   <Download className="h-4 w-4" />
@@ -391,13 +396,13 @@ export default function Page() {
                 </Button>
                 <Button
                   variant="outline"
-                  className="border-yellow-400/60 text-yellow-200 hover:bg-yellow-500 hover:text-black flex items-center gap-2"
+                  className="rounded-lg border-app-border bg-app-surface text-zinc-200 hover:bg-app-raised hover:text-white"
                   onClick={handleShare}
                 >
                   <Share2 className="h-4 w-4" />
                   Share
                 </Button>
-                <Button variant="ghost" className="text-gray-300 hover:text-white" onClick={() => setPreviewOpen(false)}>
+                <Button variant="ghost" className="ml-auto rounded-lg text-zinc-400 hover:bg-app-raised hover:text-white" onClick={() => setPreviewOpen(false)}>
                   Close
                 </Button>
               </div>

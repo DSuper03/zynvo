@@ -12,6 +12,7 @@ import {
   Settings,
   Lock,
   LogOut,
+  Lightbulb,
 } from 'lucide-react';
 import { NotificationDropdown } from '@/components/notifications';
 import axios from 'axios';
@@ -41,6 +42,8 @@ import DiceBearAvatar from '@/components/DicebearAvatars';
 import { collegesWithClubs } from '@/components/colleges/college';
 import { identifyFromToken, resetAnalytics, setCollegeGroup, track } from '@/lib/analytics';
 import ClubLogo from '@/components/ClubLogo';
+import { FadeIn } from '@/components/motion';
+import { ProfileSkeleton } from '@/components/feedback';
 
 
 interface Event {
@@ -145,48 +148,23 @@ const sortedCollegesWithClubs = [...collegesWithClubs].sort((a, b) =>
 
 // Add these new components and styles to your dashboard
 // LEGO-like Skills Component
+// Interest tag on the profile card. Opens the skill detail modal.
 const LegoSkillBlock = ({
   skill,
-  index,
   onClick,
 }: {
   skill: string;
   index: number;
   onClick: () => void;
-}) => {
-  const colors = [
-    'bg-red-500 hover:bg-red-400',
-    'bg-blue-500 hover:bg-blue-400',
-    'bg-green-500 hover:bg-green-400',
-    'bg-yellow-500 hover:bg-yellow-400',
-    'bg-purple-500 hover:bg-purple-400',
-    'bg-pink-500 hover:bg-pink-400',
-    'bg-indigo-500 hover:bg-indigo-400',
-    'bg-teal-500 hover:bg-teal-400',
-  ];
-
-  return (
-    <div
-      onClick={onClick}
-      className={`
-        relative cursor-pointer transition-all duration-300 transform hover:scale-105 sm:hover:scale-110 hover:-translate-y-0.5 sm:hover:-translate-y-1
-        ${colors[index % colors.length]}
-        rounded-md sm:rounded-lg px-2 py-1 sm:px-3 md:px-4 sm:py-1.5 md:py-2 text-white font-bold text-xs sm:text-sm shadow-md sm:shadow-lg
-        hover:shadow-lg sm:hover:shadow-xl hover:shadow-yellow-500/30
-        group max-w-[120px] sm:max-w-none
-      `}
-    >
-      <span className="relative z-10 truncate block">{skill}</span>
-      <div className="absolute inset-0 rounded-md sm:rounded-lg border-2 duration-300" />
-
-      {/* LEGO studs effect - hide on mobile */}
-      <div className="hidden sm:flex absolute top-0 left-0 right-0 justify-center space-x-1 p-1">
-        <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-white/20 rounded-full group-hover:bg-white/40 transition-all duration-300" />
-        <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-white/20 rounded-full group-hover:bg-white/40 transition-all duration-300" />
-      </div>
-    </div>
-  );
-};
+}) => (
+  <button
+    type="button"
+    onClick={onClick}
+    className="app-chip h-8 max-w-[160px] px-3 text-sm sm:max-w-none"
+  >
+    <span className="truncate">{skill}</span>
+  </button>
+);
 
 // High-Five Button Component
 const HighFiveButton = ({
@@ -206,7 +184,7 @@ const HighFiveButton = ({
         ${
           isHighFived
             ? 'text-yellow-400 scale-110'
-            : 'text-gray-400 hover:text-yellow-400 hover:scale-105'
+            : 'text-zinc-400 hover:text-yellow-400 hover:scale-105'
         }
         group relative
       `}
@@ -263,7 +241,7 @@ const SkillsModal = ({
           </h2>
           <Button
             onClick={onClose}
-            className="text-gray-400 hover:text-white transition-colors"
+            className="text-zinc-400 hover:text-white transition-colors"
           >
             <X className="w-5 h-5 sm:w-6 sm:h-6" />
           </Button>
@@ -275,7 +253,7 @@ const SkillsModal = ({
               <h3 className="font-bold text-white text-sm sm:text-base">
                 {skill} Club
               </h3>
-              <p className="text-gray-400 text-xs sm:text-sm">
+              <p className="text-zinc-400 text-xs sm:text-sm">
                 Join fellow {skill} enthusiasts
               </p>
               <div className="flex items-center mt-2 text-xs text-yellow-400">
@@ -288,7 +266,7 @@ const SkillsModal = ({
               <h3 className="font-bold text-white text-sm sm:text-base">
                 {skill} Study Group
               </h3>
-              <p className="text-gray-400 text-xs sm:text-sm">
+              <p className="text-zinc-400 text-xs sm:text-sm">
                 Collaborate and learn together
               </p>
               <div className="flex items-center mt-2 text-xs text-yellow-400">
@@ -301,7 +279,7 @@ const SkillsModal = ({
               <h3 className="font-bold text-white text-sm sm:text-base">
                 Upcoming {skill} Workshop
               </h3>
-              <p className="text-gray-400 text-xs sm:text-sm">
+              <p className="text-zinc-400 text-xs sm:text-sm">
                 Hands-on session this Friday
               </p>
               <div className="flex items-center mt-2 text-xs text-yellow-400">
@@ -313,7 +291,7 @@ const SkillsModal = ({
 
           <Button
             onClick={onClose}
-            className="w-full mt-4 sm:mt-6 bg-yellow-400 text-gray-900 py-2 rounded-lg font-medium hover:bg-yellow-500 transition-colors text-sm sm:text-base"
+            className="w-full mt-4 sm:mt-6 bg-yellow-400 text-zinc-900 py-2 rounded-lg font-medium hover:bg-yellow-500 transition-colors text-sm sm:text-base"
           >
             Explore More
           </Button>
@@ -516,7 +494,7 @@ const TagSelector = ({
 
   return (
     <div className="mb-4 sm:mb-6">
-      <label className="block text-sm font-medium text-gray-300 mb-2">
+      <label className="block text-sm font-medium text-zinc-300 mb-2">
         Skills & Interests
       </label>
 
@@ -530,7 +508,7 @@ const TagSelector = ({
       />
 
       {/* Selected tags count */}
-      <div className="mb-3 text-xs text-gray-400">
+      <div className="mb-3 text-xs text-zinc-400">
         Selected: {selectedTags.length} tags
       </div>
 
@@ -546,8 +524,8 @@ const TagSelector = ({
                 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-200
                 ${
                   selectedTags.includes(tag)
-                    ? 'bg-yellow-400 text-gray-900 scale-105'
-                    : 'bg-gray-700 text-gray-300 hover:bg-gray-600 hover:text-white'
+                    ? 'bg-yellow-400 text-zinc-900 scale-105'
+                    : 'bg-gray-700 text-zinc-300 hover:bg-gray-600 hover:text-white'
                 }
               `}
             >
@@ -587,7 +565,7 @@ const TagSelector = ({
           className="w-full px-3 py-2 bg-gray-800 border border-gray-600 rounded-md text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:border-transparent text-sm"
           placeholder="Or add custom tags separated by commas..."
         />
-        <p className="text-xs text-gray-400 mt-1">
+        <p className="text-xs text-zinc-400 mt-1">
           You can also type custom tags separated by commas
         </p>
       </div>
@@ -1123,9 +1101,7 @@ export default function ZynvoDashboard() {
 
   if (!isClient || isLoading) {
     return (
-      <div className="min-h-screen bg-black text-gray-100 flex items-center justify-center">
-        <div className="text-xl">Loading dashboard...</div>
-      </div>
+      <ProfileSkeleton />
     );
   }
 
@@ -1134,29 +1110,31 @@ export default function ZynvoDashboard() {
   }
 
   return (
-    <div className="min-h-screen h-full bg-[#0c0c0e] text-gray-100">
+    <div className="text-zinc-100">
       {/* Main Content */}
-      <main className="max-w-4xl mx-auto pt-6 sm:pt-8 pb-10 px-4 sm:px-6">
-        <CampusPageHeader eyebrow="Your campus identity" title="Make it your own." description="Your people, your plans, and the moments you take with you." />
+      <div className="mx-auto max-w-4xl">
+        <CampusPageHeader
+          eyebrow="Your campus identity"
+          title="Make it your own."
+          description="Your people, your plans, and the moments you take with you."
+          actions={
+            <>
+              <NotificationDropdown />
+              <Button
+                onClick={handleLogout}
+                variant="outline"
+                className="h-10 rounded-lg border-app-border bg-app-surface px-3 text-zinc-300 hover:border-red-500/40 hover:bg-red-500/10 hover:text-red-300 sm:px-4"
+                aria-label="Logout"
+              >
+                <LogOut className="h-4 w-4" />
+                <span className="hidden sm:inline">Log out</span>
+              </Button>
+            </>
+          }
+        />
         <CampusPassport name={userData.name} college={userData.collegeName} bio={userData.bio} hasAvatar={Boolean(userData.profileAvatar)} hasInterests={Boolean(userData.tags?.some(tag => tag.trim()))} clubs={userData.clubMemberships?.length || (userData.clubName ? 1 : 0)} events={userData.events?.length ?? 0} onEdit={() => setShowProfileModal(true)} />
-        {/* Dashboard Header - Mobile Responsive */}
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 sm:mb-8 gap-3 sm:gap-4">
-          <div className="flex flex-wrap justify-end gap-2 sm:gap-3 w-full sm:w-auto self-end sm:self-auto">
-            <NotificationDropdown />
-            <Button
-              onClick={handleLogout}
-              variant="outline"
-              className="h-10 rounded-full border-red-500/40 bg-red-500/10 px-3 text-red-300 hover:bg-red-500/20 hover:text-red-200 sm:px-4"
-              aria-label="Logout"
-            >
-              <LogOut className="h-4 w-4 sm:mr-2" />
-              <span className="hidden sm:inline">Logout</span>
-            </Button>
-          </div>
-        </div>
-
         {/* Profile Card - Mobile Responsive */}
-        <div className="rounded-2xl border border-zinc-800 bg-[#111113] mb-8 sm:mb-10 overflow-hidden">
+        <FadeIn delay={0.05} className="app-card mb-8 overflow-hidden">
           <div className="h-24 sm:h-28 md:h-36 relative overflow-hidden">
             <Image
               src="/banners/profilebanner.jpg"
@@ -1172,13 +1150,13 @@ export default function ZynvoDashboard() {
               {userData.profileAvatar ? (
                 <Image
                   src={userData.profileAvatar}
-                  className="w-12 h-12 sm:w-16 md:w-20 lg:w-24  sm:h-16 md:h-20 lg:h-24 rounded-full border-2 sm:border-4 border-gray-900 bg-yellow-400 object-cover"
+                  className="w-12 h-12 sm:w-16 md:w-20 lg:w-24  sm:h-16 md:h-20 lg:h-24 rounded-full border-4 border-app-surface bg-yellow-400 object-cover"
                   alt="user pfp"
                   width={48}
                   height={48}
                 />
               ) : (
-                <div className="w-12 h-12 sm:w-16 md:w-20 lg:w-24  sm:h-16 md:h-20 lg:h-24 rounded-full border-2 sm:border-4 border-gray-900 bg-yellow-400 flex items-center justify-center text-gray-900 text-lg sm:text-xl md:text-2xl lg:text-3xl font-bold">
+                <div className="w-12 h-12 sm:w-16 md:w-20 lg:w-24  sm:h-16 md:h-20 lg:h-24 rounded-full border-4 border-app-surface bg-yellow-400 flex items-center justify-center text-zinc-900 text-lg sm:text-xl md:text-2xl lg:text-3xl font-bold">
                   {userData.name ? userData.name.charAt(0) : 'Z'}
                 </div>
               )}
@@ -1193,14 +1171,14 @@ export default function ZynvoDashboard() {
               {/* Clubs — every club the user belongs to */}
               <div className="mb-4 sm:mb-5">
                 <div className="flex items-center justify-between gap-2 mb-2">
-                  <p className="text-xs uppercase tracking-wide text-gray-400">
+                  <p className="text-xs font-medium text-zinc-400">
                     {myClubs.length > 0 ? `Your clubs (${myClubs.length})` : 'Clubs'}
                   </p>
                   <Button
                     onClick={() => navigate.push('/reset-password')}
                     variant="ghost"
                     size="sm"
-                    className="h-8 px-2 text-xs text-gray-400 hover:text-yellow-400 hover:bg-gray-800/60"
+                    className="h-8 px-2 text-xs text-zinc-400 hover:bg-app-raised hover:text-zinc-100"
                     aria-label="Reset Password"
                   >
                     <Lock className="w-3.5 h-3.5 mr-1" />
@@ -1213,13 +1191,13 @@ export default function ZynvoDashboard() {
                     {myClubs.map((club) => (
                       <div
                         key={club.id}
-                        className="group inline-flex items-center gap-2 max-w-full bg-yellow-500/15 hover:bg-yellow-500/25 border border-yellow-500/40 rounded-full pl-1 pr-1.5 py-1 transition-colors"
+                        className="group inline-flex max-w-full items-center gap-2 rounded-lg border border-app-border bg-app-raised py-1 pl-1 pr-1.5 transition-colors hover:border-app-border-strong"
                       >
                         <Link href={`/clubs/${club.id}`} className="inline-flex items-center gap-2 min-w-0">
-                          <span className="relative w-7 h-7 rounded-full overflow-hidden bg-gray-800 shrink-0">
+                          <span className="relative w-7 h-7 rounded-md overflow-hidden bg-zinc-800 shrink-0">
                             <ClubLogo src={club.logo} name={club.name} fill className="object-cover" />
                           </span>
-                          <span className="text-sm font-medium text-yellow-300 truncate max-w-[180px] sm:max-w-[240px]">
+                          <span className="text-sm font-medium text-zinc-100 truncate max-w-[180px] sm:max-w-[240px]">
                             {club.name}
                           </span>
                         </Link>
@@ -1227,7 +1205,7 @@ export default function ZynvoDashboard() {
                           type="button"
                           onClick={() => leaveClub(club)}
                           disabled={leavingClubId === club.id}
-                          className="ml-1 rounded-full p-1 text-yellow-400/60 hover:text-red-400 hover:bg-red-500/10 disabled:opacity-50"
+                          className="ml-1 rounded-md p-1 text-zinc-500 hover:bg-red-500/10 hover:text-red-400 disabled:opacity-50"
                           aria-label={`Leave ${club.name}`}
                           title="Leave club"
                         >
@@ -1237,23 +1215,24 @@ export default function ZynvoDashboard() {
                     ))}
                     <Link
                       href="/clubs"
-                      className="inline-flex items-center gap-1 rounded-full border border-dashed border-gray-600 px-3 py-1 text-xs text-gray-400 hover:text-yellow-400 hover:border-yellow-500/50"
+                      className="inline-flex h-9 items-center gap-1 rounded-lg border border-dashed border-app-border-strong px-3 text-xs font-medium text-zinc-400 transition-colors hover:border-zinc-500 hover:text-zinc-100"
                     >
                       + Join more
                     </Link>
                   </div>
                 ) : (
-                  <div
-                    className="bg-gray-800 border border-gray-600 rounded-lg px-4 py-3 text-center cursor-pointer hover:bg-gray-700 transition-colors"
+                  <button
+                    type="button"
+                    className="flex w-full items-center justify-between gap-3 rounded-lg border border-dashed border-app-border-strong px-4 py-3 text-left transition-colors hover:border-zinc-500 hover:bg-app-raised"
                     onClick={() => navigate.push('/clubs')}
                   >
-                    <p className="text-gray-300 text-sm sm:text-base">
-                      You haven't joined any club yet
-                    </p>
-                    <p className="text-yellow-400 text-xs sm:text-sm font-medium mt-1 hover:text-yellow-300 transition-colors">
-                      Join fast! →
-                    </p>
-                  </div>
+                    <span className="text-sm text-zinc-300">
+                      You haven&apos;t joined a club yet
+                    </span>
+                    <span className="text-sm font-medium text-yellow-400">
+                      Browse clubs →
+                    </span>
+                  </button>
                 )}
               </div>
               {/* Manage club — for founders and core members, independent of the legacy club badge */}
@@ -1262,44 +1241,41 @@ export default function ZynvoDashboard() {
                   <Button
                     onClick={() => navigate.push(`/admin/${adminClub.clubId}`)}
                     variant="outline"
-                    className="w-full sm:w-auto bg-blue-500/10 hover:bg-blue-500/20 border-blue-500/50 text-blue-400 hover:text-blue-300 font-medium py-2 transition-all"
+                    className="w-full rounded-lg border-app-border bg-app-raised font-medium text-zinc-100 hover:bg-zinc-800 hover:text-white sm:w-auto"
                   >
                     <Settings className="w-4 h-4 mr-2" />
                     Manage {adminClub.clubName || 'club'}
                     {adminClub.role === 'core' && (
-                      <span className="ml-2 text-[10px] uppercase tracking-wide text-blue-300/80">Core team</span>
+                      <span className="ml-2 text-xs text-zinc-500">Core team</span>
                     )}
                   </Button>
                 </div>
               )}
-              <p className="text-gray-100 mb-3 text-sm sm:text-base font-serif line-clamp-2 leading-relaxed">
+              <p className="mb-4 line-clamp-3 max-w-2xl text-sm leading-relaxed text-zinc-300 sm:text-base">
                 {userData.bio}
               </p>
 
               {/* Course / Year / College */}
               <div className="flex flex-col gap-2 sm:gap-3 mb-4 sm:mb-5">
-                <div className="flex flex-col sm:flex-row gap-2 sm:gap-4">
-                  <p className="text-yellow-400 font-bold text-xs sm:text-sm">
-                    Course:{' '}
-                    <span className="text-gray-300 font-normal">
-                      {userData.course || 'complete profile'}
-                    </span>
-                  </p>
-                  <p className="text-yellow-400 font-bold text-xs sm:text-sm">
-                    Year:{' '}
-                    <span className="text-gray-300 font-normal">
-                      {userData.year || 'complete profile'}
-                    </span>
-                  </p>
-                </div>
-                <div className="flex items-center bg-gray-800 text-gray-200 px-2 sm:px-3 py-1 rounded-full text-xs sm:text-sm w-fit">
-                  <FaSchool className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2 text-yellow-400 flex-shrink-0" />
-                  <span className="truncate max-w-[200px] sm:max-w-[300px] md:max-w-none">
-                    {userData.collegeName || 'College not set'}
-                  </span>
-                </div>
+                <dl className="grid grid-cols-1 gap-3 rounded-lg border border-app-border bg-app-bg/60 p-3 text-sm sm:grid-cols-3">
+                  <div className="min-w-0">
+                    <dt className="text-xs text-zinc-500">Course</dt>
+                    <dd className="mt-0.5 truncate text-zinc-200">{userData.course || 'Not set'}</dd>
+                  </div>
+                  <div className="min-w-0">
+                    <dt className="text-xs text-zinc-500">Year</dt>
+                    <dd className="mt-0.5 truncate text-zinc-200">{userData.year || 'Not set'}</dd>
+                  </div>
+                  <div className="min-w-0">
+                    <dt className="flex items-center gap-1.5 text-xs text-zinc-500">
+                      <FaSchool className="h-3 w-3 flex-shrink-0" />
+                      College
+                    </dt>
+                    <dd className="mt-0.5 truncate text-zinc-200">{userData.collegeName || 'Not set'}</dd>
+                  </div>
+                </dl>
 
-                <div className="grid grid-cols-1 gap-4 rounded-xl border border-gray-700/70 bg-gray-950/40 p-3 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-4 rounded-lg border border-app-border bg-app-bg/60 p-4 sm:grid-cols-2">
                   <form onSubmit={handleAvatarUpdate} className="space-y-3">
                     <DiceBearAvatar
                       name={userData.name || 'Zynvo user'}
@@ -1313,7 +1289,7 @@ export default function ZynvoDashboard() {
                     <Button
                       type="submit"
                       disabled={isAvatarUpdating}
-                      className="w-full bg-yellow-400 px-3 py-2 text-xs font-semibold text-gray-950 hover:bg-yellow-500 disabled:cursor-not-allowed disabled:opacity-60"
+                      className="w-full rounded-lg bg-yellow-400 px-3 text-sm font-semibold text-black hover:bg-yellow-300 disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       {isAvatarUpdating ? 'Saving avatar...' : 'Save Avatar'}
                     </Button>
@@ -1322,7 +1298,7 @@ export default function ZynvoDashboard() {
                   <form onSubmit={handleCollegeNameUpdate} className="space-y-3">
                     <label
                       htmlFor="collegeName"
-                      className="block text-xs font-semibold text-gray-300"
+                      className="block text-xs font-semibold text-zinc-300"
                     >
                       College Name
                     </label>
@@ -1342,7 +1318,7 @@ export default function ZynvoDashboard() {
                       <Button
                         type="submit"
                         disabled={isCollegeUpdating}
-                        className="w-full bg-yellow-400 px-3 py-2 text-xs font-semibold text-gray-950 hover:bg-yellow-500 disabled:cursor-not-allowed disabled:opacity-60"
+                        className="w-full rounded-lg bg-yellow-400 px-3 text-sm font-semibold text-black hover:bg-yellow-300 disabled:cursor-not-allowed disabled:opacity-60"
                       >
                         {isCollegeUpdating ? 'Saving college...' : 'Save College'}
                       </Button>
@@ -1355,9 +1331,11 @@ export default function ZynvoDashboard() {
                   <div className="mt-3">
                     <Button
                       onClick={() => setShowProfileModal(true)}
-                      className="bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-medium px-4 py-2 rounded-full text-sm transition-all duration-300 hover:scale-105"
+                      variant="outline"
+                      className="h-10 rounded-lg border-app-border bg-app-surface px-4 text-zinc-100 hover:bg-app-raised hover:text-white"
                     >
-                      ✨ Complete Your Profile
+                      <Settings className="h-4 w-4" />
+                      Edit profile
                     </Button>
                   </div>
                 )}
@@ -1366,10 +1344,9 @@ export default function ZynvoDashboard() {
               {/* Social Links Section - Redesigned with Senior Dev UX */}
               <div className="mb-6">
                 <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-sm font-semibold text-gray-300 uppercase tracking-wide">
+                  <h3 className="text-sm font-semibold text-zinc-200">
                     Connect
                   </h3>
-                  <div className="h-px bg-gradient-to-r from-yellow-400/20 to-transparent flex-1 ml-3"></div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -1379,7 +1356,7 @@ export default function ZynvoDashboard() {
                       href={userData.twitter.startsWith('http') ? userData.twitter : `https://x.com/${userData.twitter.replace('@', '')}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group relative overflow-hidden bg-gradient-to-br from-gray-900 to-gray-800 border border-gray-700 rounded-xl p-4 hover:border-gray-600 transition-all duration-300 hover:shadow-lg hover:shadow-black/20 hover:scale-[1.02]"
+                      className="app-card-interactive group relative overflow-hidden p-4"
                     >
                       <div className="flex items-center space-x-3">
                         <div className="flex-shrink-0 w-10 h-10 bg-black rounded-lg flex items-center justify-center group-hover:bg-gray-900 transition-colors duration-300">
@@ -1388,15 +1365,15 @@ export default function ZynvoDashboard() {
                           </svg>
                         </div>
                         <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium text-white group-hover:text-gray-100 transition-colors">
+                          <p className="text-sm font-medium text-white group-hover:text-zinc-100 transition-colors">
                             Twitter/X
                           </p>
-                          <p className="text-xs text-gray-400 truncate">
+                          <p className="text-xs text-zinc-400 truncate">
                             @{userData.twitter.replace('https://x.com/', '').replace('@', '')}
                           </p>
                         </div>
                         <div className="flex-shrink-0">
-                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-gray-400 group-hover:text-gray-300 group-hover:translate-x-1 transition-all duration-300">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-zinc-400 group-hover:text-zinc-300 group-hover:translate-x-1 transition-all duration-300">
                             <path d="M7 17L17 7M17 7H7M17 7V17"/>
                           </svg>
                         </div>
@@ -1409,7 +1386,7 @@ export default function ZynvoDashboard() {
                       href={userData.linkedin.startsWith('http') ? userData.linkedin : `https://linkedin.com/in/${userData.linkedin.replace('@', '')}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group relative overflow-hidden bg-gradient-to-br from-blue-900/20 to-blue-800/10 border border-blue-700/30 rounded-xl p-4 hover:border-blue-600/50 transition-all duration-300 hover:shadow-lg hover:shadow-blue-500/10 hover:scale-[1.02]"
+                      className="app-card-interactive group relative overflow-hidden p-4"
                     >
                       <div className="flex items-center space-x-3">
                         <div className="flex-shrink-0 w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center group-hover:bg-blue-700 transition-colors duration-300">
@@ -1421,12 +1398,12 @@ export default function ZynvoDashboard() {
                           <p className="text-sm font-medium text-white group-hover:text-blue-100 transition-colors">
                             LinkedIn
                           </p>
-                          <p className="text-xs text-gray-400 truncate">
+                          <p className="text-xs text-zinc-400 truncate">
                             {userData.linkedin.replace('https://linkedin.com/in/', '').replace('@', '')}
                           </p>
                         </div>
                         <div className="flex-shrink-0">
-                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-gray-400 group-hover:text-blue-300 group-hover:translate-x-1 transition-all duration-300">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-zinc-400 group-hover:text-blue-300 group-hover:translate-x-1 transition-all duration-300">
                             <path d="M7 17L17 7M17 7H7M17 7V17"/>
                           </svg>
                         </div>
@@ -1438,11 +1415,8 @@ export default function ZynvoDashboard() {
                   href={userData.instagram.startsWith('http') ? userData.instagram : `https://instagram.com/${userData.instagram.replace('@', '')}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group relative overflow-hidden bg-gradient-to-br from-pink-900/20 to-purple-800/10 border border-pink-700/30 rounded-xl p-4 hover:border-pink-600/50 transition-all duration-300 hover:shadow-lg hover:shadow-pink-500/10 hover:scale-[1.02]"
+                  className="app-card-interactive group relative overflow-hidden p-4"
                   >
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="white" className="mr-1">
-                    <path d="M12 2.163c3.204 0 3.584.012 4.85.07 1.366.062 2.633.334 3.608 1.308.974.974 1.246 2.241 1.308 3.608.058 1.266.07 1.646.07 4.85s-.012 3.584-.07 4.85c-.062 1.366-.334 2.633-1.308 3.608-.974.974-2.241 1.246-3.608 1.308-1.266.058-1.646.07-4.85.07s-3.584-.012-4.85-.07c-1.366-.062-2.633-.334-3.608-1.308-.974-.974-1.246-2.241-1.308-3.608-.058-1.266-.07-1.646-.07-4.85s.012-3.584.07-4.85c.062-1.366.334-2.633 1.308-3.608.974-.974 2.241-1.246 3.608-1.308 1.266-.058 1.646-.07 4.85-.07zm0-2.163c-3.259 0-3.667.013-4.947.072-1.276.059-2.555.334-3.535 1.314-.98.98-1.255 2.259-1.314 3.535-.059 1.28-.072 1.688-.072 4.947s.013 3.667.072 4.947c.059 1.276.334 2.555 1.314 3.535.98.98 2.259 1.255 3.535 1.314 1.28.059 1.688.072 4.947.072s3.667-.013 4.947-.072c1.276-.059 2.555-.334 3.535-1.314.98-.98 1.255-2.259 1.314-3.535.059-1.28.072-1.688.072-4.947s-.013-3.667-.072-4.947c-.059-1.276-.334-2.555-1.314-3.535-.98-.98-2.259-1.255-3.535-1.314-1.28-.059-1.688-.072-4.947-.072zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zm0 10.162a3.999 3.999 0 1 1 0-7.998 3.999 3.999 0 0 1 0 7.998zm6.406-11.845a1.44 1.44 0 1 1-2.88 0 1.44 1.44 0 0 1 2.88 0z"/>
-                  </svg>
                       <div className="flex items-center space-x-3">
                         <div className="flex-shrink-0 w-10 h-10 bg-gradient-to-br from-pink-500 to-purple-600 rounded-lg flex items-center justify-center group-hover:from-pink-600 group-hover:to-purple-700 transition-all duration-300">
                           <svg width="20" height="20" viewBox="0 0 24 24" fill="white" className="group-hover:scale-110 transition-transform duration-300">
@@ -1453,12 +1427,12 @@ export default function ZynvoDashboard() {
                           <p className="text-sm font-medium text-white group-hover:text-pink-100 transition-colors">
                             Instagram
                           </p>
-                          <p className="text-xs text-gray-400 truncate">
+                          <p className="text-xs text-zinc-400 truncate">
                             @{userData.instagram.replace('https://instagram.com/', '').replace('@', '')}
                           </p>
                         </div>
                         <div className="flex-shrink-0">
-                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-gray-400 group-hover:text-pink-300 group-hover:translate-x-1 transition-all duration-300">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-zinc-400 group-hover:text-pink-300 group-hover:translate-x-1 transition-all duration-300">
                             <path d="M7 17L17 7M17 7H7M17 7V17"/>
                           </svg>
                         </div>
@@ -1469,23 +1443,23 @@ export default function ZynvoDashboard() {
 
                 {/* Empty State for No Social Links */}
                 {!userData.twitter && !userData.linkedin && !userData.instagram && (
-                  <div className="text-center py-8 px-4 bg-gray-800/30 border border-gray-700/50 rounded-xl">
-                    <div className="w-12 h-12 mx-auto mb-3 bg-gray-700 rounded-full flex items-center justify-center">
-                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-gray-500">
+                  <div className="rounded-lg border border-dashed border-app-border-strong px-4 py-6 text-center">
+                    <div className="w-10 h-10 mx-auto mb-3 bg-app-raised rounded-lg flex items-center justify-center">
+                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-zinc-500">
                         <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
                         <circle cx="9" cy="7" r="4"/>
                         <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
                       </svg>
                     </div>
-                    <p className="text-sm text-gray-400 mb-2">No social links added yet</p>
-                    <p className="text-xs text-gray-500">Complete your profile to add social connections</p>
+                    <p className="text-sm text-zinc-400 mb-2">No social links added yet</p>
+                    <p className="text-xs text-zinc-500">Complete your profile to add social connections</p>
                   </div>
                 )}
               </div>
 
               {/* Tags (limited) */}
               <div className="mb-3 sm:mb-4">
-                <div className="flex flex-wrap gap-1 sm:gap-1.5">
+                <div className="flex flex-wrap gap-1.5">
                   {(userData.tags && userData.tags.length > 0
                     ? showAllProfileTags
                       ? userData.tags
@@ -1500,8 +1474,8 @@ export default function ZynvoDashboard() {
                     />
                   ))}
                   {(!userData.tags || userData.tags.length === 0) && (
-                    <span className="text-yellow-400 px-2 py-1 rounded-full text-xs">
-                      complete your profile
+                    <span className="text-sm text-zinc-500">
+                      No interests added yet
                     </span>
                   )}
                 </div>
@@ -1518,9 +1492,9 @@ export default function ZynvoDashboard() {
               </div>
 
               {/* Stats */}
-              <div className="flex flex-wrap gap-3 sm:gap-4 text-xs sm:text-sm text-gray-400">
+              <div className="flex flex-wrap gap-3 sm:gap-4 text-xs sm:text-sm text-zinc-400">
                 <div className="flex items-center">
-                  <User className="w-3 h-3 sm:w-4 sm:h-4 mr-1 text-yellow-400 flex-shrink-0" />
+                  <User className="w-3 h-3 sm:w-4 sm:h-4 mr-1.5 text-zinc-500 flex-shrink-0" />
                   <span className="truncate">
                     Joined{' '}
                     {userData.createdAt
@@ -1532,38 +1506,34 @@ export default function ZynvoDashboard() {
                   </span>
                 </div>
                 <div className="flex items-center">
-                  <BarChart2 className="w-3 h-3 sm:w-4 sm:h-4 mr-1 text-yellow-400 flex-shrink-0" />
+                  <BarChart2 className="w-3 h-3 sm:w-4 sm:h-4 mr-1.5 text-zinc-500 flex-shrink-0" />
                   <span>{posts?.length || 0} Posts</span>
                 </div>
                 <div className="flex items-center">
-                  <Calendar className="w-3 h-3 sm:w-4 sm:h-4 mr-1 text-yellow-400 flex-shrink-0" />
+                  <Calendar className="w-3 h-3 sm:w-4 sm:h-4 mr-1.5 text-zinc-500 flex-shrink-0" />
                   <span>{userData.events?.length || 0} Events</span>
                 </div>
               </div>
             </div>
           </div>
-        </div>
+        </FadeIn>
 
         {/* Segmented control: Posts | Events */}
-        <div className="flex items-center justify-center mb-4 sm:mb-6">
-          <div className="inline-flex rounded-full bg-gray-800 border border-gray-700 p-0.5 sm:p-1">
+        <div className="mb-4 flex items-center">
+          <div className="app-tabs" role="tablist" aria-label="Your activity">
             <button
+              role="tab"
+              aria-selected={activePane === 'posts'}
               onClick={() => setActivePane('posts')}
-              className={`px-3 sm:px-4 py-1 sm:py-1.5 rounded-full text-xs sm:text-sm font-medium transition ${
-                activePane === 'posts'
-                  ? 'bg-yellow-500 text-black'
-                  : 'text-gray-300 hover:text-white'
-              }`}
+              className="app-tab"
             >
               Posts
             </button>
             <button
+              role="tab"
+              aria-selected={activePane === 'events'}
               onClick={() => setActivePane('events')}
-              className={`px-3 sm:px-4 py-1 sm:py-1.5 rounded-full text-xs sm:text-sm font-medium transition ${
-                activePane === 'events'
-                  ? 'bg-yellow-500 text-black'
-                  : 'text-gray-300 hover:text-white'
-              }`}
+              className="app-tab"
             >
               Events
             </button>
@@ -1572,15 +1542,15 @@ export default function ZynvoDashboard() {
 
         {/* Posts */}
         {activePane === 'posts' && (
-          <div className="bg-gray-900 p-3 sm:p-4 md:p-5 rounded-xl sm:rounded-2xl shadow-md border-l-2 sm:border-l-4 border-yellow-400 mb-8 sm:mb-10">
+          <FadeIn className="app-card mb-8 p-4 sm:p-5">
             <div className="flex items-center gap-2 sm:gap-3 mb-3 sm:mb-4">
-              <div className="bg-yellow-400 p-1.5 sm:p-2 rounded-full">
-                <BarChart2 className="w-4 h-4 sm:w-5 sm:h-5 text-gray-900" />
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-app-border bg-app-raised">
+                <BarChart2 className="h-4 w-4 text-zinc-300" />
               </div>
               <div>
-                <h3 className="text-base sm:text-lg font-bold text-white">Your Posts</h3>
-                <p className="text-lg sm:text-xl font-bold text-yellow-400">
-                  Total: {posts?.length || 0}
+                <h3 className="text-base font-semibold text-zinc-100">Your posts</h3>
+                <p className="text-xs text-zinc-500">
+                  {posts?.length || 0} total
                 </p>
               </div>
             </div>
@@ -1592,21 +1562,15 @@ export default function ZynvoDashboard() {
                     <li key={post.id} className="py-1 sm:py-2">
                       <HoverCard>
                         <HoverCardTrigger asChild>
-                          <div className="cursor-pointer hover:bg-gray-800 rounded-lg p-2 sm:p-3 transition-colors border border-gray-800 hover:border-yellow-500/30">
+                          <div className="cursor-pointer rounded-lg border border-app-border p-3 transition-colors hover:border-app-border-strong hover:bg-app-raised">
                             <div className="flex justify-between items-start sm:items-center">
                               <div className="flex-1 min-w-0">
                                 <div className="flex items-center gap-1.5 sm:gap-2 mb-1">
-                                  <span className="text-yellow-400 text-xs font-medium">
+                                  <span className="text-zinc-500 text-xs font-medium tabular-nums">
                                     #{index + 1}
                                   </span>
-                                  <Badge
-                                    variant="secondary"
-                                    className="text-xs px-1.5 py-0.5"
-                                  >
-                                    Recent
-                                  </Badge>
                                 </div>
-                                <h4 className="text-gray-200 font-medium text-xs sm:text-sm truncate leading-relaxed">
+                                <h4 className="text-zinc-200 font-medium text-xs sm:text-sm truncate leading-relaxed">
                                   {post.description?.length > 50
                                     ? <TextWithLinks text={post.description.slice(0, 50) + '...'} />
                                     : <TextWithLinks text={post.description || 'Untitled Post'} />}
@@ -1616,7 +1580,7 @@ export default function ZynvoDashboard() {
                           </div>
                         </HoverCardTrigger>
                         <HoverCardContent
-                          className="w-72 sm:w-80 bg-gray-800 border-gray-700"
+                          className="w-72 sm:w-80 border-app-border bg-app-raised"
                           side="right"
                         >
                           <div className="space-y-2 sm:space-y-3">
@@ -1626,13 +1590,13 @@ export default function ZynvoDashboard() {
                               </h4>
                             </div>
                             <div className="space-y-2">
-                              <p className="text-xs sm:text-sm text-gray-300 leading-relaxed">
+                              <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed">
                                 {post.description ||
                                   'No description available for this post.'}
                               </p>
                             </div>
                             <div className="flex items-center justify-between pt-2 border-t border-gray-700">
-                              <div className="flex items-center gap-2 text-xs text-gray-400">
+                              <div className="flex items-center gap-2 text-xs text-zinc-400">
                                 <Calendar className="w-3 h-3" />
                                 <span className="truncate">{post.description}</span>
                               </div>
@@ -1651,38 +1615,39 @@ export default function ZynvoDashboard() {
               </ul>
             ) : (
               <div className="text-center py-4 sm:py-6">
-                <BarChart2 className="w-8 h-8 sm:w-10 sm:h-10 mx-auto mb-2 text-gray-500 opacity-50" />
-                <p className="text-gray-400 text-xs sm:text-sm">No posts yet</p>
-                <p className="text-gray-500 text-xs">Start sharing!</p>
+                <BarChart2 className="w-8 h-8 sm:w-10 sm:h-10 mx-auto mb-2 text-zinc-500 opacity-50" />
+                <p className="text-zinc-400 text-xs sm:text-sm">No posts yet</p>
+                <p className="text-zinc-500 text-xs">Start sharing!</p>
               </div>
             )}
 
             {posts && posts.length > 5 && (
               <div className="mt-3 sm:mt-4 flex justify-center">
                 <Button
-                  className="bg-white/10 hover:bg-white/15 text-gray-200 text-xs sm:text-sm px-3 sm:px-4 py-1.5 sm:py-2"
+                  variant="outline"
+                  className="h-9 rounded-lg border-app-border bg-app-surface text-sm text-zinc-200 hover:bg-app-raised hover:text-white"
                   onClick={() => setViewAllPosts((v) => !v)}
                 >
                   {viewAllPosts ? 'View less' : `View all (${posts.length})`}
                 </Button>
               </div>
             )}
-          </div>
+          </FadeIn>
         )}
 
         {/* Events */}
         {activePane === 'events' && (
-          <div className="bg-gray-900 p-3 sm:p-4 md:p-5 rounded-xl sm:rounded-2xl shadow-md border-l-2 sm:border-l-4 border-yellow-400 mb-8 sm:mb-10">
+          <FadeIn className="app-card mb-8 p-4 sm:p-5">
             <div className="flex items-center gap-2 sm:gap-3 mb-3 sm:mb-4">
-              <div className="bg-yellow-400 p-1.5 sm:p-2 rounded-full">
-                <Calendar className="w-4 h-4 sm:w-5 sm:h-5 text-gray-900" />
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-app-border bg-app-raised">
+                <Calendar className="h-4 w-4 text-zinc-300" />
               </div>
               <div>
-                <h3 className="text-base sm:text-lg font-bold text-white">
+                <h3 className="text-base font-semibold text-zinc-100">
                   Your registrations
                 </h3>
-                <p className="text-lg sm:text-xl font-bold text-yellow-400">
-                  Total: {userData.events?.length || 0}
+                <p className="text-xs text-zinc-500">
+                  {userData.events?.length || 0} total
                 </p>
               </div>
             </div>
@@ -1694,27 +1659,27 @@ export default function ZynvoDashboard() {
                   : userData.events.slice(0, 5)
                 ).map((event, index) => (
                   <li key={event.id} className="py-1 sm:py-2">
-                    <div className="hover:bg-gray-800 rounded-lg p-2 sm:p-3 transition-colors border border-gray-800 hover:border-yellow-500/30">
+                    <div className="rounded-lg border border-app-border p-3 transition-colors hover:border-app-border-strong hover:bg-app-raised">
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-1.5 sm:gap-2 mb-1">
-                            <span className="text-yellow-400 text-xs font-medium">
+                            <span className="text-zinc-500 text-xs font-medium tabular-nums">
                               #{index + 1}
                             </span>
                             <Badge variant="secondary" className="text-xs px-1.5 py-0.5">
                               {event.checkedInAt ? 'Checked in' : ticketLock(event.approvalStatus, event.paymentStatus)?.title || 'Registered'}
                             </Badge>
-                            <span className="text-[10px] sm:text-xs text-gray-400">
+                            <span className="text-[10px] sm:text-xs text-zinc-400">
                               Pass ID:{' '}
-                              <span className="font-mono text-gray-200">
+                              <span className="font-mono text-zinc-200">
                                 {event.passId || '—'}
                               </span>
                             </span>
                           </div>
-                          <h4 className="text-gray-200 font-medium text-xs sm:text-sm truncate leading-relaxed">
+                          <h4 className="text-zinc-200 font-medium text-xs sm:text-sm truncate leading-relaxed">
                             {event.EventName}
                           </h4>
-                          {/* <p className="text-xs text-gray-400 mt-1">
+                          {/* <p className="text-xs text-zinc-400 mt-1">
                             {new Date(event.startDate).toLocaleString('default', {
                               month: 'short',
                               day: 'numeric',
@@ -1727,11 +1692,10 @@ export default function ZynvoDashboard() {
                         <div className="ml-2 flex-shrink-0 flex items-center gap-2">
                           <button
                             onClick={() => openTicketModal(event.id, event.passId)}
-                            className="text-[10px] sm:text-xs px-2 py-1 rounded-md bg-yellow-400 text-gray-900 hover:bg-yellow-300"
+                            className="h-8 rounded-md bg-yellow-400 px-2.5 text-xs font-semibold text-black transition-colors hover:bg-yellow-300"
                           >
                             View Ticket
                           </button>
-                          <Calendar className="w-3 h-3 sm:w-4 sm:h-4 text-yellow-400" />
                         </div>
                       </div>
                     </div>
@@ -1740,16 +1704,17 @@ export default function ZynvoDashboard() {
               </ul>
             ) : (
               <div className="text-center py-4 sm:py-6">
-                <Calendar className="w-8 h-8 sm:w-10 sm:h-10 mx-auto mb-2 text-gray-500 opacity-50" />
-                <p className="text-gray-400 text-xs sm:text-sm">No events yet</p>
-                <p className="text-gray-500 text-xs">Join some events!</p>
+                <Calendar className="w-8 h-8 sm:w-10 sm:h-10 mx-auto mb-2 text-zinc-500 opacity-50" />
+                <p className="text-zinc-400 text-xs sm:text-sm">No events yet</p>
+                <p className="text-zinc-500 text-xs">Join some events!</p>
               </div>
             )}
 
             {userData.events && userData.events.length > 5 && (
               <div className="mt-3 sm:mt-4 flex justify-center">
                 <Button
-                  className="bg-white/10 hover:bg-white/15 text-gray-200 text-xs sm:text-sm px-3 sm:px-4 py-1.5 sm:py-2"
+                  variant="outline"
+                  className="h-9 rounded-lg border-app-border bg-app-surface text-sm text-zinc-200 hover:bg-app-raised hover:text-white"
                   onClick={() => setViewAllEvents((v) => !v)}
                 >
                   {viewAllEvents
@@ -1758,9 +1723,9 @@ export default function ZynvoDashboard() {
                 </Button>
               </div>
             )}
-          </div>
+          </FadeIn>
         )}
-      </main>
+      </div>
 
       {showTicketModal && <SidePanel open title="Your ticket" onClose={closeTicketModal}>
         <div className="p-5"><div className="flex items-center justify-between"><h2 className="text-lg font-semibold text-white">Your ticket</h2><button type="button" onClick={closeTicketModal} aria-label="Close ticket" className="min-h-10 rounded-lg px-3 text-zinc-400 hover:bg-zinc-800 hover:text-white">Close</button></div>
@@ -1769,13 +1734,16 @@ export default function ZynvoDashboard() {
       </SidePanel>}
 
       {/* Feature Request Floating Button */}
-      <div className="fixed bottom-6 right-6 z-40">
+      {/* Sits above the mobile tab bar so it never covers navigation. */}
+      <div className="fixed bottom-24 right-4 z-40 md:bottom-6 md:right-6">
         <Button
           onClick={() => navigate.push('/feedback')}
-          className="bg-gradient-to-r from-yellow-400 to-yellow-500 hover:from-yellow-500 hover:to-yellow-600 text-gray-900 font-medium px-4 py-3 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 flex items-center space-x-2"
+          variant="outline"
+          aria-label="Send a feature request"
+          className="h-10 rounded-lg border-app-border bg-app-raised/95 px-3 text-sm text-zinc-200 shadow-lg backdrop-blur hover:bg-zinc-800 hover:text-white"
         >
-          <span className="text-sm">💡</span>
-          <span className="hidden sm:inline text-sm">Feature Request</span>
+          <Lightbulb className="h-4 w-4 text-yellow-400" />
+          <span className="hidden sm:inline">Feature request</span>
         </Button>
       </div>
 

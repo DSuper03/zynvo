@@ -33,11 +33,11 @@ export function ErrorState({
       )}
       role="alert"
     >
-      <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-red-500/30 bg-red-500/10">
+      <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-xl border border-red-500/25 bg-red-500/10">
         <AlertCircle className="h-7 w-7 text-red-400" aria-hidden />
       </div>
       <h3 className="text-lg font-semibold text-white">{title}</h3>
-      <p className="mt-2 text-sm text-gray-400 leading-relaxed">{message}</p>
+      <p className="mt-2 text-sm text-zinc-400 leading-relaxed">{message}</p>
       <div className="mt-6 flex flex-col sm:flex-row gap-3 items-center justify-center">
         {onRetry && (
           <Button

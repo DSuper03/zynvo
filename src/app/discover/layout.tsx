@@ -1,34 +1,9 @@
-'use client';
+import AppShell from '@/components/AppShell';
 
-import { Sidebar } from '@/components/Sidebar';
-import MobileTabBar from '@/components/MobileTabBar';
-
-export default function RootLayout({
+export default function DiscoverLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-
-  return (
-    <div className="flex flex-col md:flex-row h-screen bg-black">
-      {/* Sidebar - hidden on mobile, visible on desktop */}
-      <div className="hidden md:block">
-        <Sidebar />
-      </div>
-
-      {/* Main content area - takes remaining width */}
-      <main
-        className={`
-          min-w-0 flex-1 overflow-auto p-4 md:p-6
-          min-w-0 bg-[#0c0c0e]
-          pb-24 md:pb-6 /* Add padding-bottom for mobile to avoid content behind the tab bar */
-        `}
-      >
-        {children}
-      </main>
-
-      {/* Mobile Tab Bar - only visible on mobile */}
-      <MobileTabBar />
-    </div>
-  );
+  return <AppShell>{children}</AppShell>;
 }

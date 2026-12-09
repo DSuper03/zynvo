@@ -11,6 +11,14 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        app: {
+          bg: 'var(--app-bg)',
+          sidebar: 'var(--app-sidebar)',
+          surface: 'var(--app-surface)',
+          raised: 'var(--app-surface-raised)',
+          border: 'var(--app-border)',
+          'border-strong': 'var(--app-border-strong)',
+        },
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
         card: {
@@ -58,6 +66,9 @@ const config: Config = {
         sm: 'calc(var(--radius) - 4px)',
       },
       keyframes: {
+        shimmer: {
+          '100%': { transform: 'translateX(100%)' },
+        },
         aurora: {
           from: {
             backgroundPosition: '50% 50%, 50% 50%',

@@ -13,7 +13,7 @@ interface EventTagChipsProps {
 }
 
 const chip =
-  'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium transition-colors';
+  'inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium transition-colors';
 
 /** Small #tag chips for an event. Renders nothing for events without tags. */
 export default function EventTagChips({
@@ -33,8 +33,8 @@ export default function EventTagChips({
       {visible.map((tag) => {
         const tone =
           tag === activeTag
-            ? 'bg-yellow-400 text-black'
-            : 'bg-yellow-400/10 text-yellow-300 hover:bg-yellow-400/20';
+            ? 'border-yellow-400/60 bg-yellow-400/10 text-yellow-200'
+            : 'border-zinc-800 bg-zinc-900/60 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200';
         return (
           <li key={tag}>
             {onTagClick ? (
@@ -55,7 +55,7 @@ export default function EventTagChips({
         );
       })}
       {hidden > 0 && (
-        <li className={`${chip} bg-gray-800 text-gray-400`} aria-label={`${hidden} more tags`}>
+        <li className={`${chip} border-zinc-800 text-zinc-500`} aria-label={`${hidden} more tags`}>
           +{hidden}
         </li>
       )}

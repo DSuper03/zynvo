@@ -34,7 +34,7 @@ export default function EventFilters({
           dialog.current?.showModal();
         }}
         aria-haspopup="dialog"
-        className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-zinc-700 bg-zinc-950 px-4 text-sm font-medium text-zinc-200 hover:border-zinc-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-yellow-400"
+        className="app-btn-secondary h-11"
       >
         <SlidersHorizontal className="h-4 w-4" />
         Filters

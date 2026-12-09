@@ -18,6 +18,8 @@ import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import axios from 'axios';
 import { discoveryStoreUrl } from '@/lib/playstore';
+import { EmptyState, MemberGridSkeleton } from '@/components/feedback';
+import { Stagger, StaggerItem } from '@/components/motion';
 
 const UserCard = ({
   user,
@@ -51,10 +53,9 @@ const UserCard = ({
           handleClick();
         }
       }}
-      className="group relative bg-[#111113] border border-zinc-800 rounded-2xl cursor-pointer transition-colors duration-150 hover:border-zinc-600 overflow-hidden"
+      className="app-card-interactive group relative cursor-pointer overflow-hidden"
     >
       {/* Subtle gradient overlay */}
-      <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-yellow-400/0 via-yellow-400/5 to-yellow-400/0 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
 
       {/* Main card content */}
       <div className="relative p-5">
@@ -67,30 +68,29 @@ const UserCard = ({
                 alt={user.name || 'User'}
                 width={48}
                 height={48}
-                className="w-12 h-12 rounded-full object-cover border border-white/20 group-hover:border-yellow-400/50 transition-colors duration-300"
+                className="w-12 h-12 rounded-full object-cover border border-app-border"
               />
             ) : (
-              <div className="w-12 h-12 rounded-full bg-gradient-to-br from-yellow-400 to-yellow-500 flex items-center justify-center text-gray-900 font-semibold text-sm border border-white/20 group-hover:border-yellow-400/50 transition-colors duration-300">
+              <div className="w-12 h-12 rounded-full bg-app-raised flex items-center justify-center text-zinc-200 font-semibold text-sm border border-app-border">
                 {user.name ? user.name.charAt(0).toUpperCase() : 'U'}
               </div>
             )}
 
             {/* Online indicator */}
-            <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-green-400 rounded-full border border-white/20"></div>
           </div>
 
           {/* User Info */}
           <div className="flex-1 min-w-0">
-            <h3 className="text-base font-semibold text-white group-hover:text-yellow-400 transition-colors duration-300 truncate">
+            <h3 className="text-sm font-semibold text-zinc-100 group-hover:text-yellow-300 transition-colors truncate">
               {user.name}
             </h3>
-            <p className="text-xs text-gray-400 truncate">
+            <p className="text-xs text-zinc-400 truncate">
               {user.collegeName || 'Student'}
             </p>
           </div>
 
           {/* Expand indicator */}
-          <div className="text-gray-500 group-hover:text-yellow-400 transition-all duration-300">
+          <div className="text-zinc-500 group-hover:text-zinc-300 transition-colors">
             {isExpanded ? (
               <ChevronUp className="w-4 h-4" />
             ) : (
@@ -109,12 +109,12 @@ const UserCard = ({
           transition={{ duration: 0.3, ease: 'easeInOut' }}
           className="overflow-hidden"
         >
-          <div className="pt-4 border-t border-white/10">
+          <div className="pt-4 border-t border-app-border">
             <div className="space-y-2">
               {user.collegeName && (
                 <div className="flex items-center space-x-2">
                   <div className="w-1 h-1 bg-yellow-400 rounded-full"></div>
-                  <p className="text-gray-300 text-xs">
+                  <p className="text-zinc-300 text-xs">
                     {user.collegeName}
                   </p>
                 </div>
@@ -122,7 +122,7 @@ const UserCard = ({
               {user.clubName && (
                 <div className="flex items-center space-x-2">
                   <div className="w-1 h-1 bg-yellow-400 rounded-full"></div>
-                  <p className="text-gray-300 text-xs">
+                  <p className="text-zinc-300 text-xs">
                     {user.clubName}
                   </p>
                 </div>
@@ -130,7 +130,7 @@ const UserCard = ({
               {user.course && (
                 <div className="flex items-center space-x-2">
                   <div className="w-1 h-1 bg-yellow-400 rounded-full"></div>
-                  <p className="text-gray-300 text-xs">
+                  <p className="text-zinc-300 text-xs">
                     {user.course}
                   </p>
                 </div>
@@ -394,109 +394,78 @@ export default function UserSearchPage() {
   const displayUsers = searchQuery.trim() ? searchResults : allUsers;
 
   return (
-    // FIXED: Removed overflow-hidden and adjusted container
-    <div className="min-h-screen bg-black text-white relative">
-      {/* Animated Background */}
+    <div className="relative text-white">
+      <CampusPageHeader eyebrow="The campus community" title="Good people. Shared interests." description="Meet the people who make campus yours." />
 
-      {/* Back button - FIXED Z-INDEX */}
-      <div className="absolute top-6 left-6 z-30">
-
-      </div>
-
-      {/* FIXED: Main content with proper z-index */}
-      <div className="relative z-10 pt-8">
-        {/* Header Section */}
-        <div className="w-full max-w-6xl mx-auto px-6 mb-16">
-          <CampusPageHeader eyebrow="The campus community" title="Good people. Shared interests." description="Meet the people who make campus yours." />
-
-          <section aria-labelledby="campus-discovery" className="mb-8 text-center">
-            <h2 id="campus-discovery" className="mb-3 font-semibold">Who would you like to meet?</h2>
-            <div className="flex flex-wrap justify-center gap-2">
-              {discoveryPrompts.map(({ label, title, examples }) => (
-                <button key={label} type="button" aria-haspopup="dialog" onClick={() => openDiscovery(title, examples)}
-                  className="flex items-center gap-2 rounded-full border border-yellow-400/30 px-4 py-2 text-sm text-yellow-300 hover:bg-yellow-400/10">
-                  <UsersRound aria-hidden className="h-4 w-4" /> {label}
-                </button>
-              ))}
-            </div>
-          </section>
-
-          {/* Elegant Search Bar */}
-          <div className="max-w-md mx-auto relative">
-            <div className="relative group">
-              {/* Subtle glow effect */}
-              <div className="absolute -inset-0.5 bg-gradient-to-r from-yellow-400/20 via-yellow-400/10 to-yellow-400/20 rounded-full blur-sm opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-500" />
-
-              <div className="relative flex items-center">
-                <Search className="absolute left-4 w-4 h-4 text-gray-400 z-10 group-focus-within:text-yellow-400 transition-colors duration-300" />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={handleInputChange}
-                  placeholder="Search by name..."
-                  className="w-full pl-12 pr-12 py-3 bg-white/5 backdrop-blur-md border border-white/10 text-white placeholder-gray-400 rounded-full text-sm font-medium focus:outline-none focus:border-yellow-400/50 focus:bg-white/10 transition-all duration-300"
-                />
-
-                {/* Loading indicator */}
-                {isSearching && (
-                  <div className="absolute right-4">
-                    <div className="w-4 h-4 border-2 border-gray-400 border-t-yellow-400 rounded-full animate-spin" />
-                  </div>
-                )}
+      <div className="relative z-10">
+        <div className="mb-8 flex flex-col gap-3">
+          {/* Search */}
+          <div className="relative w-full lg:max-w-md">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={handleInputChange}
+              aria-label="Search people by name"
+              placeholder="Search by name…"
+              className="app-input pl-10 pr-10"
+            />
+            {isSearching && (
+              <div className="absolute right-3.5 top-1/2 -translate-y-1/2">
+                <div className="h-4 w-4 animate-spin rounded-full border-2 border-zinc-600 border-t-yellow-400" />
               </div>
-            </div>
-
-            {/* Search results counter */}
-            {searchQuery.trim() && (
-              <motion.div
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="text-center mt-3"
-              >
-                <span className="text-xs text-gray-400 bg-white/5 px-3 py-1 rounded-full">
-                  {displayUsers.length} result{displayUsers.length !== 1 ? 's' : ''} found
-                </span>
-              </motion.div>
             )}
           </div>
+
+          <section aria-labelledby="campus-discovery" className="flex flex-wrap items-center gap-2">
+            <h2 id="campus-discovery" className="mr-1 text-sm text-zinc-400">Who would you like to meet?</h2>
+            {discoveryPrompts.map(({ label, title, examples }) => (
+              <button key={label} type="button" aria-haspopup="dialog" onClick={() => openDiscovery(title, examples)}
+                className="app-chip h-8 px-3 text-sm">
+                {label}
+              </button>
+            ))}
+          </section>
         </div>
 
         {/* Users Section */}
-        <div className="max-w-6xl mx-auto px-6 pb-12">
-          {/* Section Header */}
-          <div className="text-center mb-12">
-            <h2 className="text-2xl font-semibold text-white mb-2">
-              {searchQuery.trim() ? 'Search Results' : 'Community Members'}
+        <div className="pb-12">
+          <div className="mb-4 flex items-baseline justify-between border-b border-app-border pb-3">
+            <h2 className="app-section-title">
+              {searchQuery.trim() ? 'Search results' : 'Community members'}
             </h2>
-            <div className="w-16 h-0.5 bg-gradient-to-r from-transparent via-yellow-400 to-transparent mx-auto"></div>
+            {searchQuery.trim() && !isSearching && (
+              <span className="text-sm tabular-nums text-zinc-500">
+                {displayUsers.length} result{displayUsers.length !== 1 ? 's' : ''}
+              </span>
+            )}
           </div>
 
           {/* Users Grid */}
-          {displayUsers.length > 0 ? (
+          {(isLoadingUsers && !searchQuery.trim() && allUsers.length === 0) ||
+          (isSearching && searchResults.length === 0) ? (
+            <MemberGridSkeleton count={8} />
+          ) : displayUsers.length > 0 ? (
             <>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                {displayUsers.map((user: any, index) => (
-                  <div
-                    key={user.id}
-                    className="animate-fade-in-up"
-                    style={{ animationDelay: `${index * 50}ms` }}
-                  >
+              <Stagger className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {displayUsers.map((user: any) => (
+                  <StaggerItem key={user.id}>
                     <UserCard
                       user={user}
                       onClick={() => handleUserClick(user.id)}
                       onNavigate={() => handleUserNavigate(user.id)}
                     />
-                  </div>
+                  </StaggerItem>
                 ))}
-              </div>
+              </Stagger>
 
               {/* Browse controls - avoid exposing total user/page counts */}
               {!searchQuery.trim() && totalPages > 1 && (
-                <div className="flex flex-col sm:flex-row justify-center items-center gap-3 mt-16">
+                <div className="flex flex-col sm:flex-row justify-center items-center gap-3 mt-10">
                   <button
                     onClick={() => handlePageChange(currentPage - 1)}
                     disabled={currentPage <= 1 || isLoadingUsers}
-                    className="backdrop-blur-md bg-white/5 border border-white/10 rounded-full px-5 py-2.5 text-sm font-medium text-gray-300 hover:bg-white/10 hover:border-yellow-400/30 hover:text-yellow-400 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="app-btn-secondary"
                   >
                     Previous
                   </button>
@@ -504,7 +473,7 @@ export default function UserSearchPage() {
                   <button
                     onClick={() => handlePageChange(currentPage + 1)}
                     disabled={currentPage >= totalPages || isLoadingUsers}
-                    className="backdrop-blur-md bg-yellow-400 border border-yellow-400 rounded-full px-6 py-2.5 text-sm font-semibold text-gray-900 hover:bg-yellow-300 hover:border-yellow-300 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="app-btn-primary"
                   >
                     Show more Zyncers
                   </button>
@@ -512,11 +481,11 @@ export default function UserSearchPage() {
               )}
 
               {searchQuery.trim() && (searchPage > 1 || searchHasMore) && (
-                <div className="flex flex-col sm:flex-row justify-center items-center gap-3 mt-16">
+                <div className="flex flex-col sm:flex-row justify-center items-center gap-3 mt-10">
                   <button
                     onClick={() => handleSearchPageChange(searchPage - 1)}
                     disabled={searchPage <= 1 || isSearching}
-                    className="backdrop-blur-md bg-white/5 border border-white/10 rounded-full px-5 py-2.5 text-sm font-medium text-gray-300 hover:bg-white/10 hover:border-yellow-400/30 hover:text-yellow-400 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="app-btn-secondary"
                   >
                     Previous
                   </button>
@@ -524,7 +493,7 @@ export default function UserSearchPage() {
                   <button
                     onClick={() => handleSearchPageChange(searchPage + 1)}
                     disabled={!searchHasMore || isSearching}
-                    className="backdrop-blur-md bg-yellow-400 border border-yellow-400 rounded-full px-6 py-2.5 text-sm font-semibold text-gray-900 hover:bg-yellow-300 hover:border-yellow-300 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="app-btn-primary"
                   >
                     More results
                   </button>
@@ -532,99 +501,43 @@ export default function UserSearchPage() {
               )}
             </>
           ) : (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="text-center py-20"
-            >
-              <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-white/5 backdrop-blur-md border border-white/10 flex items-center justify-center">
-                <User className="w-8 h-8 text-gray-400" />
-              </div>
-              <h3 className="text-lg font-semibold text-gray-300 mb-2">
-                {searchQuery.trim() ? 'No users found' : 'No users available'}
-              </h3>
-              <p className="text-gray-500 text-sm max-w-md mx-auto">
-                {searchQuery.trim()
-                  ? 'Try searching with a different name or spelling'
-                  : 'Check back later for new users'}
-              </p>
-            </motion.div>
+            <EmptyState
+              icon={User}
+              title={searchQuery.trim() ? 'No people found' : 'No people to show yet'}
+              description={
+                searchQuery.trim()
+                  ? 'Try searching with a different name or spelling.'
+                  : 'Check back later as more students join.'
+              }
+            />
           )}
         </div>
       </div>
 
       {discovery && (
         <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm" onClick={() => setDiscovery(null)}>
-          <section role="dialog" aria-modal="true" aria-labelledby="mobile-discovery-title" className="relative w-full max-w-md rounded-3xl border border-yellow-400/20 bg-gray-950 p-7 shadow-2xl" onClick={(event) => event.stopPropagation()}>
-            <button type="button" aria-label="Close" onClick={() => setDiscovery(null)} className="absolute right-4 top-4 rounded-full p-2 text-gray-400 hover:bg-white/10 hover:text-white">
+          <section role="dialog" aria-modal="true" aria-labelledby="mobile-discovery-title" className="app-card relative w-full max-w-md p-6 shadow-2xl" onClick={(event) => event.stopPropagation()}>
+            <button type="button" aria-label="Close" onClick={() => setDiscovery(null)} className="absolute right-4 top-4 rounded-full p-2 text-zinc-400 hover:bg-white/10 hover:text-white">
               <X className="h-5 w-5" />
             </button>
-            <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-yellow-400/10 text-yellow-300">
+            <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl border border-app-border bg-app-raised text-yellow-400">
               <Smartphone className="h-7 w-7" />
             </div>
-            <h2 id="mobile-discovery-title" className="text-2xl font-bold text-white">{discovery.title}</h2>
-            <div className="mt-4 rounded-xl bg-white/5 p-4">
-              <p className="text-xs text-gray-400">Fictional profile example</p>
+            <h2 id="mobile-discovery-title" className="text-xl font-semibold text-white">{discovery.title}</h2>
+            <div className="mt-4 rounded-lg border border-app-border bg-app-bg p-4">
+              <p className="text-xs text-zinc-400">Fictional profile example</p>
               <p aria-live="polite" className="mt-1 text-white">{discovery.example}</p>
               <button type="button" onClick={() => openDiscovery(discovery.title, discovery.examples)} className="mt-3 text-sm font-semibold text-yellow-300 underline underline-offset-4">
                 Show another example
               </button>
             </div>
-            <p className="mt-3 text-sm leading-6 text-gray-300">Start with your campus community on Zynvo for Android. Add your interests to your profile so other students can see what you enjoy.</p>
-            <a data-app-download="zyncers" href={discoveryStoreUrl('zyncers')} target="_blank" rel="noopener noreferrer" className="mt-6 block rounded-xl bg-yellow-400 px-5 py-3 text-center font-bold text-gray-950 transition hover:bg-yellow-300">Get it on Google Play</a>
-            <button type="button" onClick={() => setDiscovery(null)} className="mt-3 w-full rounded-xl border border-white/10 px-5 py-3 text-sm font-semibold text-gray-300 hover:bg-white/5">Maybe later</button>
+            <p className="mt-3 text-sm leading-6 text-zinc-300">Start with your campus community on Zynvo for Android. Add your interests to your profile so other students can see what you enjoy.</p>
+            <a data-app-download="zyncers" href={discoveryStoreUrl('zyncers')} target="_blank" rel="noopener noreferrer" className="app-btn-primary mt-6 h-11 w-full">Get it on Google Play</a>
+            <button type="button" onClick={() => setDiscovery(null)} className="app-btn-ghost mt-2 h-11 w-full">Maybe later</button>
           </section>
         </div>
       )}
 
-      {/* Custom CSS for animations */}
-      <style jsx>{`
-        @keyframes float {
-          0%,
-          100% {
-            transform: translateY(0px) rotate(0deg);
-          }
-          33% {
-            transform: translateY(-20px) rotate(120deg);
-          }
-          66% {
-            transform: translateY(-10px) rotate(240deg);
-          }
-        }
-
-        @keyframes pulse-slow {
-          0%,
-          100% {
-            opacity: 1;
-          }
-          50% {
-            opacity: 0.3;
-          }
-        }
-
-        @keyframes fade-in-up {
-          from {
-            opacity: 0;
-            transform: translateY(40px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-
-        .animate-float {
-          animation: float linear infinite;
-        }
-
-        .animate-pulse-slow {
-          animation: pulse-slow 6s ease-in-out infinite;
-        }
-
-        .animate-fade-in-up {
-          animation: fade-in-up 0.6s ease-out forwards;
-        }
-      `}</style>
     </div>
   );
 }
