@@ -32,3 +32,22 @@ export function publishInputToIso(value: string): string | null {
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? null : date.toISOString();
 }
+
+/** Validate and build the creation payload together so invalid schedules cannot leak through. */
+export function creationPublishSchedule(
+  scheduled: boolean,
+  value: string,
+  eventStart: number | null,
+  now = Date.now(),
+): { payload: { publishAt?: string }; error?: string } {
+  if (!scheduled) return { payload: {} };
+  const publishAt = publishInputToIso(value);
+  if (!publishAt) return { payload: {}, error: 'Choose a valid publish date and time.' };
+  if (Date.parse(publishAt) <= now)
+    return { payload: {}, error: 'Choose a publish time in the future.' };
+  if (eventStart === null || !Number.isFinite(eventStart))
+    return { payload: {}, error: 'Choose a valid event start date before scheduling.' };
+  if (Date.parse(publishAt) >= eventStart)
+    return { payload: {}, error: 'The publish time must be before the event starts.' };
+  return { payload: { publishAt } };
+}
