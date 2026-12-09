@@ -1,7 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { usePathname } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Sidebar } from '@/components/Sidebar';
 import MobileTabBar from '@/components/MobileTabBar';
@@ -22,7 +22,13 @@ export default function AppShell({
   width?: 'default' | 'full';
 }) {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const reduce = useReducedMotion();
+
+  // App pages scroll inside <main>, so the browser's normal document
+  // scroll restoration does not reset this container on client navigation.
+  // Reset it when the URL changes, including query-driven page transitions.
+  const routeKey = `${pathname}?${searchParams.toString()}`;
 
   return (
     <div className="app-theme flex h-[100dvh] bg-app-bg text-zinc-100">
@@ -35,7 +41,10 @@ export default function AppShell({
         className="min-w-0 flex-1 overflow-y-auto overflow-x-hidden bg-app-bg scrollbar-thin"
       >
         <motion.div
-          key={pathname}
+          key={routeKey}
+          onAnimationStart={() => {
+            document.getElementById('app-main')?.scrollTo({ top: 0, behavior: 'auto' });
+          }}
           // Opacity only: a transform here would become the containing block
           // for `position: fixed` modals rendered by pages.
           initial={{ opacity: reduce ? 1 : 0 }}
