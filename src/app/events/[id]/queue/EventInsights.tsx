@@ -1,6 +1,7 @@
 ﻿'use client';
 
 import { useEffect, useState } from 'react';
+import EventReferralInsights from './EventReferralInsights';
 
 type Insights = {
   settings: { acceptanceBased: boolean; isPaid: boolean; autoApproveSameCollege: boolean; maxParticipants: number | null; canEdit?: boolean };
@@ -82,6 +83,7 @@ export default function EventInsights({ eventId, refresh }: { eventId: string; r
         </details>
       )}
       {error && <p role="status" className="mt-3 text-sm text-red-300">{error}</p>}
+      <EventReferralInsights key={eventId} eventId={eventId} refresh={refresh} />
     </section>
   );
 }

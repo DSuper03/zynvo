@@ -9,6 +9,7 @@ import confetti from 'canvas-confetti';
 interface AchievementCelebrationProps {
   isOpen: boolean;
   onClose: () => void;
+  onInvite?: () => void;
   eventName: string;
   status : string
 }
@@ -16,6 +17,7 @@ interface AchievementCelebrationProps {
 const AchievementCelebration: React.FC<AchievementCelebrationProps> = ({
   isOpen,
   onClose,
+  onInvite,
   eventName,
   status
 }) => {
@@ -187,15 +189,15 @@ const AchievementCelebration: React.FC<AchievementCelebrationProps> = ({
                 </motion.div>
 
                 {/* Action Buttons */}
-                <div className="grid grid-cols-2 gap-3 w-full">
-                  <Button
+                <div className={onInvite ? 'grid grid-cols-2 gap-3 w-full' : 'w-full'}>
+                  {onInvite && <Button
                     variant="outline"
                     className="w-full bg-transparent border-white/10 hover:bg-white/5 text-white hover:text-white h-11 rounded-xl"
-                    onClick={() => {}}
+                    onClick={onInvite}
                   >
                     <Share2 size={16} className="mr-2" />
-                    Share
-                  </Button>
+                    Invite friends
+                  </Button>}
                   <Button
                     className="w-full bg-yellow-400 hover:bg-yellow-500 text-black font-bold h-11 rounded-xl shadow-[0_0_20px_rgba(250,204,21,0.2)] hover:shadow-[0_0_30px_rgba(250,204,21,0.4)] transition-all duration-300"
                     onClick={onClose}

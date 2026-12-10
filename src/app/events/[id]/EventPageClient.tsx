@@ -78,6 +78,8 @@ import { getSafeErrorMessage } from '@/lib/safe-error';
 import EventEditModal from '../components/EventEditModal';
 import { useSchedule } from '@/hooks/useSchedule';
 import { eventShareUrl } from '@/lib/eventLinks';
+import { eventReferralCodes } from '@/lib/eventReferrals';
+import { EventReferralPanel, usePersonalReferral } from './EventReferralPanel';
 import {
   getScheduleStats,
   ScheduleDayPicker,
@@ -175,6 +177,7 @@ const Eventid = () => {
     Record<string, string>
   >({});
   const [token, setToken] = useState<string | null>(null);
+  const { data: referral } = usePersonalReferral(id, token, rawEvent?.id === id && !rawEvent?.coreTeamOnly);
   const [registrationNotice, setRegistrationNotice] = useState<string | null>(
     null
   );
@@ -822,12 +825,13 @@ const Eventid = () => {
         'completeRegistration called with paymentProofUrl:',
         paymentProofUrl
       );
+      const referralCodes = eventReferralCodes(id);
       const bodyData = {
         eventId: id,
+        ...(referralCodes.length > 0 && { referralCodes }),
         ...(paymentProofUrl && { paymentProofUrl }),
         ...(customAnswers && customAnswers.length > 0 && { customAnswers }),
       };
-      console.log('Sending registration request with body:', bodyData);
 
       const resp = await axios.post<{
         msg: string;
@@ -1471,7 +1475,9 @@ const Eventid = () => {
                 </a>
               </div>
 
-              <div className="app-card max-w-2xl p-3.5">
+              {token && referral && (referral.canShare || referral.counts.submitted > 0) ? (
+                <EventReferralPanel eventId={id} title={data.EventName} token={token} referral={referral} />
+              ) : <div className="app-card max-w-2xl p-3.5">
                 <div className="mb-2 flex items-center gap-2 text-xs font-medium text-zinc-300">
                   <Share2 className="h-3.5 w-3.5 text-zinc-500" />
                   Invite link
@@ -1510,6 +1516,8 @@ const Eventid = () => {
                   </p>
                 )}
               </div>
+
+              }
 
               {/* Success notice */}
               {forkedUpId && !cancelled && (
@@ -2458,6 +2466,10 @@ const Eventid = () => {
       <AchievementCelebration
         isOpen={showCelebration && registrationStatus !== 'waitlisted'}
         onClose={() => setShowCelebration(false)}
+        onInvite={referral?.canShare ? () => {
+          setShowCelebration(false);
+          requestAnimationFrame(() => document.getElementById('event-referrals')?.focus());
+        } : undefined}
         eventName={data.EventName || 'Event'}
         status={registrationStatus}
       />
