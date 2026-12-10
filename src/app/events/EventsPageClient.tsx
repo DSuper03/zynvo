@@ -141,6 +141,7 @@ export default function ZynvoEventsPage() {
 
       try {
         const userResponse = await axios.get(`/api/v1/user/getUser`, {
+          params: { view: 'registrations' },
           headers: {
             authorization: `Bearer ${token}`,
           },
