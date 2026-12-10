@@ -14,6 +14,7 @@ import MemberSelect from "@/components/MemberSelect";
 import CoreTeamByEmail from "@/components/admin/CoreTeamByEmail";
 import ClubLogoEditor from "@/components/admin/ClubLogoEditor";
 import DeleteClubSection from "@/components/admin/DeleteClubSection";
+import ClubNameEditor from "@/components/admin/ClubNameEditor";
 
 export default function ClubAdminPage() {
   const params = useParams();
@@ -229,6 +230,12 @@ export default function ClubAdminPage() {
         {clubData && clubData.name && (
           <div className="space-y-10">
             <section className="bg-[#111113] border border-zinc-800 rounded-2xl p-5 sm:p-6">
+              <ClubNameEditor
+                clubId={String(clubId)}
+                clubName={clubData.name}
+                token={token}
+                onUpdated={(name) => setClubData((prev: any) => ({ ...prev, name }))}
+              />
               <div className="flex items-center justify-between gap-3 mb-4">
                 <h2 className="text-2xl font-semibold text-yellow-300">{clubData.name}</h2>
                 <Button
