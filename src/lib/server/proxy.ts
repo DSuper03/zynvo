@@ -40,17 +40,13 @@ import {
 import { resolveRateLimiter } from './rate-limit';
 import { captureServerEvent, flushServerTelemetry } from './posthog-telemetry';
 import { reportToOps } from './ops-alerts';
-import { errorText, isDroppedConnection } from './backend-fetch';
+import { fetchProxyUpstream } from './backend-fetch';
 import {
   AUTH_RESPONSE_PATHS,
   distinctIdFromAuthHeader,
   distinctIdFromJwt,
   matchServerEvent,
 } from './server-events';
-
-// ─── Retry helpers ────────────────────────────────────────────────────────────
-
-const isIdempotent = (method: string) => method === 'GET' || method === 'HEAD';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -210,21 +206,14 @@ async function proxyRequestInner(
     });
 
   try {
-    try {
-      upstream = await send();
-    } catch (first: unknown) {
-      // A reused keep-alive connection the backend had already closed fails
-      // with "fetch failed: other side closed" before anything is sent back.
-      // Reads are safe to repeat, so retry those once; writes never are.
-      if (!isIdempotent(method) || !isDroppedConnection(first)) throw first;
-      proxyLogger.warn({ ...logBase, userId, error: `retrying after dropped connection: ${errorText(first)}` });
-      upstream = await send();
-    }
+    upstream = await fetchProxyUpstream(send, method, controller.signal, (reason) => {
+      proxyLogger.warn({ ...logBase, userId, error: `retrying after ${reason}` });
+    });
   } catch (err: unknown) {
     clearTimeout(timeoutId);
     const durationMs = Date.now() - startMs;
 
-    if (err instanceof DOMException && err.name === 'AbortError') {
+    if (controller.signal.aborted || (err instanceof DOMException && err.name === 'AbortError')) {
       proxyLogger.error({ ...logBase, userId, durationMs, timedOut: true, error: 'Upstream timeout' });
       reportToOps({
         key: `timeout ${method} ${backendPath}`,
@@ -272,13 +261,14 @@ async function proxyRequestInner(
       // limit before its code could report anything.
       const isJson = (upstream.headers.get('content-type') ?? '').includes('application/json');
       if (!isJson) {
+        const ray = upstream.headers.get('cf-ray');
         reportToOps({
           key: `cf-error ${upstream.status} ${backendPath}`,
           title: `Backend crashed (${upstream.status}): ${method} ${backendPath}`,
           detail: `Cloudflare returned a non-JSON ${upstream.status} after ${durationMs}ms: ${detail
             .replace(/<[^>]+>/g, ' ')
             .replace(/\s+/g, ' ')
-            .slice(0, 300)}. requestId ${requestId}`,
+            .slice(0, 300)}. requestId ${requestId}${ray ? `, upstream Ray ID ${ray}` : ''}`,
         });
       }
     }
