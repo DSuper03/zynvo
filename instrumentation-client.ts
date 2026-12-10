@@ -30,6 +30,16 @@ if (process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN) {
     ui_host: 'https://us.posthog.com',
     defaults: '2026-01-30',
     person_profiles: 'identified_only',
+    // Keep the useful product analytics surfaces explicit so SDK/project
+    // default changes do not silently turn them off.
+    autocapture: true,
+    capture_pageview: 'history_change',
+    capture_pageleave: 'if_capture_pageview',
+    capture_heatmaps: true,
+    capture_dead_clicks: true,
+    capture_performance: {
+      web_vitals: true,
+    },
     capture_exceptions: true,
     debug: process.env.NODE_ENV === 'development',
     // Session replay is switched on/sampled in PostHog project settings; these
