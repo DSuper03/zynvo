@@ -98,14 +98,14 @@ export default function EventCard({
           return (
             <StaggerItem key={event.id} className="flex min-w-0">
             <article
-              className="app-card-interactive group flex w-full min-w-0 flex-col overflow-hidden focus-within:border-yellow-400/60"
+              className="app-card-interactive group relative flex w-full min-w-0 flex-col overflow-hidden focus-within:border-yellow-400/60"
             >
+              <Link
+                href={`/events/${event.id}`}
+                aria-label={`View ${event.EventName}`}
+                className="absolute inset-0 z-10 rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-yellow-400"
+              />
               <div className="relative aspect-[4/3] overflow-hidden bg-zinc-900">
-                <Link
-                  href={`/events/${event.id}`}
-                  className="block h-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-yellow-400"
-                  aria-label={`View ${event.EventName}`}
-                >
                   <Image
                     src={asWebp(event.posterUrl || '/zynvo-new-logo.png')}
                     alt={`${event.EventName} poster`}
@@ -113,7 +113,6 @@ export default function EventCard({
                     sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
                     className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                   />
-                </Link>
                 <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/65 to-transparent" />
                 <div className="pointer-events-none absolute left-4 top-4 flex h-16 w-14 flex-col items-center justify-center rounded-lg bg-zinc-50 text-zinc-950 shadow-sm">
                   {date ? (
@@ -150,7 +149,7 @@ export default function EventCard({
                   type="button"
                   onClick={() => void share(event)}
                   aria-label={`Share ${event.EventName}`}
-                  className="absolute bottom-3 right-3 flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-black/70 text-white transition-colors hover:bg-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-yellow-400"
+                  className="absolute bottom-3 right-3 z-20 flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-black/70 text-white transition-colors hover:bg-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-yellow-400"
                 >
                   <Share2 className="h-4 w-4" />
                 </button>
@@ -160,12 +159,7 @@ export default function EventCard({
                   {event.clubName || 'Around campus'}
                 </p>
                 <h3 className="mb-2 text-lg font-semibold leading-snug tracking-tight text-zinc-100">
-                  <Link
-                    href={`/events/${event.id}`}
-                    className="rounded-sm hover:text-yellow-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-yellow-400"
-                  >
-                    {event.EventName}
-                  </Link>
+                  {event.EventName}
                 </h3>
                 <p className="mb-4 line-clamp-2 text-sm leading-relaxed text-zinc-400">
                   {descriptionToPlainText(event.description || '') ||
@@ -176,7 +170,7 @@ export default function EventCard({
                   max={3}
                   onTagClick={onTagClick}
                   activeTag={activeTag}
-                  className="mb-4"
+                  className="relative z-20 mb-4 w-fit"
                 />
                 <div className="mt-auto space-y-2 text-xs text-zinc-400">
                   {eventDate(event.endDate) && (
@@ -214,13 +208,10 @@ export default function EventCard({
                       </>
                     ) : null}
                   </span>
-                  <Link
-                    href={`/events/${event.id}`}
-                    className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg bg-yellow-400 px-3 text-xs font-semibold text-black transition-colors hover:bg-yellow-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-400"
-                  >
+                  <span className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg bg-yellow-400 px-3 text-xs font-semibold text-black transition-colors group-hover:bg-yellow-300">
                     View event
                     <ArrowUpRight className="h-3.5 w-3.5" />
-                  </Link>
+                  </span>
                 </div>
               </div>
             </article>

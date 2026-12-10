@@ -4,6 +4,12 @@ import { useCallback, useEffect } from 'react';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { buildAuthHref } from '@/lib/authReturnTo';
+import { persistReturnTo } from '@/lib/authReturnTo';
+import { setSsoIntentBeforeOAuth } from '@/lib/ssoIntent';
+import { useAuth, useSignIn } from '@clerk/nextjs';
+import { FaGoogle } from 'react-icons/fa';
+import { toast } from 'sonner';
+import { useState } from 'react';
 
 type NoTokenModalProps = {
   isOpen: boolean;
@@ -21,6 +27,9 @@ export default function NoTokenModal({
   variant = 'default',
 }: NoTokenModalProps) {
   const pathname = usePathname();
+  const { isLoaded, signIn } = useSignIn();
+  const { isLoaded: sessionLoaded, isSignedIn } = useAuth();
+  const [googleLoading, setGoogleLoading] = useState(false);
   const authHref = buildAuthHref(
     hasToken ? '/auth/signin' : '/auth/signup',
     pathname
@@ -62,6 +71,31 @@ export default function NoTokenModal({
   };
 
   const isEvent = variant === 'event_register';
+
+  const handleGoogle = async () => {
+    if (!isLoaded || !sessionLoaded || !signIn || googleLoading) return;
+    const returnTo = window.location.pathname + window.location.search;
+    persistReturnTo(returnTo);
+    const callback = new URL('/auth/sso-callback', window.location.origin);
+    callback.searchParams.set('intent', 'signup');
+    callback.searchParams.set('returnTo', returnTo);
+    setSsoIntentBeforeOAuth('signup');
+    setGoogleLoading(true);
+    try {
+      if (isSignedIn) {
+        window.location.assign(callback.toString());
+        return;
+      }
+      await signIn.authenticateWithRedirect({
+        strategy: 'oauth_google',
+        redirectUrl: callback.toString(),
+        redirectUrlComplete: callback.toString(),
+      });
+    } catch {
+      toast.error('Could not start Google sign-in. Please try again or use another sign-in option.');
+      setGoogleLoading(false);
+    }
+  };
 
   return (
     <div
@@ -121,6 +155,14 @@ export default function NoTokenModal({
         </div>
 
         {/* Footer */}
+        {isEvent && (
+          <div className="px-6 pb-2">
+            <button type="button" onClick={() => void handleGoogle()} disabled={!isLoaded || !sessionLoaded || googleLoading}
+              className="flex w-full items-center justify-center gap-2 rounded-md bg-white px-4 py-3 font-medium text-slate-900 hover:bg-gray-100 disabled:opacity-60">
+              <FaGoogle aria-hidden="true" /> {googleLoading ? 'Connecting...' : 'Continue with Google'}
+            </button>
+          </div>
+        )}
         <div className="flex justify-end gap-2 px-6 py-4 border-t border-gray-200">
           <button
             type="button"
