@@ -23,6 +23,7 @@ export async function generateMetadata({
   const title = event.name + ' | Zynvo';
   const description = descriptionToPlainText(event.description).slice(0, 180);
   const url = 'https://www.zynvosocial.com/events/' + encodeURIComponent(event.id);
+  const previewImage = event.poster || 'https://www.zynvosocial.com/titlecard.png';
   return {
     title,
     description,
@@ -34,11 +35,8 @@ export async function generateMetadata({
       type: 'website',
       images: [
         {
-          url: '/events/' + encodeURIComponent(event.id) + '/opengraph-image',
-          width: 1200,
-          height: 630,
+          url: previewImage,
           alt: event.name + ' on Zynvo',
-          type: 'image/png',
         },
       ],
     },
@@ -46,7 +44,7 @@ export async function generateMetadata({
       card: 'summary_large_image',
       title,
       description,
-      images: ['/events/' + encodeURIComponent(event.id) + '/opengraph-image'],
+      images: [previewImage],
     },
   };
 }
