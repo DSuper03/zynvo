@@ -80,6 +80,8 @@ import { useSchedule } from '@/hooks/useSchedule';
 import { eventShareUrl } from '@/lib/eventLinks';
 import { eventReferralCodes } from '@/lib/eventReferrals';
 import { EventReferralPanel, usePersonalReferral } from './EventReferralPanel';
+import EventReferralInsights from './queue/EventReferralInsights';
+import PublicReferralLeaderboard, { publicReferralKey } from './PublicReferralLeaderboard';
 import {
   getScheduleStats,
   ScheduleDayPicker,
@@ -177,7 +179,8 @@ const Eventid = () => {
     Record<string, string>
   >({});
   const [token, setToken] = useState<string | null>(null);
-  const { data: referral } = usePersonalReferral(id, token, rawEvent?.id === id && !rawEvent?.coreTeamOnly);
+  const personalReferral = usePersonalReferral(id, token, rawEvent?.id === id && !rawEvent?.coreTeamOnly);
+  const { data: referral } = personalReferral;
   const [registrationNotice, setRegistrationNotice] = useState<string | null>(
     null
   );
@@ -188,7 +191,15 @@ const Eventid = () => {
     | 'gallery'
     | 'announcement'
     | 'attendees'
+    | 'referrals'
   >('overview');
+  const referralTabRef = useRef<HTMLDivElement>(null);
+  const focusReferralTab = useRef(false);
+  useEffect(() => {
+    if (activeTab !== 'referrals' || !focusReferralTab.current) return;
+    focusReferralTab.current = false;
+    referralTabRef.current?.focus();
+  }, [activeTab]);
   const [signedin, setSignedin] = useState<boolean>(false);
   const [userAttendedEventIds, setUserAttendedEventIds] = useState<string[]>(
     []
@@ -1475,9 +1486,7 @@ const Eventid = () => {
                 </a>
               </div>
 
-              {token && referral && (referral.canShare || referral.counts.submitted > 0) ? (
-                <EventReferralPanel eventId={id} title={data.EventName} token={token} referral={referral} />
-              ) : <div className="app-card max-w-2xl p-3.5">
+              <div className="app-card max-w-2xl p-3.5">
                 <div className="mb-2 flex items-center gap-2 text-xs font-medium text-zinc-300">
                   <Share2 className="h-3.5 w-3.5 text-zinc-500" />
                   Invite link
@@ -1516,8 +1525,6 @@ const Eventid = () => {
                   </p>
                 )}
               </div>
-
-              }
 
               {/* Success notice */}
               {forkedUpId && !cancelled && (
@@ -1610,17 +1617,20 @@ const Eventid = () => {
           {(
             [
               { id: 'overview', label: 'Overview' },
+              { id: 'referrals', label: 'Referrals' },
               { id: 'speakers', label: 'Speakers & Judges' },
               { id: 'schedule', label: 'Schedule' },
               { id: 'gallery', label: 'Gallery' },
               { id: 'announcement', label: 'Announcements' },
               { id: 'attendees', label: 'Attendees' },
             ] as const
-          ).map((t) => (
+          ).filter(t => t.id !== 'referrals' || (signedin && !data.coreTeamOnly)).map((t) => (
             <button
               key={t.id}
               type="button"
               role="tab"
+              id={t.id === 'referrals' ? 'event-referrals-tab' : undefined}
+              aria-controls={t.id === 'referrals' ? 'event-referrals-panel' : undefined}
               aria-selected={activeTab === t.id}
               onClick={() => setActiveTab(t.id)}
               className="app-tab shrink-0"
@@ -1645,6 +1655,34 @@ const Eventid = () => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left Column - Main Content */}
         <div className="lg:col-span-2 space-y-6">
+          {activeTab === 'referrals' && token && !data.coreTeamOnly && (
+            <div ref={referralTabRef} tabIndex={-1} role="tabpanel" id="event-referrals-panel" aria-labelledby="event-referrals-tab" className="scroll-mt-24 space-y-4 focus:outline-none">
+              {referral && (referral.canShare || referral.counts.submitted > 0) ? (
+                <EventReferralPanel key={id} eventId={id} title={data.EventName} token={token} referral={referral} />
+              ) : personalReferral.isError ? (
+                <div className="app-card p-4 text-sm text-zinc-300">
+                  Could not load your invite link.{' '}
+                  <button type="button" className="font-semibold text-yellow-300 underline" onClick={() => void personalReferral.refetch()}>Try again</button>
+                </div>
+              ) : personalReferral.isFetching ? (
+                <p role="status" className="app-card p-4 text-sm text-zinc-400">Loading referrals…</p>
+              ) : referral?.enabled ? (
+                <p className="app-card p-4 text-sm text-zinc-300">
+                  Invite links are no longer available for this event.
+                </p>
+              ) : null}
+              <PublicReferralLeaderboard eventId={id} />
+              <EventReferralInsights
+                key={id}
+                eventId={id}
+                standalone
+                onSettingsChange={() => {
+                  void personalReferral.refetch();
+                  void queryClient.invalidateQueries({ queryKey: publicReferralKey(id) });
+                }}
+              />
+            </div>
+          )}
           {activeTab === 'overview' && signedin && <EventOrganizerTools eventId={String(id)} name={data.EventName} ended={isEventEnded}
             onStatus={applicationStatus => setData(current => ({ ...current, applicationStatus }))} />}
           {activeTab === 'overview' && signedin && !cancelled && isUserAttendingEvent() && isEventEnded && <EventFeedback eventId={String(id)} />}
@@ -2468,7 +2506,11 @@ const Eventid = () => {
         onClose={() => setShowCelebration(false)}
         onInvite={referral?.canShare ? () => {
           setShowCelebration(false);
-          requestAnimationFrame(() => document.getElementById('event-referrals')?.focus());
+          if (activeTab === 'referrals') requestAnimationFrame(() => referralTabRef.current?.focus());
+          else {
+            focusReferralTab.current = true;
+            setActiveTab('referrals');
+          }
         } : undefined}
         eventName={data.EventName || 'Event'}
         status={registrationStatus}

@@ -76,7 +76,7 @@ export function EventReferralPanel({ eventId, title, token, referral }: {
       </h2>
       <p className="text-sm text-zinc-300">
         {referral.canShare
-          ? 'Share your personal link to get credit when friends register for this event.'
+          ? 'Your confirmed referrals appear on the leaderboard.'
           : 'Here’s how many friends registered through your link.'}
       </p>
       <p className="text-xs text-zinc-400">
