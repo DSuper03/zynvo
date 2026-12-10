@@ -12,6 +12,7 @@ export async function shareCard(input: {
   kicker: string;
   title: string;
   detail?: string;
+  poster?: string;
 }) {
   return new ImageResponse(
     (
@@ -32,6 +33,7 @@ export async function shareCard(input: {
             justifyContent: 'space-between',
             padding: '64px',
             flex: 1,
+            minWidth: 0,
           }}
         >
           <div style={{ display: 'flex', color: '#facc15', fontSize: 28, fontWeight: 700 }}>
@@ -60,6 +62,13 @@ export async function shareCard(input: {
           </div>
           <div style={{ display: 'flex', fontSize: 22, color: '#a1a1aa' }}>zynvosocial.com</div>
         </div>
+        {input.poster ? (
+          <div style={{ display: 'flex', width: 460, padding: 32, alignItems: 'center', justifyContent: 'center', background: '#18181b' }}>
+            {/* The whole poster stays visible, including portrait designs. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={input.poster} alt="" width={396} height={566} style={{ objectFit: 'contain' }} />
+          </div>
+        ) : null}
       </div>
     ),
     shareSize
