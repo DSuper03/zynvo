@@ -2,6 +2,7 @@
 import { getEventPhase } from '@/lib/eventRegistration';
 import { Suspense } from 'react';
 import { EventRegistrationSignIn } from '@/app/events/[id]/EventReferralLanding';
+import PublicEventSections from '@/app/events/[id]/PublicEventSections';
 import type { PublicClub, PublicEvent } from '@/lib/publicDirectoryData';
 import TextWithLinks from '@/components/TextWithLinks';
 import { descriptionToPlainText } from '@/lib/richDescription';
@@ -52,49 +53,51 @@ export function PublicEventOverview({ event }: { event: PublicEvent }) {
           </div>
         ))}
       </dl>
-      {event.poster && (
-        <img
-          src={asWebp(event.poster)}
-          alt={event.name + ' event poster'}
-          loading="lazy"
-          decoding="async"
-          className="mb-7 max-h-[36rem] w-full rounded-2xl bg-zinc-950 object-contain"
-        />
-      )}
-      <h2 className="mb-3 text-xl font-semibold text-white">
-        About this event
-      </h2>
-      <div className="text-sm leading-7">
-        <TextWithLinks
-          text={
-            event.description ||
-            'The organizer has not added a description yet.'
-          }
-        />
-      </div>
-      <p className="mt-6 text-sm text-zinc-400">
-        Dates and venue are provided by the organizer. Check the latest details
-        before travelling or paying. An account is required for registration and
-        ticket management.
-      </p>
-      {event.cancelled && <p className="mt-6 font-semibold text-red-300">This event was cancelled.</p>}
-      <div className="mt-6 flex flex-wrap gap-3">
-        {!event.cancelled && (
-          <Suspense fallback={
-            <Link className={linkClass} href={'/auth/signin?returnTo=' + encodeURIComponent(path)}>
-              Sign in for registration details
-            </Link>
-          }>
-            <EventRegistrationSignIn className={linkClass} path={path} />
-          </Suspense>
+      <PublicEventSections key={event.id} eventId={event.id}>
+        {event.poster && (
+          <img
+            src={asWebp(event.poster)}
+            alt={event.name + ' event poster'}
+            loading="lazy"
+            decoding="async"
+            className="mb-7 max-h-[36rem] w-full rounded-2xl bg-zinc-950 object-contain"
+          />
         )}
-        <Link
-          href="/guides/college-event-registration"
-          className="self-center text-sm text-yellow-300"
-        >
-          What to check before registering
-        </Link>
-      </div>
+        <h2 className="mb-3 text-xl font-semibold text-white">
+          About this event
+        </h2>
+        <div className="text-sm leading-7">
+          <TextWithLinks
+            text={
+              event.description ||
+              'The organizer has not added a description yet.'
+            }
+          />
+        </div>
+        <p className="mt-6 text-sm text-zinc-400">
+          Dates and venue are provided by the organizer. Check the latest details
+          before travelling or paying. An account is required for registration and
+          ticket management.
+        </p>
+        {event.cancelled && <p className="mt-6 font-semibold text-red-300">This event was cancelled.</p>}
+        <div className="mt-6 flex flex-wrap gap-3">
+          {!event.cancelled && (
+            <Suspense fallback={
+              <Link className={linkClass} href={'/auth/signin?returnTo=' + encodeURIComponent(path)}>
+                Sign in for registration details
+              </Link>
+            }>
+              <EventRegistrationSignIn className={linkClass} path={path} />
+            </Suspense>
+          )}
+          <Link
+            href="/guides/college-event-registration"
+            className="self-center text-sm text-yellow-300"
+          >
+            What to check before registering
+          </Link>
+        </div>
+      </PublicEventSections>
     </article>
   );
 }

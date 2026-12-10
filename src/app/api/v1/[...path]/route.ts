@@ -36,8 +36,11 @@ const PUBLIC_GET_PREFIXES = [
   '/api/v1/user/colleges',
 ];
 
-/** Public GETs with an id in the middle of the path: event gallery and judges. */
-const PUBLIC_GET_PATTERNS = [/^\/api\/v1\/leaderboard\/?$/, /^\/api\/v1\/events\/[^/]+\/(gallery|judges)$/];
+const PUBLIC_GET_PATTERNS = [
+  /^\/api\/v1\/leaderboard\/?$/,
+  /^\/api\/v1\/events\/[^/]+\/(gallery|judges)$/,
+  /^\/api\/v1\/events\/referrals\/[a-zA-Z0-9_-]+\/leaderboard$/,
+];
 
 const PUBLIC_POST_PREFIXES = [
   '/api/v1/user/signup',
