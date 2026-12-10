@@ -21,6 +21,36 @@ const loaded = loadTs('eventRegistration');
 const { getEventRegistrationState: state, eventRegistrationLabel: label } =
   loaded.exports;
 
+test('referral links preserve the event and newest invite through sign-in', () => {
+  const { captureEventReferral, eventReferralCodes, eventReferralReturnPath } =
+    loadTs('eventReferrals').exports;
+  const { buildAuthHref, consumePostAuthRedirect } = loadTs('authReturnTo').exports;
+  const first = '00000000-0000-4000-8000-000000000001';
+  const newest = '00000000-0000-4000-8000-000000000002';
+  const storage = new Map();
+  global.sessionStorage = {
+    getItem: key => storage.get(key) ?? null,
+    setItem: (key, value) => storage.set(key, value),
+    removeItem: key => storage.delete(key),
+  };
+  global.window = { location: { search: '' } };
+  try {
+    captureEventReferral('event-one', first);
+    const returnPath = eventReferralReturnPath('/events/event-one', newest);
+    const authUrl = new URL(buildAuthHref('/auth/signin', returnPath), 'https://zynvo.example');
+    const postAuth = consumePostAuthRedirect(authUrl.searchParams);
+    assert.equal(postAuth, returnPath);
+    window.location.search = new URL(postAuth, 'https://zynvo.example').search;
+    assert.deepEqual(eventReferralCodes('event-one'), [newest, first]);
+    window.location.search = '?ref=invalid';
+    assert.deepEqual(eventReferralCodes('event-one'), [newest, first]);
+    assert.deepEqual(eventReferralCodes('event-two'), []);
+  } finally {
+    delete global.sessionStorage;
+    delete global.window;
+  }
+});
+
 test('date-only events stay open through the final day, with no extra grace day', () => {
   const event = { endDate: '2026-11-30', applicationStatus: 'open' };
   assert.equal(

@@ -1,5 +1,7 @@
 ﻿import Link from 'next/link';
 import { getEventPhase } from '@/lib/eventRegistration';
+import { Suspense } from 'react';
+import { EventRegistrationSignIn } from '@/app/events/[id]/EventReferralLanding';
 import type { PublicClub, PublicEvent } from '@/lib/publicDirectoryData';
 import TextWithLinks from '@/components/TextWithLinks';
 import { descriptionToPlainText } from '@/lib/richDescription';
@@ -77,12 +79,15 @@ export function PublicEventOverview({ event }: { event: PublicEvent }) {
       </p>
       {event.cancelled && <p className="mt-6 font-semibold text-red-300">This event was cancelled.</p>}
       <div className="mt-6 flex flex-wrap gap-3">
-        {!event.cancelled && <Link
-          className={linkClass}
-          href={'/auth/signin?returnTo=' + encodeURIComponent(path)}
-        >
-          Sign in for registration details
-        </Link>}
+        {!event.cancelled && (
+          <Suspense fallback={
+            <Link className={linkClass} href={'/auth/signin?returnTo=' + encodeURIComponent(path)}>
+              Sign in for registration details
+            </Link>
+          }>
+            <EventRegistrationSignIn className={linkClass} path={path} />
+          </Suspense>
+        )}
         <Link
           href="/guides/college-event-registration"
           className="self-center text-sm text-yellow-300"

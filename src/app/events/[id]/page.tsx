@@ -1,11 +1,13 @@
 ﻿import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { Suspense } from 'react';
 import Link from 'next/link';
 import { getPublicEvent, getEventAccess } from '@/lib/publicDirectory';
 import { descriptionToPlainText } from '@/lib/richDescription';
 import PublicContentGate from '@/components/PublicContentGate';
 import { PublicEventOverview } from '@/components/PublicDirectoryOverview';
 import EventPageClient from './EventPageClient';
+import { EventReferralLanding } from './EventReferralLanding';
 
 export const revalidate = 300;
 export async function generateMetadata({
@@ -109,6 +111,9 @@ export default async function EventPage({
           __html: JSON.stringify(schema).replace(/</g, '\\u003c'),
         }}
       />
+      <Suspense fallback={null}>
+        <EventReferralLanding eventId={event.id} />
+      </Suspense>
       <PublicContentGate publicContent={<PublicEventOverview event={event} />}>
         <EventPageClient />
       </PublicContentGate>
