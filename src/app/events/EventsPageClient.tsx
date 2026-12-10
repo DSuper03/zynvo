@@ -213,6 +213,7 @@ export default function ZynvoEventsPage() {
 
   useEffect(() => {
     let isMounted = true;
+    const controller = new AbortController();
 
     async function fetchEvents() {
       try {
@@ -229,6 +230,7 @@ export default function ZynvoEventsPage() {
           `/api/v1/events/search?${params.toString()}`,
           {
             timeout: 10000,
+            signal: controller.signal,
             headers: {
               'Content-Type': 'application/json',
             },
@@ -273,6 +275,7 @@ export default function ZynvoEventsPage() {
 
     return () => {
       isMounted = false;
+      controller.abort();
     };
   }, [currentPage, debouncedSearch, upcomingOnly, fetchNonce, activeTag]);
 

@@ -1097,6 +1097,7 @@ const Eventid = () => {
           title="Unable to load event"
           message={loadError}
           onRetry={() => {
+            setIsLoading(true);
             setLoadError(null);
             setFetchNonce((n) => n + 1);
           }}
