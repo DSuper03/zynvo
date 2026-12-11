@@ -487,10 +487,11 @@ const Eventid = () => {
 
   // Fetch user data and attended events
   useEffect(() => {
-    if (!token) {
+    if (!token || !id) {
       setUserDataLoaded(false);
       return;
     }
+    const controller = new AbortController();
 
     async function fetchUserData() {
       // Only block the UI on the first load, not on the post-registration refresh.
@@ -500,13 +501,15 @@ const Eventid = () => {
         const userResponse = await axios.get(
           `/api/v1/user/getUser`,
           {
+            params: { view: 'registrations', eventId: id },
+            signal: controller.signal,
             headers: {
               authorization: `Bearer ${token}`,
             },
           }
         );
 
-        if (userResponse.data && (userResponse.data as any).user) {
+        if (!controller.signal.aborted && userResponse.data && (userResponse.data as any).user) {
           const userData = (userResponse.data as any).user;
           setCurrentUser(userData);
 
@@ -519,14 +522,15 @@ const Eventid = () => {
           }
         }
       } catch (error) {
-        console.error('Error fetching user data:', error);
+        if (!controller.signal.aborted) console.error('Error fetching user data:', error);
       } finally {
-        setUserDataLoaded(true);
+        if (!controller.signal.aborted) setUserDataLoaded(true);
       }
     }
 
     fetchUserData();
-  }, [token, userRefreshNonce]);
+    return () => controller.abort();
+  }, [id, token, userRefreshNonce]);
 
   useEffect(() => {
     if (!id || !token) return;
