@@ -40,6 +40,7 @@ export interface EventFormData {
   collegeStudentsOnly: boolean;
   noParticipationFee: boolean;
   eventWebsite: string;
+  chatEnabled?: boolean;
   coreTeamOnly: boolean; // kis lie hai ye ????
   eventStartDate: string;
   eventEndDate: string;

@@ -1899,6 +1899,16 @@ const Eventid = () => {
             </div>
           )}
 
+          {activeTab === 'overview' && rawEvent?.chatEnabled === true && (
+            <section className="mt-6 rounded-lg border border-app-border bg-app-surface p-5">
+              <h3 className="font-semibold text-white">Event Lobby</h3>
+              <p className="mt-1 text-sm text-zinc-300">Registered for this event? Chat with attendees and organisers in the Zynvo app.</p>
+              <a href={PLAY_STORE_URL} data-app-download className="mt-3 inline-block py-2 text-sm font-semibold text-yellow-400">
+                Download on Google Play
+              </a>
+            </section>
+          )}
+
           {activeTab === 'speakers' && (
             <div className="space-y-6">
               {/* Speakers Section */}

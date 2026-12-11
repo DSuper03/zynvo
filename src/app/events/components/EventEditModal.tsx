@@ -70,6 +70,7 @@ const EMPTY_EVENT_FORM: EventFormData = {
   collegeStudentsOnly: false,
   noParticipationFee: true,
   coreTeamOnly: false,
+    chatEnabled: true,
   eventWebsite: '',
   eventStartDate: '',
   eventEndDate: '',
@@ -180,6 +181,7 @@ function mapEventToFormData(source: any): {
       collegeStudentsOnly: Boolean(source.collegeStudentsOnly),
       noParticipationFee: !isPaid,
       coreTeamOnly: Boolean(source.coreTeamOnly),
+      chatEnabled: source.chatEnabled ?? true,
       eventWebsite: firstNonEmpty(
         source.eventWebsite,
         source.EventUrl,
@@ -1231,6 +1233,18 @@ const EventEditModal: React.FC<EventEditModalProps> = ({
                           <p className="text-xs text-gray-500">Internal club members</p>
                         </div>
                       </button>
+                      <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-gray-700 bg-gray-800/50 p-3">
+                        <input type="checkbox" checked={Boolean(formData.chatEnabled)}
+                          onChange={(event) => {
+                            const enabled = event.target.checked;
+                            setFormData(prev => ({ ...prev, chatEnabled: enabled }));
+                          }}
+                          className="h-5 w-5 shrink-0 accent-yellow-400" />
+                        <span>
+                          <span className="block text-sm font-medium text-gray-200">Lobby</span>
+                          <span className="block text-xs text-gray-400">Let registered attendees chat in the Zynvo app.</span>
+                        </span>
+                      </label>
                     </div>
                   </div>
 
