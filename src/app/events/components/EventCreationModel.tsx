@@ -85,6 +85,7 @@ const CreateEventModal: React.FC<CreateEventModalProps> = ({
     collegeStudentsOnly: false,
     noParticipationFee: false,
     coreTeamOnly: false,
+    chatEnabled: false,
     acceptanceBased: false, // New Field Added Here
     eventWebsite: '',
     eventStartDate: '',
@@ -1329,6 +1330,18 @@ const CreateEventModal: React.FC<CreateEventModalProps> = ({
                           </p>
                         </div>
                       </button>
+                      <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-gray-700 bg-gray-800/50 p-3">
+                        <input type="checkbox" checked={Boolean(formData.chatEnabled)}
+                          onChange={(event) => {
+                            const enabled = event.target.checked;
+                            setFormData(prev => ({ ...prev, chatEnabled: enabled }));
+                          }}
+                          className="h-5 w-5 shrink-0 accent-yellow-400" />
+                        <span>
+                          <span className="block text-sm font-medium text-gray-200">Event chat</span>
+                          <span className="block text-xs text-gray-400">Let confirmed attendees message each other in the app.</span>
+                        </span>
+                      </label>
 
                       {/* Approval Required (Acceptance Based) */}
                       <button

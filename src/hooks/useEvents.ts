@@ -45,6 +45,7 @@ export interface CreateEventData {
   venue: string;
   collegeStudentsOnly: boolean;
   noParticipationFee: boolean;
+  chatEnabled?: boolean;
   coreTeamOnly: boolean;
   eventWebsite?: string;
   eventStartDate: string;
