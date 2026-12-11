@@ -1,4 +1,6 @@
 'use client';
+
+import { fetchRegistrationProfile } from '@/lib/registrationProfile';
 import { getEventRegistrationState, eventRegistrationLabel } from '@/lib/eventRegistration';
 import { useEventClock } from '@/hooks/useEventClock';
 
@@ -477,22 +479,14 @@ const Eventid = () => {
       return;
     }
     const controller = new AbortController();
+    const session = { token, id };
 
     async function fetchUserData() {
       // Only block the UI on the first load, not on the post-registration refresh.
       if (userRefreshNonce === 0) setUserDataLoaded(false);
 
       try {
-        const userResponse = await axios.get(
-          `/api/v1/user/getUser`,
-          {
-            params: { view: 'registrations', eventId: id },
-            signal: controller.signal,
-            headers: {
-              authorization: `Bearer ${token}`,
-            },
-          }
-        );
+        const userResponse = await fetchRegistrationProfile(session.token, session.id, controller.signal);
 
         if (!controller.signal.aborted && userResponse.data && (userResponse.data as any).user) {
           const userData = (userResponse.data as any).user;
