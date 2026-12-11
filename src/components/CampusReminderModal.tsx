@@ -1,18 +1,12 @@
 'use client';
 
+import { fetchProfileSummary } from '@/lib/profileSummary';
+
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
-import axios from 'axios';
 import { X, Mail, Gift } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-
-interface UserResponse {
-  user: {
-    collegeName?: string;
-    college?: string;
-  };
-}
 
 const CampusReminderModal = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -34,19 +28,11 @@ const CampusReminderModal = () => {
           return;
         }
 
-        const response = await axios.get<UserResponse>(
-          `/api/v1/user/getUser`,
-          {
-            headers: {
-              authorization: `Bearer ${token}`,
-            },
-          }
-        );
+        const response = await fetchProfileSummary(token);
 
         if (response.data?.user) {
           const user = response.data.user;
-          const userCollege =
-            user.collegeName || user.college || '';
+          const userCollege = user.collegeName || '';
 
           // Check if user is NOT from Techno Main Salt Lake
           if (userCollege.trim().toLowerCase() !== 'techno main salt lake') {
