@@ -85,7 +85,7 @@ const CreateEventModal: React.FC<CreateEventModalProps> = ({
     collegeStudentsOnly: false,
     noParticipationFee: false,
     coreTeamOnly: false,
-    chatEnabled: false,
+    chatEnabled: true,
     acceptanceBased: false, // New Field Added Here
     eventWebsite: '',
     eventStartDate: '',
@@ -1338,8 +1338,8 @@ const CreateEventModal: React.FC<CreateEventModalProps> = ({
                           }}
                           className="h-5 w-5 shrink-0 accent-yellow-400" />
                         <span>
-                          <span className="block text-sm font-medium text-gray-200">Event chat</span>
-                          <span className="block text-xs text-gray-400">Let confirmed attendees message each other in the app.</span>
+                          <span className="block text-sm font-medium text-gray-200">Lobby</span>
+                          <span className="block text-xs text-gray-400">Let registered attendees chat in the Zynvo app.</span>
                         </span>
                       </label>
 
