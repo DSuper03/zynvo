@@ -184,6 +184,7 @@ const Eventid = () => {
   const [registrationNotice, setRegistrationNotice] = useState<string | null>(
     null
   );
+  const [isLobbyModalOpen, setIsLobbyModalOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<
     | 'overview'
     | 'speakers'
@@ -1623,16 +1624,26 @@ const Eventid = () => {
               { id: 'gallery', label: 'Gallery' },
               { id: 'announcement', label: 'Announcements' },
               { id: 'attendees', label: 'Attendees' },
+              { id: 'lobby', label: 'Lobby' },
             ] as const
-          ).filter(t => t.id !== 'referrals' || (signedin && !data.coreTeamOnly)).map((t) => (
+          )
+            .filter(t => t.id !== 'referrals' || (signedin && !data.coreTeamOnly))
+            .filter(t => t.id !== 'lobby' || rawEvent?.chatEnabled !== false)
+            .map((t) => (
             <button
               key={t.id}
               type="button"
               role="tab"
               id={t.id === 'referrals' ? 'event-referrals-tab' : undefined}
               aria-controls={t.id === 'referrals' ? 'event-referrals-panel' : undefined}
-              aria-selected={activeTab === t.id}
-              onClick={() => setActiveTab(t.id)}
+              aria-selected={t.id === 'lobby' ? isLobbyModalOpen : activeTab === t.id}
+              onClick={() => {
+                if (t.id === 'lobby') {
+                  setIsLobbyModalOpen(true);
+                  return;
+                }
+                setActiveTab(t.id);
+              }}
               className="app-tab shrink-0"
             >
               {t.label}
@@ -1640,6 +1651,49 @@ const Eventid = () => {
           ))}
         </div>
       </div>
+
+      {isLobbyModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="lobby-download-title"
+          onClick={() => setIsLobbyModalOpen(false)}
+        >
+          <div
+            className="w-full max-w-md rounded-2xl border border-yellow-400/30 bg-app-surface p-6 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <span className="inline-flex items-center rounded-full bg-yellow-400/15 px-3 py-1 text-xs font-semibold text-yellow-300">
+              Event Lobby
+            </span>
+            <h3 id="lobby-download-title" className="mt-3 text-xl font-bold text-white">
+              Download the Zynvo app to chat
+            </h3>
+            <p className="mt-2 text-sm text-zinc-300">
+              Join the Event Lobby on mobile to chat with registered attendees, organisers, and club founders.
+            </p>
+            <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:items-center">
+              <a
+                href={PLAY_STORE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-app-download
+                className="inline-flex flex-1 items-center justify-center rounded-xl bg-yellow-400 px-4 py-2.5 text-sm font-semibold text-black transition hover:bg-yellow-300"
+              >
+                Download on Google Play
+              </a>
+              <button
+                type="button"
+                onClick={() => setIsLobbyModalOpen(false)}
+                className="rounded-xl border border-app-border px-4 py-2.5 text-sm font-medium text-zinc-300 transition hover:bg-white/5"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <EventEditModal
         isOpen={isEditModalOpen}
@@ -1899,7 +1953,7 @@ const Eventid = () => {
             </div>
           )}
 
-          {activeTab === 'overview' && rawEvent?.chatEnabled === true && (
+          {activeTab === 'overview' && rawEvent?.chatEnabled !== false && (
             <section className="mt-6 rounded-lg border border-app-border bg-app-surface p-5">
               <h3 className="font-semibold text-white">Event Lobby</h3>
               <p className="mt-1 text-sm text-zinc-300">Registered for this event? Chat with attendees and organisers in the Zynvo app.</p>
