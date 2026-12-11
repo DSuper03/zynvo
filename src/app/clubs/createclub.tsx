@@ -1,5 +1,7 @@
 'use client';
 
+import { fetchProfileSummary } from '@/lib/profileSummary';
+
 import { setClubGroup, track } from '@/lib/analytics';
 import React, { useCallback, useEffect, useState } from 'react';
 import Image from 'next/legacy/image';
@@ -110,14 +112,7 @@ const CreateClubModal: React.FC<CreateClubModalProps> = ({
 
       try {
         // Get user's college information
-        const userResponse = await axios.get(
-          `/api/v1/user/getUser`,
-          {
-            headers: {
-              authorization: `Bearer ${token}`,
-            },
-          }
-        );
+        const userResponse = await fetchProfileSummary(token);
 
         const userData = (userResponse.data as any).user;
         // Read the college from the response (the old code checked the still-empty
