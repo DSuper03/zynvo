@@ -1,4 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+
+import { fetchProfileSummary } from '@/lib/profileSummary';
 'use client';
 import CampusPageHeader from '@/components/CampusPageHeader';
 
@@ -256,14 +258,7 @@ const ClubsPage = () => {
 
       try {
         // Get current user data
-        const userResponse = await axios.get(
-          `/api/v1/user/getUser`,
-          {
-            headers: {
-              authorization: `Bearer ${token}`,
-            },
-          }
-        );
+        const userResponse = await fetchProfileSummary(token);
 
         if (userResponse.data && (userResponse.data as any).user) {
           setCurrentUser((userResponse.data as any).user);

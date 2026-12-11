@@ -1,4 +1,6 @@
 'use client';
+
+import { fetchProfileSummary } from '@/lib/profileSummary';
 import { getEventRegistrationState, eventRegistrationLabel } from '@/lib/eventRegistration';
 import { useEventClock } from '@/hooks/useEventClock';
 import { eventShareUrl } from '@/lib/eventLinks';
@@ -340,14 +342,7 @@ export default function ClubPage() {
 useEffect(() => {
   const fetchUserData = async () => {
     try {
-      const userResponse = await axios.get<UserApiResponse>(
-        `/api/v1/user/getUser`,
-        {
-          headers: {
-            authorization: `Bearer ${token}`,
-          },
-        }
-      );
+      const userResponse = await fetchProfileSummary(token);
       const userData = userResponse.data.user as any;
 
       // Check if the user's club ID matches the current club ID

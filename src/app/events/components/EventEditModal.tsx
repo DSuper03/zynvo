@@ -1,5 +1,7 @@
 'use client';
 
+import { fetchProfileSummary } from '@/lib/profileSummary';
+
 import React, { useEffect, useState, useCallback } from 'react';
 import {
   X,
@@ -380,12 +382,7 @@ const EventEditModal: React.FC<EventEditModalProps> = ({
     const fetchUser = async () => {
       try {
         if (!token) return;
-        const res = await axios.get<{ user: { collegeName: string , clubName: string} }>(
-          `/api/v1/user/getUser`,
-          {
-            headers: { authorization: `Bearer ${token}` },
-          }
-        );
+        const res = await fetchProfileSummary(token);
         const collegeName = res.data?.user?.collegeName || '';
         if (collegeName) {
           setLockedUniversity(collegeName);
