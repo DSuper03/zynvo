@@ -186,7 +186,12 @@ export function generateEventSeo(input: EventSeoInput): EventSeoOutput {
       name: shortCollege,
       url: "https://www.zynvosocial.com",
     },
-    ...(contactEmail ? { performer: { "@type": "Organization", name: shortCollege, email: contactEmail } } : {}),
+    performer: {
+      "@type": "Organization",
+      name: shortCollege,
+      url: "https://www.zynvosocial.com",
+      ...(contactEmail ? { email: contactEmail } : {}),
+    },
     offers: {
       "@type": "Offer",
       price: "0",
