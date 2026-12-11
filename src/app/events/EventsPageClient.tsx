@@ -1,5 +1,7 @@
 'use client';
 
+import { fetchRegistrationProfile } from '@/lib/registrationProfile';
+
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Search, MapPin, Clock, Calendar } from 'lucide-react';
 import Image from 'next/image';
@@ -187,11 +189,7 @@ export default function ZynvoEventsPage() {
       if (!token) return;
 
       try {
-        const userResponse = await axios.get(`/api/v1/user/getUser`, {
-          headers: {
-            authorization: `Bearer ${token}`,
-          },
-        });
+        const userResponse = await fetchRegistrationProfile(token);
 
         if (userResponse.data && (userResponse.data as any).user) {
           const userData = (userResponse.data as any).user;

@@ -1,4 +1,6 @@
 'use client';
+
+import { fetchRegistrationProfile } from '@/lib/registrationProfile';
 import { getEventRegistrationState, eventRegistrationLabel } from '@/lib/eventRegistration';
 import { useEventClock } from '@/hooks/useEventClock';
 
@@ -472,26 +474,21 @@ const Eventid = () => {
 
   // Fetch user data and attended events
   useEffect(() => {
-    if (!token) {
+    if (!token || !id) {
       setUserDataLoaded(false);
       return;
     }
+    const controller = new AbortController();
+    const session = { token, id };
 
     async function fetchUserData() {
       // Only block the UI on the first load, not on the post-registration refresh.
       if (userRefreshNonce === 0) setUserDataLoaded(false);
 
       try {
-        const userResponse = await axios.get(
-          `/api/v1/user/getUser`,
-          {
-            headers: {
-              authorization: `Bearer ${token}`,
-            },
-          }
-        );
+        const userResponse = await fetchRegistrationProfile(session.token, session.id, controller.signal);
 
-        if (userResponse.data && (userResponse.data as any).user) {
+        if (!controller.signal.aborted && userResponse.data && (userResponse.data as any).user) {
           const userData = (userResponse.data as any).user;
           setCurrentUser(userData);
 
@@ -504,14 +501,15 @@ const Eventid = () => {
           }
         }
       } catch (error) {
-        console.error('Error fetching user data:', error);
+        if (!controller.signal.aborted) console.error('Error fetching user data:', error);
       } finally {
-        setUserDataLoaded(true);
+        if (!controller.signal.aborted) setUserDataLoaded(true);
       }
     }
 
     fetchUserData();
-  }, [token, userRefreshNonce]);
+    return () => controller.abort();
+  }, [id, token, userRefreshNonce]);
 
   useEffect(() => {
     if (!id) return;
