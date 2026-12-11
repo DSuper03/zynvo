@@ -120,9 +120,12 @@ export function generateFallbackSeo(input: EventSeoInput): GeneratedSeo {
       name: clubName || shortCollege,
       url: "https://www.zynvosocial.com",
     },
-    ...(contactEmail
-      ? { performer: { "@type": "Organization", name: shortCollege, email: contactEmail } }
-      : {}),
+    performer: {
+      "@type": "Organization",
+      name: shortCollege,
+      url: "https://www.zynvosocial.com",
+      ...(contactEmail ? { email: contactEmail } : {}),
+    },
     offers: {
       "@type": "Offer",
       price: "0",

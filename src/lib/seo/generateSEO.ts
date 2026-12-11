@@ -38,8 +38,15 @@ OUTPUT SCHEMA (strict JSON):
     "@type": "Event",
     "name": "...",
     "startDate": "ISO 8601",
+    "endDate": "ISO 8601",
+    "eventStatus": "https://schema.org/EventScheduled",
+    "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode | https://schema.org/OnlineEventAttendanceMode | https://schema.org/MixedEventAttendanceMode",
     "location": { ... },
-    "description": "..."
+    "description": "...",
+    "image": "https://...",
+    "organizer": { "@type": "Organization", "name": "...", "url": "https://www.zynvosocial.com" },
+    "performer": { "@type": "Organization", "name": "...", "url": "https://www.zynvosocial.com" },
+    "offers": { "@type": "Offer", "url": "https://...", "price": "0", "priceCurrency": "INR", "availability": "https://schema.org/InStock" }
   },
   "seoTitleVariants": ["alt title 1", "alt title 2", "alt title 3"]
 }`;
@@ -138,6 +145,33 @@ export async function generateEventSeoWithAI(
         if (!parsed.slug) {
           parsed.slug = slugify(input.eventName, input.collegeName.split(",")[0]);
         }
+        // Google flags Event snippets that miss required/recommended fields, so
+        // keep the deterministic values (offers, eventStatus, organizer.url,
+        // performer) for anything the model left out.
+        const baseline = generateFallbackSeo(input).structuredData;
+        parsed.structuredData = {
+          ...baseline,
+          ...parsed.structuredData,
+          organizer: {
+            '@type': 'Organization',
+            url: 'https://www.zynvosocial.com',
+            ...(baseline.organizer as Record<string, unknown>),
+            ...((parsed.structuredData?.organizer as Record<string, unknown>) ?? {}),
+          },
+          performer: {
+            '@type': 'Organization',
+            url: 'https://www.zynvosocial.com',
+            ...(baseline.performer as Record<string, unknown>),
+            ...((parsed.structuredData?.performer as Record<string, unknown>) ?? {}),
+          },
+          offers: {
+            '@type': 'Offer',
+            price: '0',
+            priceCurrency: 'INR',
+            availability: 'https://schema.org/InStock',
+            ...((parsed.structuredData?.offers as Record<string, unknown>) ?? {}),
+          },
+        };
         return parsed;
       }
 

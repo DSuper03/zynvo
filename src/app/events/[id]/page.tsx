@@ -80,28 +80,67 @@ export default async function EventPage({
         <EventPageClient />
       </PublicContentGate>
     );
+  const eventUrl = 'https://www.zynvosocial.com/events/' + encodeURIComponent(event.id);
+  const isOnline = /online|virtual|remote/i.test(event.mode);
+  const isHybrid = /hybrid/i.test(event.mode);
+  const organizerName = event.clubName || event.college || 'Zynvo';
+  const location = isOnline
+    ? {
+        '@type': 'VirtualLocation',
+        url: eventUrl,
+      }
+    : event.venue || event.college
+      ? {
+          '@type': 'Place',
+          name: event.venue || event.college,
+          address: {
+            '@type': 'PostalAddress',
+            ...(event.venue ? { streetAddress: event.venue } : {}),
+            ...(event.college ? { name: event.college } : {}),
+            addressCountry: 'IN',
+          },
+        }
+      : undefined;
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'Event',
     name: event.name,
-    ...(event.cancelled ? { eventStatus: 'https://schema.org/EventCancelled' } : {}),
     description: descriptionToPlainText(event.description),
-    url: 'https://www.zynvosocial.com/events/' + event.id,
+    url: eventUrl,
+    eventStatus: event.cancelled
+      ? 'https://schema.org/EventCancelled'
+      : 'https://schema.org/EventScheduled',
+    eventAttendanceMode: isOnline
+      ? 'https://schema.org/OnlineEventAttendanceMode'
+      : isHybrid
+        ? 'https://schema.org/MixedEventAttendanceMode'
+        : 'https://schema.org/OfflineEventAttendanceMode',
     ...(event.startDate ? { startDate: event.startDate } : {}),
     ...(event.endDate ? { endDate: event.endDate } : {}),
-    ...(event.poster ? { image: event.poster } : {}),
-    ...(event.venue
-      ? {
-          location: {
-            '@type': 'Place',
-            name: event.venue,
-            address: event.college,
-          },
-        }
-      : {}),
-    ...(event.clubName
-      ? { organizer: { '@type': 'Organization', name: event.clubName } }
-      : {}),
+    ...(event.poster ? { image: [event.poster] } : {}),
+    ...(location ? { location } : {}),
+    organizer: {
+      '@type': 'Organization',
+      name: organizerName,
+      url: 'https://www.zynvosocial.com',
+    },
+    performer: {
+      '@type': 'Organization',
+      name: organizerName,
+      url: 'https://www.zynvosocial.com',
+    },
+    offers: {
+      '@type': 'Offer',
+      url: eventUrl,
+      price: '0',
+      priceCurrency: 'INR',
+      availability: event.cancelled
+        ? 'https://schema.org/SoldOut'
+        : 'https://schema.org/InStock',
+      ...(event.applicationEndDate
+        ? { validThrough: event.applicationEndDate }
+        : {}),
+    },
   };
   return (
     <>
