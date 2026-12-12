@@ -16,7 +16,7 @@ export default function FeedbackForm() {
   });
   const router=useRouter()
   const [deliveryError, setDeliveryError] = useState('');
-  const emailDraft = 'mailto:team@zynvosocial.com?subject=' + encodeURIComponent(formData.title) +
+  const emailDraft = 'mailto:anirbanghosh060@gmail.com?subject=' + encodeURIComponent(formData.title) +
     '&body=' + encodeURIComponent([formData.category, formData.description, formData.improvements].join('\n\n'));
 
   const backgroundImage =
