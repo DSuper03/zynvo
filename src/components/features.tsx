@@ -2,22 +2,16 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { BentoGrid, BentoGridItem } from '@/components/ui/bento-grid';
 import {
   Users,
   Calendar,
-  BookOpen,
-  Sparkles,
-  Star,
-  TrendingUp,
-  Globe,
   BadgeCheck,
-  MessageCircle,
-  Activity,
-  Search,
-  Zap,
-  Heart,
+  Building2,
+  ClipboardCheck,
+  Compass,
+  MapPin,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
@@ -30,20 +24,20 @@ import {
 // Custom Skeletons for Bento Grid Items
 
 const HeroSkeleton = () => (
-  <div className="flex h-full min-h-[380px] flex-col justify-between rounded-3xl bg-[#FEF6D6] p-6 text-left">
+  <div className="flex h-full min-h-[380px] flex-col justify-between rounded-3xl bg-yellow-300 p-6 text-left">
     <div>
-      <p className="text-xs font-bold uppercase tracking-widest text-yellow-700">
+      <p className="text-xs font-bold uppercase tracking-widest text-black/70">
         Find your interests
       </p>
-      <h3 className="mt-3 text-2xl font-semibold text-zinc-900">
+      <h3 className="mt-3 text-2xl font-black text-black">
         There is more than one way to belong.
       </h3>
-      <p className="mt-3 text-sm leading-6 text-zinc-600">
+      <p className="mt-3 text-sm leading-6 text-black/75">
         Read club descriptions, explore their public events, and decide where
         you would like to contribute.
       </p>
     </div>
-    <ul className="my-6 grid grid-cols-2 gap-3 text-sm text-zinc-800">
+    <ul className="my-6 grid grid-cols-2 gap-3 text-sm font-semibold text-black">
       {[
         'Technology',
         'Dance',
@@ -54,7 +48,7 @@ const HeroSkeleton = () => (
       ].map((interest) => (
         <li
           key={interest}
-          className="rounded-xl border border-zinc-200 bg-white px-4 py-3"
+          className="rounded-xl border-2 border-black px-4 py-3 transition-colors hover:bg-black hover:text-yellow-300"
         >
           {interest}
         </li>
@@ -62,7 +56,7 @@ const HeroSkeleton = () => (
     </ul>
     <Link
       href="/clubs"
-      className="inline-flex min-h-11 items-center justify-center rounded-xl bg-black px-5 text-sm font-semibold text-yellow-300 hover:bg-zinc-800"
+      className="inline-flex min-h-11 items-center justify-center rounded-xl bg-black px-5 text-sm font-bold text-yellow-300 transition hover:-translate-y-0.5 hover:shadow-[4px_4px_0_rgba(0,0,0,0.25)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 focus-visible:ring-offset-yellow-300"
     >
       Explore real club listings
     </Link>
@@ -80,10 +74,12 @@ const DiscoveryLinks = () => (
       <Link
         key={href}
         href={href}
-        className="flex flex-col justify-center rounded-2xl bg-white p-4 text-zinc-900 hover:bg-yellow-50"
+        className="flex flex-col justify-center rounded-2xl bg-yellow-300 p-4 text-black transition hover:-translate-y-0.5 hover:bg-yellow-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
       >
-        <span className="text-lg font-semibold">{title}</span>
-        <span className="mt-2 text-xs text-zinc-600">{description}</span>
+        <span className="text-lg font-black">{title}</span>
+        <span className="mt-2 text-xs font-medium text-black/70">
+          {description}
+        </span>
       </Link>
     ))}
   </div>
@@ -91,29 +87,32 @@ const DiscoveryLinks = () => (
 const EventDiscovery = () => (
   <Link
     href="/events"
-    className="flex h-full flex-col justify-between rounded-3xl bg-yellow-100 p-6 text-zinc-950"
+    className="group/event flex h-full flex-col justify-between rounded-3xl bg-yellow-300 p-6 text-black transition-colors hover:bg-yellow-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
   >
-    <Calendar className="h-10 w-10" />
+    <Calendar
+      aria-hidden="true"
+      className="h-10 w-10 transition-transform group-hover/event:-rotate-6"
+    />
     <div>
       <p className="text-xs font-semibold uppercase tracking-widest">
         Real campus listings
       </p>
-      <h3 className="mt-3 text-2xl font-semibold">
+      <h3 className="mt-3 text-2xl font-black">
         Find your next campus moment.
       </h3>
-      <p className="mt-3 text-sm leading-6 text-zinc-700">
+      <p className="mt-3 text-sm leading-6 text-black/75">
         Read organizer descriptions, dates, and venues before you register.
       </p>
       <span className="mt-5 inline-block text-sm font-semibold underline underline-offset-4">
-        Browse events ?
+        Browse events &rarr;
       </span>
     </div>
   </Link>
 );
 
 const FeaturesSkeleton = () => (
-  <div className="flex h-full flex-col justify-center gap-3 rounded-3xl bg-zinc-100 p-6 text-zinc-900">
-    <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-zinc-500">
+  <div className="flex h-full flex-col justify-center gap-3 rounded-3xl bg-yellow-300 p-6 text-black">
+    <p className="mb-2 text-xs font-bold uppercase tracking-widest text-black/70">
       Bring a plan to life
     </p>
     {[
@@ -124,14 +123,17 @@ const FeaturesSkeleton = () => (
     ].map((task) => (
       <div
         key={task}
-        className="flex items-center gap-3 rounded-xl bg-white p-3 text-sm"
+        className="flex items-center gap-3 rounded-xl border-2 border-black/10 p-3 text-sm font-semibold"
       >
-        <BadgeCheck className="h-4 w-4 shrink-0 text-yellow-700" />
+        <BadgeCheck
+          aria-hidden="true"
+          className="h-4 w-4 shrink-0 text-black"
+        />
         {task}
       </div>
     ))}
     <Link
-      className="mt-3 text-sm font-semibold underline underline-offset-4"
+      className="mt-3 text-sm font-bold underline decoration-2 underline-offset-4 hover:decoration-black/40"
       href="/guides/planning-a-college-event"
     >
       Start with a planning guide
@@ -140,16 +142,16 @@ const FeaturesSkeleton = () => (
 );
 
 const ClubRoomSkeleton = () => (
-  <div className="flex h-full flex-col justify-center rounded-3xl bg-yellow-50 p-6 text-zinc-900">
-    <Users className="mb-5 h-10 w-10 text-yellow-700" />
-    <h3 className="text-xl font-semibold">Start with something you share.</h3>
-    <p className="mt-3 text-sm leading-7 text-zinc-600">
+  <div className="flex h-full flex-col justify-center rounded-3xl bg-yellow-300 p-6 text-black">
+    <Users aria-hidden="true" className="mb-5 h-10 w-10 text-black" />
+    <h3 className="text-xl font-black">Start with something you share.</h3>
+    <p className="mt-3 text-sm leading-7 text-black/75">
       Find a club around an interest, attend an open activity, and get to know
       the people behind it.
     </p>
     <Link
       href="/guides/choosing-a-college-club"
-      className="mt-5 text-sm font-semibold underline underline-offset-4"
+      className="mt-5 text-sm font-bold underline decoration-2 underline-offset-4 hover:decoration-black/40"
     >
       Questions to ask before joining
     </Link>
@@ -204,6 +206,16 @@ const fallbackDiscoverPosts: DiscoverPostPreview[] = [
 const Features = ({ discoverPosts = fallbackDiscoverPosts }: FeaturesProps) => {
   const heroRef = useRef(null);
   const [isVisible, setIsVisible] = useState(false);
+  const reduceMotion = useReducedMotion();
+  const rise = (delay = 0) =>
+    reduceMotion
+      ? {}
+      : {
+          initial: { y: 20, opacity: 0 },
+          whileInView: { y: 0, opacity: 1 },
+          viewport: { once: true, amount: 0.5 },
+          transition: { duration: 0.5, delay },
+        };
 
   useEffect(() => {
     setIsVisible(true);
@@ -231,62 +243,67 @@ const Features = ({ discoverPosts = fallbackDiscoverPosts }: FeaturesProps) => {
     {
       title: 'Discover Clubs',
       description: (
-        <span className="text-sm text-white">
+        <span className="text-sm text-white/70">
           Find and join communities that match your vibe.
         </span>
       ),
       header: <HeroSkeleton />,
       className: 'md:col-span-2 md:row-span-2',
-      icon: <Sparkles className="h-4 w-4 text-yellow-600" />,
+      icon: <Compass aria-hidden="true" className="h-4 w-4 text-yellow-300" />,
     },
     {
       title: 'Explore Zynvo',
       description: (
-        <span className="text-sm text-slate-200">
+        <span className="text-sm text-white/70">
           Public information, useful guides, and clear next steps.
         </span>
       ),
       header: <DiscoveryLinks />,
       className: 'md:col-span-1',
-      icon: <Activity className="h-4 w-4 text-sky-500" />,
+      icon: <MapPin aria-hidden="true" className="h-4 w-4 text-yellow-300" />,
     },
     {
       title: 'Never Miss Events',
       description: (
-        <span className="text-sm text-slate-200">
+        <span className="text-sm text-white/70">
           All your campus events in one place.
         </span>
       ),
       header: <EventDiscovery />,
       className: 'md:col-span-1',
-      icon: <Calendar className="h-4 w-4 text-pink-500" />,
+      icon: <Calendar aria-hidden="true" className="h-4 w-4 text-yellow-300" />,
     },
     {
       title: 'Find Your Tribe',
       description: (
-        <span className="text-sm text-slate-200">
+        <span className="text-sm text-white/70">
           Connect with like-minded peers.
         </span>
       ),
       header: <ClubRoomSkeleton />,
       className: 'md:col-span-1',
-      icon: <Users className="h-4 w-4 text-rose-500" />,
+      icon: <Users aria-hidden="true" className="h-4 w-4 text-yellow-300" />,
     },
     {
       title: 'Organizer tools',
       description: (
-        <span className="text-sm text-slate-200 ">
+        <span className="text-sm text-white/70">
           Powerful tools to manage your community.
         </span>
       ),
       header: <FeaturesSkeleton />,
       className: 'md:col-span-1',
-      icon: <Zap className="h-4 w-4 text-purple-500" />,
+      icon: (
+        <ClipboardCheck
+          aria-hidden="true"
+          className="h-4 w-4 text-yellow-300"
+        />
+      ),
     },
     {
       title: 'Your Campus Community',
       description: (
-        <span className="text-sm text-slate-200">
+        <span className="text-sm text-white/70">
           Discover the people and activities behind campus life.
         </span>
       ),
@@ -302,7 +319,9 @@ const Features = ({ discoverPosts = fallbackDiscoverPosts }: FeaturesProps) => {
         </div>
       ),
       className: 'md:col-span-1',
-      icon: <Users className="h-4 w-4 text-yellow-600" />,
+      icon: (
+        <Building2 aria-hidden="true" className="h-4 w-4 text-yellow-300" />
+      ),
     },
   ];
 
@@ -314,8 +333,7 @@ const Features = ({ discoverPosts = fallbackDiscoverPosts }: FeaturesProps) => {
       <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">
         <div className="mb-12 space-y-4 text-center sm:mb-16">
           <motion.div
-            initial={{ y: 20, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
+            {...rise()}
             className="flex items-center justify-center gap-2"
           >
             <span className="rounded-full bg-black px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-yellow-300 shadow-lg">
@@ -324,23 +342,19 @@ const Features = ({ discoverPosts = fallbackDiscoverPosts }: FeaturesProps) => {
           </motion.div>
 
           <motion.h2
-            initial={{ y: 20, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ delay: 0.1 }}
-            className="text-balance text-3xl font-black text-slate-900 sm:text-5xl md:text-6xl"
+            {...rise(0.1)}
+            className="text-balance text-3xl font-black text-black sm:text-5xl md:text-6xl"
           >
             Everything happening on campus.
             <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-slate-800 to-slate-600">
+            <span className="relative inline-block -rotate-1 bg-black px-3 text-yellow-300">
               Finally in one place.
             </span>
           </motion.h2>
 
           <motion.p
-            initial={{ y: 20, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ delay: 0.2 }}
-            className="mx-auto max-w-2xl text-base font-medium leading-relaxed text-slate-800 sm:text-lg"
+            {...rise(0.2)}
+            className="mx-auto max-w-2xl text-base font-medium leading-relaxed text-black/75 sm:text-lg"
           >
             Discover clubs, register for events, find your community, and make
             college more than just classes.
@@ -356,7 +370,7 @@ const Features = ({ discoverPosts = fallbackDiscoverPosts }: FeaturesProps) => {
               description={item.description}
               header={item.header}
               className={cn(
-                '[&>p:text-sm] sm:[&>p:text-base] rounded-3xl bg-black border-none shadow-none hover:bg-white/60 transition-colors duration-300',
+                '[&>p:text-sm] sm:[&>p:text-base] rounded-3xl bg-black border-none shadow-none transition duration-300 hover:-translate-y-1 hover:shadow-[0_20px_40px_rgba(0,0,0,0.3)] motion-reduce:hover:translate-y-0',
                 item.className
               )}
               icon={item.icon}
