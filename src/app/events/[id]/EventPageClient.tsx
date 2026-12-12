@@ -1,4 +1,5 @@
 'use client';
+import ProfileAppPrompt from '@/components/ProfileAppPrompt';
 import { getEventRegistrationState, eventRegistrationLabel } from '@/lib/eventRegistration';
 import { useEventClock } from '@/hooks/useEventClock';
 
@@ -1653,6 +1654,7 @@ const Eventid = () => {
               {t.label}
             </button>
           ))}
+          {!cancelled && eventTeamSize > 1 && <ProfileAppPrompt team />}
         </div>
       </div>
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { toast } from 'sonner';
 import axios from 'axios'; // Add this missing import
 import { Button } from '@/components/ui/button';
@@ -10,37 +10,14 @@ export default function FeedbackForm() {
   // Form state
   const [formData, setFormData] = useState({
     title: '',
-    category: 'enhancement',
+    category: 'new-feature',
     description: '',
     improvements: '',
   });
   const router=useRouter()
-  const [token, setToken] = useState('');
-
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const tok = localStorage.getItem('token');
-      if (tok) setToken(tok);
-      else {
-         toast('Login required', { id: 'login-required',
-          action: {
-            label: 'Sign in',
-            onClick: () => router.push('/auth/signin'),
-          },
-        });
-        return;
-      }
-      if (sessionStorage.getItem('activeSession') != 'true') {
-         toast('Login required', { id: 'login-required',
-          action: {
-            label: 'Sign in',
-            onClick: () => router.push('/auth/signin'),
-          },
-        });
-        return;
-      }
-    }
-  }, []);
+  const [deliveryError, setDeliveryError] = useState('');
+  const emailDraft = 'mailto:team@zynvosocial.com?subject=' + encodeURIComponent(formData.title) +
+    '&body=' + encodeURIComponent([formData.category, formData.description, formData.improvements].join('\n\n'));
 
   const backgroundImage =
     'https://i.pinimg.com/736x/0a/8a/54/0a8a54b3aa265248460da6a0e9eb7179.jpg';
@@ -97,6 +74,8 @@ export default function FeedbackForm() {
 
   // Navigate between steps
   const nextStep = () => {
+    if (currentStep === 1 && !formData.title.trim()) return toast.error('Enter a title first.');
+    if (currentStep === 2 && !formData.description.trim()) return toast.error('Describe your request first.');
     if (currentStep < 3) {
       setCurrentStep(currentStep + 1);
     }
@@ -111,10 +90,15 @@ export default function FeedbackForm() {
   // Handle form submission - Fix type and move token inside function
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (submitting) return;
+    if (currentStep < 3) return nextStep();
+    setDeliveryError('');
     setSubmitting(true);
+    const token = localStorage.getItem('token');
 
     try {
       if (!token) {
+        setDeliveryError('Sign in to send your request, or use email.');
          toast('Login required', { id: 'login-required',
           action: {
             label: 'Sign in',
@@ -136,6 +120,7 @@ export default function FeedbackForm() {
         `/api/v1/contact/feedback`,
         emailData,
         {
+          timeout: 15000,
           headers: {
             authorization: `Bearer ${token}`,
           },
@@ -147,7 +132,7 @@ export default function FeedbackForm() {
         setSubmitted(true);
         setFormData({
           title: '',
-          category: 'enhancement',
+          category: 'new-feature',
           description: '',
           improvements: '',
         });
@@ -161,8 +146,10 @@ export default function FeedbackForm() {
         toast(feedback.data.msg || 'Something went wrong');
       }
     } catch (error) {
-      console.error('Error submitting feedback:', error);
-      toast('Failed to submit feedback. Please try again.');
+      const status = axios.isAxiosError(error) ? error.response?.status : undefined;
+      setDeliveryError(status === 401 || status === 403 ? 'Please sign in again to submit your request.' :
+        status === 429 ? 'Please wait a minute before trying again.' :
+        'Your request was not sent. Try again or email it directly.');
     } finally {
       setSubmitting(false);
     }
@@ -239,6 +226,9 @@ export default function FeedbackForm() {
             <form onSubmit={handleSubmit}>
               {/* Progress tracker */}
               <ProgressBar />
+              {deliveryError && <div role="alert" className="my-4 rounded-xl border border-amber-500/40 p-4 text-sm text-amber-100">
+                {deliveryError}{' '}<a className="underline" href={emailDraft}>Open email draft</a>
+              </div>}
 
               {/* Step 1: Basic Info */}
               {currentStep === 1 && (

@@ -1,4 +1,5 @@
 'use client';
+import ProfileAppPrompt from '@/components/ProfileAppPrompt';
 import CampusPageHeader from '@/components/CampusPageHeader';
 import CampusPassport from '@/components/CampusPassport';
 import { useEffect, useState, useRef, useMemo } from 'react';
@@ -737,7 +738,7 @@ export default function ZynvoDashboard() {
             } = response.data.user;
 
             const events =
-              eventAttended?.map((eve) => ({
+              eventAttended?.filter(eve => eve.event?.id).map((eve) => ({
                 EventName: eve.event.EventName,
                 startDate: eve.event.startDate,
                 endDate: eve.event.endDate,
@@ -746,7 +747,7 @@ export default function ZynvoDashboard() {
                 paymentStatus: eve.paymentStatus,
                 id: eve.event.id,
                 passId: eve.uniquePassId ?? eve.passId ?? null,
-              })) || [];
+              })).sort((a, b) => (Date.parse(b.startDate) || 0) - (Date.parse(a.startDate) || 0)) || [];
 
             setUserData({
               name,
@@ -1167,6 +1168,7 @@ export default function ZynvoDashboard() {
               <h1 className="text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight text-white leading-tight mb-3 sm:mb-4">
                 {userData.name}
               </h1>
+              <ProfileAppPrompt />
 
               {/* Clubs — every club the user belongs to */}
               <div className="mb-4 sm:mb-5">
