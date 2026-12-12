@@ -294,12 +294,12 @@ export default function PublicUserProfile() {
           } = response.data.user;
 
           const events =
-            eventAttended?.map((eve) => ({
+            eventAttended?.filter(eve => eve.event?.id).map((eve) => ({
               EventName: eve.event.EventName,
               startDate: eve.event.startDate,
               id: eve.event.id,
               passId: eve.passId || eve.uniquePassId || null,
-            })) || [];
+            })).sort((a, b) => (Date.parse(b.startDate) || 0) - (Date.parse(a.startDate) || 0)) || [];
 
           setUserData({
             name, clubName, email, isVerified, events,

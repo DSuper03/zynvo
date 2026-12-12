@@ -301,6 +301,7 @@ export default function ZynvoEventsPage() {
           limit: '12',
         });
         if (tag) params.set('tag', tag);
+        if (upcomingOnly) params.set('upcoming', 'true');
         const res = await axios.get<{
           response: eventData[];
           total: number;
@@ -323,7 +324,7 @@ export default function ZynvoEventsPage() {
         setIsSearchLoading(false);
       }
     },
-    []
+    [upcomingOnly]
   );
 
   useEffect(() => {
@@ -752,6 +753,10 @@ export default function ZynvoEventsPage() {
                 </button>
               )}
             </div>
+            <button type="button" aria-pressed={upcomingOnly} onClick={handleUpcomingToggle}
+              className={`min-h-11 rounded-xl border px-4 text-sm font-semibold ${upcomingOnly ? 'border-yellow-400 bg-yellow-400 text-black' : 'border-zinc-700 text-zinc-200 hover:border-yellow-400'}`}>
+              {upcomingOnly ? 'Upcoming only (on)' : 'Upcoming only'}
+            </button>
             <EventFilters
               tags={popularTags.map(({ tag }) => tag)}
               activeTag={activeTag}
