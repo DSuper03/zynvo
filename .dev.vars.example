@@ -44,6 +44,11 @@ APP_ENV=
 APP_VERSION=
 GOOGLE_AI_MODEL=
 PROXY_TIMEOUT=
+# Mobile app links. Public values; set them under [vars] in wrangler.toml.
+# Comma-separated SHA-256 fingerprints of the Android signing certificates.
+ANDROID_APP_SHA256_CERT_FINGERPRINTS=
+# 10-character Apple Developer team ID.
+APPLE_TEAM_ID=
 NODE_ENV=
 ANALYZE=
 CI=
