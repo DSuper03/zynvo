@@ -1,5 +1,5 @@
-import Link from 'next/link';
-import { Briefcase, Sparkles, Users, Zap } from 'lucide-react';
+import { Award, Briefcase, Gift, ListChecks, UserCheck } from 'lucide-react';
+import Reveal from '@/components/landing/Reveal';
 
 type Role = {
   title: string;
@@ -106,87 +106,97 @@ const roles: Role[] = [
 
 export default function OpenRolesSection() {
   return (
-    <section id="open-roles" className="bg-yellow-300 px-4 py-16 text-black sm:px-6 lg:px-8">
+    <section
+      id="open-roles"
+      className="scroll-mt-24 bg-yellow-300 px-4 py-20 text-black sm:px-6 lg:px-8"
+    >
       <div className="mx-auto max-w-7xl">
-        <div className="mx-auto max-w-3xl text-center">
-          <div className="inline-flex items-center gap-2 rounded-full border-2 border-black bg-yellow-200 px-4 py-1.5 shadow-[4px_4px_0_rgba(0,0,0,0.95)]">
-            <Briefcase className="h-4 w-4" />
-            <span className="font-mono text-xs font-bold uppercase tracking-wide">Open Roles</span>
+        <Reveal className="mx-auto max-w-3xl text-center">
+          <div className="inline-flex items-center gap-2 rounded-full border-2 border-black bg-black px-4 py-1.5 text-yellow-300">
+            <Briefcase aria-hidden="true" className="h-4 w-4" />
+            <span className="font-mono text-xs font-bold uppercase tracking-wide">
+              Open Roles
+            </span>
           </div>
-          <h2 className="mt-4 text-3xl font-black tracking-tight sm:text-5xl">Build Zynvo with us</h2>
+          <h2 className="mt-4 text-3xl font-black tracking-tight sm:text-5xl">
+            Build Zynvo with us
+          </h2>
           <p className="mt-3 text-base font-medium text-black/80 sm:text-lg">
-            We are hiring across growth, partnerships, and storytelling. Pick the lane that matches your
-            energy.
+            We are hiring across growth, partnerships, and storytelling. Pick
+            the lane that matches your energy.
           </p>
-        </div>
+        </Reveal>
 
         <div className="mt-10 grid gap-6 lg:grid-cols-3">
-          {roles.map((role) => (
-            <article
-              key={role.title}
-              className="rounded-3xl border-2 border-black bg-yellow-200 p-6 shadow-[8px_8px_0_rgba(0,0,0,0.95)] transition-transform duration-200 hover:-translate-y-1"
-            >
-              <h3 className="text-xl font-extrabold leading-snug">{role.title}</h3>
-              <p className="mt-3 text-sm font-medium leading-relaxed text-black/80">{role.about}</p>
+          {roles.map((role, index) => (
+            <Reveal key={role.title} delay={index * 0.08} className="h-full">
+              <article className="h-full rounded-3xl border-2 border-black bg-yellow-300 p-6 shadow-[8px_8px_0_#000] transition duration-200 hover:-translate-x-0.5 hover:-translate-y-1 hover:bg-yellow-400 hover:shadow-[12px_12px_0_#000] motion-reduce:hover:translate-x-0 motion-reduce:hover:translate-y-0">
+                <h3 className="text-xl font-extrabold leading-snug">
+                  {role.title}
+                </h3>
+                <p className="mt-3 text-sm font-medium leading-relaxed text-black/80">
+                  {role.about}
+                </p>
 
-              <div className="mt-5 space-y-4">
-                <div>
-                  <p className="mb-2 inline-flex items-center gap-1.5 text-sm font-extrabold">
-                    <Zap className="h-4 w-4" />
-                    What you will do
-                  </p>
-                  <ul className="space-y-1 text-sm">
-                    {role.whatYouWillDo.map((item) => (
-                      <li key={item} className="font-medium text-black/85">
-                        - {item}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                <div className="mt-5 space-y-4">
+                  <div>
+                    <p className="mb-2 inline-flex items-center gap-1.5 text-sm font-extrabold">
+                      <ListChecks aria-hidden="true" className="h-4 w-4" />
+                      What you will do
+                    </p>
+                    <ul className="space-y-1 text-sm">
+                      {role.whatYouWillDo.map((item) => (
+                        <li key={item} className="font-medium text-black/85">
+                          - {item}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
 
-                <div>
-                  <p className="mb-2 inline-flex items-center gap-1.5 text-sm font-extrabold">
-                    <Users className="h-4 w-4" />
-                    Who you are
-                  </p>
-                  <ul className="space-y-1 text-sm">
-                    {role.whoYouAre.map((item) => (
-                      <li key={item} className="font-medium text-black/85">
-                        - {item}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                  <div>
+                    <p className="mb-2 inline-flex items-center gap-1.5 text-sm font-extrabold">
+                      <UserCheck aria-hidden="true" className="h-4 w-4" />
+                      Who you are
+                    </p>
+                    <ul className="space-y-1 text-sm">
+                      {role.whoYouAre.map((item) => (
+                        <li key={item} className="font-medium text-black/85">
+                          - {item}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
 
-                <div>
-                  <p className="mb-2 inline-flex items-center gap-1.5 text-sm font-extrabold">
-                    <Sparkles className="h-4 w-4" />
-                    Perks
-                  </p>
-                  <ul className="space-y-1 text-sm">
-                    {role.perks.map((item) => (
-                      <li key={item} className="font-medium text-black/85">
-                        - {item}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                  <div>
+                    <p className="mb-2 inline-flex items-center gap-1.5 text-sm font-extrabold">
+                      <Gift aria-hidden="true" className="h-4 w-4" />
+                      Perks
+                    </p>
+                    <ul className="space-y-1 text-sm">
+                      {role.perks.map((item) => (
+                        <li key={item} className="font-medium text-black/85">
+                          - {item}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
 
-                <div>
-                  <p className="mb-2 inline-flex items-center gap-1.5 text-sm font-extrabold">
-                    <Sparkles className="h-4 w-4" />
-                    Bonus points
-                  </p>
-                  <ul className="space-y-1 text-sm">
-                    {role.bonus.map((item) => (
-                      <li key={item} className="font-medium text-black/85">
-                        - {item}
-                      </li>
-                    ))}
-                  </ul>
+                  <div>
+                    <p className="mb-2 inline-flex items-center gap-1.5 text-sm font-extrabold">
+                      <Award aria-hidden="true" className="h-4 w-4" />
+                      Bonus points
+                    </p>
+                    <ul className="space-y-1 text-sm">
+                      {role.bonus.map((item) => (
+                        <li key={item} className="font-medium text-black/85">
+                          - {item}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 </div>
-              </div>
-            </article>
+              </article>
+            </Reveal>
           ))}
         </div>
 
@@ -195,7 +205,7 @@ export default function OpenRolesSection() {
             href="https://www.instagram.com/zynvo.social/"
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded-xl border-2 border-black bg-black px-6 py-3 text-sm font-bold uppercase tracking-wide text-yellow-300 transition-colors hover:bg-yellow-100 hover:text-black"
+            className="rounded-xl border-2 border-black bg-black px-6 py-3 text-sm font-bold uppercase tracking-wide text-yellow-300 transition hover:-translate-y-0.5 hover:bg-yellow-400 hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 focus-visible:ring-offset-yellow-300"
           >
             Apply via Instagram
           </a>

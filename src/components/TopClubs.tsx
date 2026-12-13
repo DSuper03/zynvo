@@ -181,13 +181,13 @@ export default function TopClubs() {
     <section style={{ marginBottom: 72 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 24, flexWrap: 'wrap', marginBottom: 24 }}>
         <div style={{ maxWidth: 520, marginLeft: 40 }}>
-          <p style={{ margin: 0, fontSize: 13, letterSpacing: '0.28em', textTransform: 'uppercase', fontWeight: 900, color: '#b45309' }}>
+          <p style={{ margin: 0, fontSize: 13, letterSpacing: '0.28em', textTransform: 'uppercase', fontWeight: 900, color: '#000', opacity: 0.7 }}>
             Top clubs
           </p>
-          <h2 style={{ margin: '16px 0 12px', fontSize: 'clamp(2rem, 3.5vw, 3rem)', lineHeight: 1.05, color: '#111827', fontWeight: 900 }}>
+          <h2 style={{ margin: '16px 0 12px', fontSize: 'clamp(2rem, 3.5vw, 3rem)', lineHeight: 1.05, color: '#000', fontWeight: 900 }}>
             Campus communities trending now
           </h2>
-          <p style={{ margin: 0, fontSize: 15, color: '#4b5563', lineHeight: 1.7 }}>
+          <p style={{ margin: 0, fontSize: 15, color: 'rgba(0,0,0,0.75)', lineHeight: 1.7 }}>
             Discover the most active clubs on Zynvo, with live photos and college names fetched directly from the backend.
           </p>
         </div>
@@ -200,7 +200,7 @@ export default function TopClubs() {
           {[...clubs, ...clubs].map((club, index) => (
             <article
               key={`${club.id}-${index}`}
-              className="min-w-[18rem] max-w-[18rem] flex-shrink-0 overflow-hidden rounded-3xl border border-white/10 bg-slate-950 text-white shadow-[0_24px_50px_rgba(0,0,0,0.35)] transition-transform duration-300 hover:-translate-y-1"
+              className="min-w-[18rem] max-w-[18rem] flex-shrink-0 overflow-hidden rounded-3xl border-2 border-black bg-black text-white shadow-[0_24px_50px_rgba(0,0,0,0.35)] transition-transform duration-300 hover:-translate-y-1"
             >
               <div className="relative h-48 overflow-hidden">
                 <img
@@ -216,11 +216,11 @@ export default function TopClubs() {
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
               </div>
               <div className="space-y-3 px-4 py-4">
-                <p className="text-[11px] uppercase tracking-[0.22em] text-yellow-400">
+                <p className="text-[11px] uppercase tracking-[0.22em] text-yellow-300">
                   {club.collegeName || 'Campus club'}
                 </p>
                 <h3 className="line-clamp-2 text-lg font-black text-white">{club.name}</h3>
-                <p className="line-clamp-3 text-sm leading-6 text-slate-300">
+                <p className="line-clamp-3 text-sm leading-6 text-white/70">
                   {club.description || 'Active student organization at Zynvo across events, discussion, and collaboration.'}
                 </p>
               </div>
@@ -239,6 +239,9 @@ export default function TopClubs() {
         }
         .topclubs-marquee:hover {
           animation-play-state: paused;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .topclubs-marquee { animation: none; }
         }
       `}</style>
     </section>

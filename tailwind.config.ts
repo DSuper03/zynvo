@@ -66,6 +66,10 @@ const config: Config = {
         sm: 'calc(var(--radius) - 4px)',
       },
       keyframes: {
+        marquee: {
+          from: { transform: 'translateX(0)' },
+          to: { transform: 'translateX(-50%)' },
+        },
         shimmer: {
           '100%': { transform: 'translateX(100%)' },
         },
@@ -77,6 +81,9 @@ const config: Config = {
             backgroundPosition: '350% 50%, 350% 50%',
           },
         },
+      },
+      animation: {
+        marquee: 'marquee 30s linear infinite',
       },
     },
   },

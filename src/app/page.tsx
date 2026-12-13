@@ -1,6 +1,5 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
 import { motion } from 'framer-motion';
 import {
   FaUniversity,
@@ -8,16 +7,17 @@ import {
   FaSearch,
   FaCalendarAlt,
   FaRocket,
+  FaGooglePlay,
 } from 'react-icons/fa';
 
 import LandingHeader from '@/components/landingHeader';
-import Image from 'next/image';
-import { PLAY_STORE_URL, PLAY_STORE_PROMO, discoveryStoreUrl } from '@/lib/playstore';
+import { Users } from 'lucide-react';
+import { discoveryStoreUrl } from '@/lib/playstore';
 import { Skiper39 } from '@/components/SkipperLanding';
-import { cn } from '@/lib/utils';
-import { CanvasText } from '@/components/ui/canvas-text';
 import { ParallaxHeroImages } from '@/components/ui/parallax-hero-images';
 import OpenRolesSection from '@/components/OpenRolesSection';
+import CampusToolkit from '@/components/landing/CampusToolkit';
+import Reveal from '@/components/landing/Reveal';
 import {
   fetchDiscoverPostPreviews,
   type DiscoverPostPreview,
@@ -278,81 +278,41 @@ export default function Home() {
             </p>
           </div>
         </section>
-        <section aria-labelledby="home-guides-title" className="bg-yellow-200 px-5 py-12 text-zinc-950"><div className="mx-auto max-w-6xl"><p className="text-xs font-bold uppercase tracking-widest">The campus toolkit</p><h2 id="home-guides-title" className="mt-3 text-3xl font-semibold">Good plans make better campus days.</h2><p className="mt-4 max-w-2xl text-sm leading-7">Original guides with practical decisions, checklists, and templates for students and club organizers.</p><div className="mt-6 grid gap-4 sm:grid-cols-3">{[['Plan a college event','A brief, runbook, and clear public information.','planning-a-college-event'],['Choose a club','Questions to ask before committing your time.','choosing-a-college-club'],['Run check-in','Prepare volunteers and record actual attendance.','event-check-in-runbook']].map(([title,summary,slug])=><Link key={slug} href={'/guides/'+slug} className="rounded-2xl border border-black/15 bg-white/70 p-5 hover:bg-white"><h3 className="font-semibold">{title}</h3><p className="mt-2 text-sm leading-6 text-zinc-600">{summary}</p><span className="mt-4 inline-block text-xs font-semibold underline">Read the guide</span></Link>)}</div><Link className="mt-6 inline-block text-sm font-semibold underline underline-offset-4" href="/guides">All campus guides</Link></div></section>
         <TopClubs />
         <Hero />
-        <section className="mx-auto my-8 max-w-5xl px-6" aria-labelledby="home-campus-discovery">
-          <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-yellow-400/30 bg-neutral-950 p-6 text-white">
-            <div>
-              <h2 id="home-campus-discovery" className="text-xl font-bold">Who on campus shares your interests?</h2>
-              <p className="mt-1 text-sm text-gray-300">Find a hackathon teammate, talk anime, or meet someone to build with.</p>
+        <section className="bg-yellow-300 px-5 py-10" aria-labelledby="home-campus-discovery">
+          <Reveal className="mx-auto max-w-5xl">
+            <div className="group flex flex-col gap-5 rounded-3xl border-2 border-black bg-black p-6 text-white shadow-[8px_8px_0_rgba(0,0,0,0.25)] transition-transform duration-300 hover:-translate-y-1 sm:flex-row sm:items-center sm:justify-between sm:p-7">
+              <div className="flex items-start gap-4">
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-yellow-300 text-black transition-transform duration-300 group-hover:-rotate-6">
+                  <Users aria-hidden="true" className="h-6 w-6" />
+                </span>
+                <div>
+                  <h2 id="home-campus-discovery" className="text-xl font-black sm:text-2xl">Who on campus shares your interests?</h2>
+                  <p className="mt-1 text-sm text-white/70">Find a hackathon teammate, talk anime, or meet someone to build with.</p>
+                </div>
+              </div>
+              <a data-app-download="home" href={discoveryStoreUrl('home')} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-yellow-300 px-5 py-3 text-sm font-bold text-black transition hover:-translate-y-0.5 hover:bg-yellow-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300 focus-visible:ring-offset-2 focus-visible:ring-offset-black">
+                <FaGooglePlay aria-hidden="true" className="h-4 w-4" />
+                Get Zynvo on Google Play
+              </a>
             </div>
-            <a data-app-download="home" href={discoveryStoreUrl('home')} className="rounded-full bg-yellow-400 px-4 py-2 text-sm font-semibold text-black hover:bg-yellow-300">
-              Get Zynvo on Google Play
-            </a>
-          </div>
+          </Reveal>
         </section>
         {/*
         <ZynvoDashboard /> */}
         <Features discoverPosts={discoverPosts} />
 
         {discoverPosts.length > 0 && (
-          <section className="bg-yellow-300/60 py-10">
+          <section className="bg-yellow-300 py-10">
             <CommunityFeed posts={discoverPosts} />
           </section>
         )}
 
         {/* Event Highlights Section */}
         <Events />
+        <CampusToolkit />
         <OpenRolesSection />
-        {/* CTA Section */}
-        <section className="flex min-h-80 flex-col items-center justify-center gap-8 bg-yellow-300 p-8 text-black">
-          <h2
-            className={cn(
-              'group relative mx-auto mt-4 max-w-2xl text-left text-4xl font-bold leading-tight tracking-tight text-balance text-neutral-900 sm:text-5xl md:text-6xl xl:text-7xl',
-            )}
-          >
-            Explore campus at{' '}
-            <CanvasText
-              text="Lightning Speed"
-              backgroundClassName="bg-black"
-              colors={[
-                'rgba(250, 204, 21, 1)',
-                'rgba(250, 204, 21, 0.9)',
-                'rgba(250, 204, 21, 0.8)',
-                'rgba(250, 204, 21, 0.7)',
-                'rgba(250, 204, 21, 0.6)',
-                'rgba(250, 204, 21, 0.5)',
-                'rgba(250, 204, 21, 0.4)',
-                'rgba(250, 204, 21, 0.3)',
-                'rgba(250, 204, 21, 0.2)',
-                'rgba(250, 204, 21, 0.1)',
-              ]}
-              lineGap={4}
-              animationDuration={20}
-            />
-          </h2>
-
-          {/* Play Store promo */}
-          <a
-            data-app-download="home_banner"
-            href={PLAY_STORE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Get Zynvo on Google Play"
-            className="group/promo relative mx-auto block w-full max-w-2xl overflow-hidden rounded-3xl border-2 border-black shadow-[0_16px_40px_rgba(0,0,0,0.25)] transition hover:-translate-y-1 hover:shadow-[0_20px_50px_rgba(0,0,0,0.35)]"
-          >
-            <Image
-              src={PLAY_STORE_PROMO.landscape}
-              alt="Zynvo is available on Google Play — download the app"
-              width={1200}
-              height={630}
-              className="h-auto w-full"
-              sizes="(max-width: 768px) 100vw, 672px"
-            />
-          </a>
-        </section>
-
         </main>
         {/* Footer */}
         <Footer discoverPosts={discoverPosts} />

@@ -1,0 +1,5 @@
+Open Peeps illustrations by Pablo Stanley — https://www.openpeeps.com/
+License: CC0 1.0 Universal (public domain dedication).
+
+Files in this folder were downloaded from openpeeps.com, recoloured to the
+Zynvo black/yellow palette (white fills -> #FACC15), and minified.
