@@ -53,3 +53,9 @@ BACKEND_BASE_URL = "https://zynvo-backend-worker.anirbanghosh060.workers.dev"
 NEXT_PUBLIC_BACKEND_URL = "https://zynvo-backend-worker.anirbanghosh060.workers.dev"
 NEXT_PUBLIC_IMAGEKIT_PUBLIC_KEY = "public_iaaGLfVQn7wIIBa61NFj6rpsRYE="
 NEXT_PUBLIC_IMAGEKIT_URL_ENDPOINT = "https://ik.imagekit.io/lljhk5qgc/"
+# Mobile app links (public values). Each association file returns 404 while its value is empty.
+# SHA-256 app signing certificate fingerprints from Play Console, comma-separated:
+# include both the classical and the post-quantum key.
+ANDROID_APP_SHA256_CERT_FINGERPRINTS = ""
+# 10-character Apple Developer team ID.
+APPLE_TEAM_ID = ""
