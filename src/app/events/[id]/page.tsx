@@ -71,6 +71,7 @@ export default async function EventPage({
               href={
                 '/auth/signin?returnTo=' + encodeURIComponent('/events/' + id)
               }
+              rel="nofollow"
             >
               Sign in to check your access
             </Link>
@@ -132,11 +133,20 @@ export default async function EventPage({
     offers: {
       '@type': 'Offer',
       url: eventUrl,
-      price: '0',
+      // Free events are priced at 0; paid events only carry a price when the
+      // organiser set one, so we never publish a wrong ticket price.
+      ...(event.isPaid
+        ? event.price
+          ? { price: String(event.price) }
+          : {}
+        : { price: '0' }),
       priceCurrency: 'INR',
       availability: event.cancelled
         ? 'https://schema.org/SoldOut'
         : 'https://schema.org/InStock',
+      ...(event.createdAt || event.updatedAt
+        ? { validFrom: event.createdAt || event.updatedAt }
+        : {}),
       ...(event.applicationEndDate
         ? { validThrough: event.applicationEndDate }
         : {}),

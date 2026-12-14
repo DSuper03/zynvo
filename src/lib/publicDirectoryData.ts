@@ -14,6 +14,9 @@ export type PublicEvent = {
   cancelled: boolean;
   poster?: string;
   updatedAt?: string;
+  createdAt?: string;
+  isPaid?: boolean;
+  price?: number;
 };
 export type PublicClub = {
   id: string;
@@ -60,6 +63,10 @@ export function publicEvent(value: any): PublicEvent | null {
     cancelled: value.applicationStatus === 'cancelled',
     poster: image(value.posterUrl),
     updatedAt: date(value.updatedAt),
+    createdAt: date(value.createdAt),
+    isPaid: value.isPaid === true || value.isPaidEvent === true,
+    price:
+      Number(value.paymentAmount) > 0 ? Number(value.paymentAmount) : undefined,
   };
 }
 export function publicClub(value: any): PublicClub | null {

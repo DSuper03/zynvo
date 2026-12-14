@@ -6,7 +6,6 @@ Allow: /
 Disallow: /api/
 Disallow: /admin/
 Disallow: /dashboard
-Disallow: /auth/
 Disallow: /createPost
 Disallow: /verification-mail
 Disallow: /verify-event/

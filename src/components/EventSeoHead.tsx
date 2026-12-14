@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useEffect, useRef } from 'react';
 import { generateEventSeo, type EventSeoInput } from '@/lib/eventSeo';
@@ -73,16 +73,8 @@ export default function EventSeoHead(props: EventSeoInput & { pageUrl?: string }
     metaTag('twitter:description', seo.ogDescription);
     if (props.posterUrl) metaTag('twitter:image', props.posterUrl);
 
-    // --- JSON-LD ---
-    const JSONLD_ID = 'event-jsonld';
-    let script = document.getElementById(JSONLD_ID) as HTMLScriptElement | null;
-    if (!script) {
-      script = document.createElement('script');
-      script.id = JSONLD_ID;
-      script.type = 'application/ld+json';
-      document.head.appendChild(script);
-    }
-    script.textContent = JSON.stringify(seo.jsonLd);
+    // Event JSON-LD is rendered once on the server (app/events/[id]/page.tsx).
+    // Injecting a second copy here made Google see duplicate Event entities.
 
     return () => {
       if (prevTitle.current !== null) {
@@ -90,8 +82,6 @@ export default function EventSeoHead(props: EventSeoInput & { pageUrl?: string }
         prevTitle.current = null;
       }
       document.querySelectorAll('[data-event-seo]').forEach((el) => el.remove());
-      const jsonScript = document.getElementById(JSONLD_ID);
-      if (jsonScript) jsonScript.remove();
       ownedTagIds.current = [];
     };
   }, [
