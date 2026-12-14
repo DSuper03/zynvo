@@ -83,7 +83,7 @@ export function PublicEventOverview({ event }: { event: PublicEvent }) {
         <div className="mt-6 flex flex-wrap gap-3">
           {!event.cancelled && (
             <Suspense fallback={
-              <Link className={linkClass} href={'/auth/signin?returnTo=' + encodeURIComponent(path)}>
+              <Link className={linkClass} rel="nofollow" href={'/auth/signin?returnTo=' + encodeURIComponent(path)}>
                 Sign in for registration details
               </Link>
             }>
@@ -226,6 +226,7 @@ export function PublicClubOverview({
       <div className="mt-8 flex flex-wrap gap-4">
         <Link
           className={linkClass}
+          rel="nofollow"
           href={
             '/auth/signup?returnTo=' + encodeURIComponent('/clubs/' + club.id)
           }
