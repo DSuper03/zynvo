@@ -129,3 +129,43 @@ test('crawler assets bypass Clerk while application and API routes retain middle
     for(const app of ['/events/example','/clubs/example','/api/private.xml']) assert.equal(matches(app),true,relative+': '+app);
   }
 });
+
+test('tickets refresh quickly near check-in and on unknown dates', () => {
+  const { ticketRefreshMs } = loadTs('../src/lib/eventTime.ts');
+  const now = Date.parse('2026-12-15T06:30:00Z');
+  assert.equal(ticketRefreshMs('2026-12-15T13:01', now), 60000);
+  assert.equal(ticketRefreshMs('2026-12-15T13:00', now), 15000);
+  assert.equal(ticketRefreshMs('2026-12-15', now), 15000);
+  assert.equal(ticketRefreshMs('', now), 15000);
+});
+
+test('directory requests only the needed resource and keeps the public view on later pages', async () => {
+  const calls = [];
+  const dependencies = {
+    'server-only': {},
+    react: { cache: fn => fn },
+    'next/cache': { unstable_cache: fn => fn },
+    './server/backend-origin': { getBackendBaseUrl: () => 'https://example.test' },
+    './publicDirectoryData': { publicEvent, publicClub },
+  };
+  const source = fs.readFileSync(path.join(__dirname, '../src/lib/publicDirectory.ts'), 'utf8');
+  const { outputText } = ts.transpileModule(source, {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
+  });
+  const api = {};
+  const fetch = async url => {
+    const { pathname, searchParams } = new URL(url);
+    calls.push([pathname, searchParams.get('view'), searchParams.get('page')]);
+    return { ok: true, json: async () => pathname.endsWith('/all')
+      ? { totalPages: 2, response: [{ id: searchParams.get('page'), EventName: 'Event' }] }
+      : { totalPages: 1, clubs: [{ id: 'c', name: 'Club' }] } };
+  };
+  new Function('require', 'exports', 'fetch', outputText)(key => dependencies[key], api, fetch);
+  assert.equal((await api.getPublicEvents()).length, 2);
+  assert.deepEqual(calls.splice(0), [
+    ['/api/v1/events/all', 'directory', '1'],
+    ['/api/v1/events/all', 'directory', '2'],
+  ]);
+  assert.equal((await api.getPublicClub('c')).name, 'Club');
+  assert.deepEqual(calls, [['/api/v1/clubs/public', null, '1']]);
+});

@@ -24,7 +24,9 @@ async function collect<T>(
   key: string,
   normalize: (value: unknown) => T | null
 ): Promise<T[]> {
-  const first = await json(path + '?page=1&limit=100');
+  const pageUrl = (page: number) =>
+    path + '?page=' + page + '&limit=100' + (key === 'response' ? '&view=directory' : '');
+  const first = await json(pageUrl(1));
   if (
     !first ||
     !Array.isArray(first[key]) ||
@@ -39,7 +41,7 @@ async function collect<T>(
     const batch = await Promise.all(
       Array.from(
         { length: Math.min(3, first.totalPages - page + 1) },
-        (_, offset) => json(path + '?page=' + (page + offset) + '&limit=100')
+        (_, offset) => json(pageUrl(page + offset))
       )
     );
     if (batch.some((value) => !value || !Array.isArray(value[key])))
@@ -52,17 +54,20 @@ async function collect<T>(
     .filter((value): value is T => value !== null);
 }
 // A failed refresh throws, allowing Next to retain the previous successful ISR data.
-export const getPublicDirectory = unstable_cache(
-  async () => {
-    const [events, clubs] = await Promise.all([
-      collect<PublicEvent>('/api/v1/events/all', 'response', publicEvent),
-      collect<PublicClub>('/api/v1/clubs/public', 'clubs', publicClub),
-    ]);
-    return { events, clubs };
-  },
-  ['public-directory-v1'],
+export const getPublicEvents = unstable_cache(
+  () => collect<PublicEvent>('/api/v1/events/all', 'response', publicEvent),
+  ['public-events-v2'],
   { revalidate: 3600 }
 );
+export const getPublicClubs = unstable_cache(
+  () => collect<PublicClub>('/api/v1/clubs/public', 'clubs', publicClub),
+  ['public-clubs-v2'],
+  { revalidate: 3600 }
+);
+export async function getPublicDirectory() {
+  const [events, clubs] = await Promise.all([getPublicEvents(), getPublicClubs()]);
+  return { events, clubs };
+}
 
 export const getEventAccess = cache(async (id: string) => {
   if (!/^[a-zA-Z0-9_-]{1,120}$/.test(id)) return { found: false, event: null };
@@ -73,7 +78,7 @@ export const getEventAccess = cache(async (id: string) => {
   };
 });
 export const getPublicClub = cache(async (id: string) => {
-  const { clubs } = await getPublicDirectory();
+  const clubs = await getPublicClubs();
   return clubs.find((club) => club.id === id) ?? null;
 });
 

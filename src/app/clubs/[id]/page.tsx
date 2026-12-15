@@ -1,6 +1,6 @@
 ﻿import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { getPublicClub, getPublicDirectory } from '@/lib/publicDirectory';
+import { getPublicClub, getPublicEvents } from '@/lib/publicDirectory';
 import { descriptionToPlainText } from '@/lib/richDescription';
 import PublicContentGate from '@/components/PublicContentGate';
 import { PublicClubOverview } from '@/components/PublicDirectoryOverview';
@@ -53,7 +53,7 @@ export default async function ClubPage({
   const { id } = await params;
   const club = await getPublicClub(id);
   if (!club) notFound();
-  const { events } = await getPublicDirectory();
+  const events = await getPublicEvents();
   return (
     <PublicContentGate
       publicContent={

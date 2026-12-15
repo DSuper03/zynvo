@@ -1,5 +1,5 @@
 ﻿import type { Metadata } from 'next';
-import { getPublicDirectory } from '@/lib/publicDirectory';
+import { getPublicEvents } from '@/lib/publicDirectory';
 import PublicContentGate from '@/components/PublicContentGate';
 import { PublicDirectoryOverview } from '@/components/PublicDirectoryOverview';
 import EventsPageClient from './EventsPageClient';
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   alternates: { canonical: 'https://www.zynvosocial.com/events' },
 };
 export default async function EventsPage() {
-  const { events } = await getPublicDirectory();
+  const events = await getPublicEvents();
   return (
     <PublicContentGate
       publicContent={<PublicDirectoryOverview kind="events" records={events} />}

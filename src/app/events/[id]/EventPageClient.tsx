@@ -14,7 +14,7 @@ import {
   respnseUseState,
 } from '@/types/global-Interface';
 import axios, { isAxiosError } from 'axios';
-import { formatEventDate } from '@/lib/eventTime';
+import { formatEventDate, ticketRefreshMs } from '@/lib/eventTime';
 import EventFeedback from './EventFeedback';
 import EventOrganizerTools from './EventOrganizerTools';
 import { PLAY_STORE_URL } from '@/lib/playstore';
@@ -985,8 +985,7 @@ const Eventid = () => {
   const isEventEnded = registrationState === 'ended';
   const cancelled = data.applicationStatus === 'cancelled';
 
-  // While the ticket shows "awaiting", re-read the user every 15 s (and when the
-  // tab comes back into view) so "Checked in" appears after an organiser scans it.
+  const refreshMs = ticketRefreshMs(data.startDate, eventNow);
   useEffect(() => {
     if (!token || !myPassId || myCheckedInAt !== null || isEventEnded) return;
     const refresh = () => {
@@ -994,13 +993,13 @@ const Eventid = () => {
         setUserRefreshNonce((n) => n + 1);
       }
     };
-    const timer = setInterval(refresh, 15000);
+    const timer = setInterval(refresh, refreshMs);
     document.addEventListener('visibilitychange', refresh);
     return () => {
       clearInterval(timer);
       document.removeEventListener('visibilitychange', refresh);
     };
-  }, [token, myPassId, myCheckedInAt, isEventEnded]);
+  }, [token, myPassId, myCheckedInAt, isEventEnded, refreshMs]);
 
   const normalizedUserCollege = useMemo(
     () => (currentUser?.collegeName || '').trim().toLowerCase(),
