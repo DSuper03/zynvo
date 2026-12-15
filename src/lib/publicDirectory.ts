@@ -19,7 +19,10 @@ async function json(path: string, revalidate = 3600): Promise<PublicDirectoryRes
   if (response.status === 404) return null;
   if (!response.ok)
     throw new Error('Public directory is temporarily unavailable');
-  return (await response.json()) as PublicDirectoryResponse;
+  const value: unknown = await response.json();
+  if (!value || typeof value !== 'object' || Array.isArray(value))
+    throw new Error('Invalid public directory response');
+  return value as PublicDirectoryResponse;
 }
 async function collect<T>(
   path: string,
@@ -28,32 +31,33 @@ async function collect<T>(
 ): Promise<T[]> {
   const pageUrl = (page: number) =>
     path + '?page=' + page + '&limit=100' + (key === 'response' ? '&view=directory' : '');
-  const first = await json(pageUrl(1));
-  const totalPages = first?.totalPages;
+  async function readPage(page: number) {
+    const result = await json(pageUrl(page));
+    const records = result?.[key];
+    if (!Array.isArray(records)) throw new Error('Incomplete public directory response');
+    return { records, totalPages: result?.totalPages };
+  }
+  const { records, totalPages } = await readPage(1);
   if (
-    !first ||
-    !Array.isArray(first[key]) ||
     typeof totalPages !== 'number' ||
     !Number.isInteger(totalPages) ||
     totalPages < 0 ||
     totalPages > 100
   )
     throw new Error('Invalid public directory response');
-  const pages: PublicDirectoryResponse[] = [first];
+  const pages = [records];
   // Bound concurrency so sitemap regeneration does not burst the backend.
   for (let page = 2; page <= totalPages; page += 3) {
     const batch = await Promise.all(
       Array.from(
         { length: Math.min(3, totalPages - page + 1) },
-        (_, offset) => json(pageUrl(page + offset))
+        (_, offset) => readPage(page + offset)
       )
     );
-    if (batch.some((value) => !value || !Array.isArray(value[key])))
-      throw new Error('Incomplete public directory response');
-    pages.push(...batch.filter((value): value is PublicDirectoryResponse => value !== null));
+    pages.push(...batch.map(result => result.records));
   }
   return pages
-    .flatMap((page) => page[key])
+    .flat()
     .map(normalize)
     .filter((value): value is T => value !== null);
 }
