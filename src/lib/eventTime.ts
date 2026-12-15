@@ -31,3 +31,9 @@ export function formatEventDate(value: string | undefined): string {
   const date = eventTime(value, 'start');
   return date === null ? '' : eventDateFormatter.format(date);
 }
+
+// Keep rapid scan feedback near the event and for unrecognized dates.
+export function ticketRefreshMs(startDate: string | undefined, now: number): number {
+  const start = eventTime(startDate, 'start');
+  return start !== null && start - now > 3_600_000 ? 60_000 : 15_000;
+}

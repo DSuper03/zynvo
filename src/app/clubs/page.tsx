@@ -1,5 +1,5 @@
 ﻿import type { Metadata } from 'next';
-import { getPublicDirectory } from '@/lib/publicDirectory';
+import { getPublicClubs } from '@/lib/publicDirectory';
 import PublicContentGate from '@/components/PublicContentGate';
 import { PublicDirectoryOverview } from '@/components/PublicDirectoryOverview';
 import ClubsPageClient from './ClubsPageClient';
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   alternates: { canonical: 'https://www.zynvosocial.com/clubs' },
 };
 export default async function ClubsPage() {
-  const { clubs } = await getPublicDirectory();
+  const clubs = await getPublicClubs();
   return (
     <PublicContentGate
       publicContent={<PublicDirectoryOverview kind="clubs" records={clubs} />}
