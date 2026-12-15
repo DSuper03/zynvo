@@ -17,7 +17,7 @@ export default function EventFeedback({ eventId }: { eventId: string }) {
     fetch(endpoint, { headers: { Authorization: 'Bearer ' + token }, signal: controller.signal })
       .then(async res => {
         if (!res.ok) return;
-        const data = await res.json();
+        const data = await res.json<{ eligible: boolean; rating: number | null }>();
         if (controller.signal.aborted) return;
         setEligible(data.eligible);
         setSaved(data.rating);
@@ -36,7 +36,7 @@ export default function EventFeedback({ eventId }: { eventId: string }) {
         headers: { Authorization: 'Bearer ' + localStorage.getItem('token'), 'Content-Type': 'application/json' },
         body: JSON.stringify({ rating }),
       });
-      const data = await res.json();
+      const data = await res.json<{ msg?: string; rating: number }>();
       if (!res.ok) throw new Error(data.msg || 'Could not save your rating.');
       setSaved(data.rating);
     } catch (error) {

@@ -87,7 +87,7 @@ export default function EventQueuePage() {
                         'Authorization': `Bearer ${token}`
                     }
                 });
-                const queueData = await queueRes.json();
+                const queueData = await queueRes.json<{ queue: QueueEntry[] }>();
 
                 setIsAdmin(queueRes.ok);
                 if (queueRes.ok && queueData.queue) {
@@ -121,7 +121,7 @@ export default function EventQueuePage() {
                 method: 'PUT', headers,
                 body: JSON.stringify(ids.length === 1 ? { userId: ids[0], accepted } : { userIds: ids, accepted }),
             });
-            const result = await res.json();
+            const result = await res.json<{ msg?: string; updatedUserIds?: string[]; capacityBlocked?: boolean }>();
             if (!res.ok) throw new Error(result.msg || 'Could not update registrations.');
             const updated = new Set<string>(result.updatedUserIds ?? ids);
             setQueue(items => items.filter(item => !updated.has(item.userId)));
@@ -130,7 +130,7 @@ export default function EventQueuePage() {
             setRefresh(n => n + 1);
             const latest = await fetch(endpoint, { headers });
             if (latest.ok) {
-                const data = await latest.json();
+                const data = await latest.json<{ queue: QueueEntry[] }>();
                 setQueue(data.queue);
                 setSelected(items => items.filter(id => data.queue.some((row: QueueEntry) => row.userId === id)));
             }

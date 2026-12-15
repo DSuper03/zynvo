@@ -70,7 +70,7 @@ const CreateClubModal: React.FC<CreateClubModalProps> = ({
         headers: { authorization: `Bearer ${token}` },
       });
       if (!res.ok) return [];
-      const data = await res.json();
+      const data = await res.json<{ users?: unknown[]; resp?: unknown[] }>();
       const users = data?.users ?? data?.resp;
       return Array.isArray(users) ? users : [];
     } catch {

@@ -331,7 +331,7 @@ export default function UserSearchPage() {
       });
 
       if (response.ok) {
-        const data = await response.json();
+        const data = await response.json<{ users?: unknown[] }>();
         const users = data.users || [];
         setSearchResults((prev) => (append ? [...prev, ...users] : users));
         setSearchPage(page);

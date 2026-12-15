@@ -27,7 +27,7 @@ async function deleteJudge(payload: DeleteJudgePayload) {
     throw new Error(message);
   }
 
-  return res.json();
+  return res.json<{ msg?: string }>();
 }
 
 export const useDeleteJudge = () => {

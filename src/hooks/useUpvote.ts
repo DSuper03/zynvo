@@ -58,7 +58,8 @@ export function useUpvote({
         }
       );
 
-      const data = await response.json().catch(() => ({}));
+      type VoteResponse = { msg?: string; upvoteCount?: number; isUpvoted?: boolean };
+      const data = await response.json<VoteResponse>().catch((): VoteResponse => ({}));
 
       if (!response.ok) {
         throw new Error(data.msg || 'Failed to toggle upvote');

@@ -63,7 +63,7 @@ export async function uploadImageToImageKit(
         console.log(`Upload response status for ${url}:`, uploadResponse.status);
 
         if (uploadResponse.ok) {
-          const result = await uploadResponse.json();
+          const result = await uploadResponse.json<{ url?: string; imageUrl?: string }>();
           console.log('Upload successful:', result);
           
           const imageUrl = result.url || result.imageUrl;
@@ -121,7 +121,7 @@ export async function uploadImageDirectly(file: File, folder: string = '/posts')
         console.log(`Upload response status for ${url}:`, uploadResponse.status);
 
         if (uploadResponse.ok) {
-          const result = await uploadResponse.json();
+          const result = await uploadResponse.json<{ url?: string; imageUrl?: string }>();
           console.log('Upload successful:', result);
           
           const imageUrl = result.url || result.imageUrl;

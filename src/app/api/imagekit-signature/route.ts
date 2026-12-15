@@ -5,9 +5,9 @@ import { createErrorId } from '@/lib/safe-error';
 export async function POST(request: NextRequest) {
   const errorId = createErrorId();
   try {
-    const { fileName } = await request.json();
+    const body = await request.json<unknown>();
 
-    if (!fileName) {
+    if (!body || typeof body !== 'object' || !('fileName' in body) || typeof body.fileName !== 'string' || !body.fileName.trim()) {
       return NextResponse.json({ error: 'fileName is required' }, { status: 400 });
     }
 
