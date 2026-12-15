@@ -1,9 +1,16 @@
 import axios from 'axios';
 import type { PostData } from '@/types/global-Interface';
 
+type PreviewSource = Pick<PostData,
+  'id' | 'title' | 'description' | 'image' | 'author' | 'clubName' | 'collegeName' | 'createdAt'
+> & {
+  _count?: { upvotes: number; comments: number };
+  upvotes?: PostData['upvotes'];
+};
+
 interface DiscoverPostsResponse {
   msg: string;
-  posts: PostData[];
+  posts: PreviewSource[];
 }
 
 export type DiscoverPostPreview = {
@@ -30,10 +37,10 @@ export const isUsableDiscoverImage = (image: string | null): image is string =>
     image.startsWith('https://') ||
     image.startsWith('/'));
 
-export async function fetchDiscoverPosts(page = 1) {
+export async function fetchDiscoverPosts(page = 1, limit = 30) {
   try {
     const response = await axios.get<DiscoverPostsResponse>(
-      `${backendBaseUrl}/api/v1/post/all?page=${page}`,
+      `${backendBaseUrl}/api/v1/post/all?page=${page}&view=preview&limit=${limit}`,
     );
 
     return response.data?.posts || [];
@@ -52,7 +59,7 @@ export async function fetchDiscoverImages(limit = 6, page = 1) {
     .slice(0, limit);
 }
 
-export function toDiscoverPostPreview(post: PostData): DiscoverPostPreview {
+export function toDiscoverPostPreview(post: PreviewSource): DiscoverPostPreview {
   return {
     id: post.id,
     title: post.title || 'Discover post',
@@ -63,13 +70,13 @@ export function toDiscoverPostPreview(post: PostData): DiscoverPostPreview {
     clubName: post.clubName || '',
     collegeName: post.collegeName || '',
     createdAt: String(post.createdAt || ''),
-    likes: post.upvotes?.length ?? 0,
-    comments: 0,
+    likes: post._count?.upvotes ?? post.upvotes?.length ?? 0,
+    comments: post._count?.comments ?? 0,
   };
 }
 
 export async function fetchDiscoverPostPreviews(limit = 6, page = 1) {
-  const posts = await fetchDiscoverPosts(page);
+  const posts = await fetchDiscoverPosts(page, limit);
 
   return posts
     .map(toDiscoverPostPreview)

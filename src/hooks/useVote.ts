@@ -132,7 +132,8 @@ export function useVote({
           }
         );
 
-        const data = await response.json().catch(() => ({}));
+        type VoteResponse = { msg?: string; upvoteCount?: number; downvoteCount?: number; userVote?: VoteType };
+        const data = await response.json<VoteResponse>().catch((): VoteResponse => ({}));
 
         if (!response.ok) {
           throw new Error(data.msg || `Failed to ${voteType}`);

@@ -31,7 +31,7 @@ async function updateJudge(payload: UpdateJudgePayload) {
     throw new Error(message);
   }
 
-  return res.json();
+  return res.json<{ msg?: string }>();
 }
 
 export const useUpdateJudge = () => {
