@@ -17,52 +17,63 @@ async function json(path: string, revalidate = 3600) {
   if (response.status === 404) return null;
   if (!response.ok)
     throw new Error('Public directory is temporarily unavailable');
-  return response.json();
+  const value: unknown = await response.json();
+  if (!value || typeof value !== 'object' || Array.isArray(value))
+    throw new Error('Invalid public directory response');
+  return value as Record<string, unknown>;
 }
 async function collect<T>(
   path: string,
   key: string,
   normalize: (value: unknown) => T | null
 ): Promise<T[]> {
-  const first = await json(path + '?page=1&limit=100');
+  const pageUrl = (page: number) =>
+    path + '?page=' + page + '&limit=100' + (key === 'response' ? '&view=directory' : '');
+  async function readPage(page: number) {
+    const result = await json(pageUrl(page));
+    const records = result?.[key];
+    if (!Array.isArray(records)) throw new Error('Incomplete public directory response');
+    return { records, totalPages: result?.totalPages };
+  }
+  const { records, totalPages } = await readPage(1);
   if (
-    !first ||
-    !Array.isArray(first[key]) ||
-    !Number.isInteger(first.totalPages) ||
-    first.totalPages < 0 ||
-    first.totalPages > 100
+    typeof totalPages !== 'number' ||
+    !Number.isInteger(totalPages) ||
+    totalPages < 0 ||
+    totalPages > 100
   )
     throw new Error('Invalid public directory response');
-  const pages = [first];
+  const pages = [records];
   // Bound concurrency so sitemap regeneration does not burst the backend.
-  for (let page = 2; page <= first.totalPages; page += 3) {
+  for (let page = 2; page <= totalPages; page += 3) {
     const batch = await Promise.all(
       Array.from(
-        { length: Math.min(3, first.totalPages - page + 1) },
-        (_, offset) => json(path + '?page=' + (page + offset) + '&limit=100')
+        { length: Math.min(3, totalPages - page + 1) },
+        (_, offset) => readPage(page + offset)
       )
     );
-    if (batch.some((value) => !value || !Array.isArray(value[key])))
-      throw new Error('Incomplete public directory response');
-    pages.push(...batch);
+    pages.push(...batch.map(result => result.records));
   }
   return pages
-    .flatMap((page) => page[key])
+    .flat()
     .map(normalize)
     .filter((value): value is T => value !== null);
 }
 // A failed refresh throws, allowing Next to retain the previous successful ISR data.
-export const getPublicDirectory = unstable_cache(
-  async () => {
-    const [events, clubs] = await Promise.all([
-      collect<PublicEvent>('/api/v1/events/all', 'response', publicEvent),
-      collect<PublicClub>('/api/v1/clubs/public', 'clubs', publicClub),
-    ]);
-    return { events, clubs };
-  },
-  ['public-directory-v1'],
+export const getPublicEvents = unstable_cache(
+  () => collect<PublicEvent>('/api/v1/events/all', 'response', publicEvent),
+  ['public-events-v2'],
   { revalidate: 3600 }
 );
+export const getPublicClubs = unstable_cache(
+  () => collect<PublicClub>('/api/v1/clubs/public', 'clubs', publicClub),
+  ['public-clubs-v2'],
+  { revalidate: 3600 }
+);
+export async function getPublicDirectory() {
+  const [events, clubs] = await Promise.all([getPublicEvents(), getPublicClubs()]);
+  return { events, clubs };
+}
 
 export const getEventAccess = cache(async (id: string) => {
   if (!/^[a-zA-Z0-9_-]{1,120}$/.test(id)) return { found: false, event: null };
@@ -73,7 +84,7 @@ export const getEventAccess = cache(async (id: string) => {
   };
 });
 export const getPublicClub = cache(async (id: string) => {
-  const { clubs } = await getPublicDirectory();
+  const clubs = await getPublicClubs();
   return clubs.find((club) => club.id === id) ?? null;
 });
 
