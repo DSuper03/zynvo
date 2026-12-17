@@ -151,6 +151,26 @@ export default function NotificationDropdown() {
   const buttonRef = useRef<HTMLButtonElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const notificationRequestInFlight = useRef(false);
+  const badgeVersion = useRef(0);
+  const loadBadge = useCallback(async () => {
+    if (notificationRequestInFlight.current) return;
+    const tok = readToken();
+    setToken(tok);
+    const version = ++badgeVersion.current;
+    if (!tok) {
+      setItems([]);
+      setUnreadCount(0);
+      return;
+    }
+    try {
+      const { data } = await axios.get<{ unreadCount: number }>('/api/v1/notifications?view=badge', {
+        headers: { authorization: `Bearer ${tok}` },
+      });
+      if (version === badgeVersion.current && readToken() === tok) setUnreadCount(data.unreadCount);
+    } catch {
+      // Keep the last count until the next refresh. Opening the inbox retries independently.
+    }
+  }, []);
 
   useEffect(() => {
     setMounted(true);
@@ -166,6 +186,7 @@ export default function NotificationDropdown() {
       setUnreadCount(0);
       return;
     }
+    badgeVersion.current++;
     notificationRequestInFlight.current = true;
     setLoading(true);
     try {
@@ -173,6 +194,7 @@ export default function NotificationDropdown() {
         '/api/v1/notifications?limit=30',
         { headers: { authorization: `Bearer ${tok}` } }
       );
+      if (readToken() !== tok) return;
       setItems(Array.isArray(res.data.notifications) ? res.data.notifications : []);
       setUnreadCount(res.data.unreadCount ?? 0);
       setLoadError(false);
@@ -184,11 +206,20 @@ export default function NotificationDropdown() {
     }
   }, []);
 
-  // Load on mount, refresh every three minutes while visible, and on return.
   useEffect(() => {
-    loadNotifications();
+    if (document.visibilityState === 'visible') void loadBadge();
+  }, [loadBadge]);
+
+  useEffect(() => {
+    if (isOpen) void loadNotifications();
+  }, [isOpen, loadNotifications]);
+
+  // Only fetch the full list when the dropdown is visible.
+  useEffect(() => {
     const tick = () => {
-      if (document.visibilityState === 'visible') loadNotifications();
+      if (document.visibilityState !== 'visible') return;
+      if (isOpen) void loadNotifications();
+      else void loadBadge();
     };
     const id = window.setInterval(tick, POLL_MS);
     document.addEventListener('visibilitychange', tick);
@@ -196,11 +227,7 @@ export default function NotificationDropdown() {
       window.clearInterval(id);
       document.removeEventListener('visibilitychange', tick);
     };
-  }, [loadNotifications]);
-
-  useEffect(() => {
-    if (isOpen) loadNotifications();
-  }, [isOpen, loadNotifications]);
+  }, [isOpen, loadNotifications, loadBadge]);
 
   const upcoming = React.useMemo(() => {
     const now = Date.now();
