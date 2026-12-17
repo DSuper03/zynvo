@@ -44,7 +44,7 @@ const ProfileHeaderCompact = () => {
         }
 
         const response = await axios.get<{ user: UserDetails }>(
-          `/api/v1/user/getUser`,
+          `/api/v1/user/getUser?view=clubs`,
           {
             headers: {
               authorization: `Bearer ${token}`,
@@ -54,7 +54,6 @@ const ProfileHeaderCompact = () => {
 
         if (response.data?.user) {
           const user = response.data.user;
-          console.log('ProfileHeaderCompact - User data received:', user);
           setUserData({
             name: user.name || null,
             profileAvatar: user.profileAvatar || null,
