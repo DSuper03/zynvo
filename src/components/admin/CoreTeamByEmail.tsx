@@ -6,15 +6,18 @@ import { toast } from 'sonner';
 import { UserPlus, X, Loader2 } from 'lucide-react';
 import MemberSelect from '@/components/MemberSelect';
 
-type AddStatus = 'added' | 'already_member' | 'not_found' | 'team_full' | 'invalid';
+type AddStatus = 'added' | 'already_member' | 'invited' | 'already_invited' | 'not_found' | 'team_full' | 'invalid';
 
 type AddResult = { email: string; status: AddStatus };
+type PendingInvite = { id: string; email: string; expiresAt: string };
 
 const MAX_EMAILS = 20;
 
 const STATUS_STYLE: Record<AddStatus, { label: string; className: string }> = {
   added: { label: 'Added', className: 'bg-green-500/15 text-green-300 border-green-500/40' },
   already_member: { label: 'Already on core team', className: 'bg-zinc-500/15 text-zinc-300 border-zinc-500/40' },
+  invited: { label: 'Invitation sent', className: 'bg-green-500/15 text-green-300 border-green-500/40' },
+  already_invited: { label: 'Invitation already pending', className: 'bg-zinc-500/15 text-zinc-300 border-zinc-500/40' },
   not_found: { label: 'Not on Zynvo yet', className: 'bg-orange-500/15 text-orange-300 border-orange-500/40' },
   team_full: { label: 'Core team full', className: 'bg-orange-500/15 text-orange-300 border-orange-500/40' },
   invalid: { label: 'Invalid email', className: 'bg-red-500/15 text-red-300 border-red-500/40' },
@@ -38,9 +41,8 @@ interface Props {
 }
 
 /**
- * Adds people to the core team directly — by search (name or email) or by
- * pasting emails. Anyone with a Zynvo account is added instantly; there are no
- * invites. Renders nothing unless the caller is the club head (the server
+ * Adds existing users and emails invitations to people without an account.
+ * Renders nothing unless the caller is the club head (the server
  * answers 403 otherwise; the same check guards the add endpoint).
  */
 export default function CoreTeamByEmail({ clubId, token, onChanged }: Props) {
@@ -51,6 +53,7 @@ export default function CoreTeamByEmail({ clubId, token, onChanged }: Props) {
   const [picked, setPicked] = useState<{ email: string; name?: string }[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [results, setResults] = useState<AddResult[] | null>(null);
+  const [invites, setInvites] = useState<PendingInvite[]>([]);
   // The parent passes a new function each render; a ref keeps checkHead stable.
   const onChangedRef = useRef(onChanged);
   onChangedRef.current = onChanged;
@@ -60,10 +63,11 @@ export default function CoreTeamByEmail({ clubId, token, onChanged }: Props) {
   const checkHead = useCallback(async () => {
     if (!clubId || !token) return;
     try {
-      const res = await axios.get<{ added?: number }>(`/api/v1/clubs/${clubId}/core-invites`, {
+      const res = await axios.get<{ added?: number; invites?: PendingInvite[] }>(`/api/v1/clubs/${clubId}/core-invites`, {
         headers: { authorization: `Bearer ${token}` },
       });
       setIsHead(true);
+      setInvites(res.data?.invites ?? []);
       if ((res.data?.added ?? 0) > 0) onChangedRef.current?.();
     } catch {
       // 403 = not the head. Stay hidden.
@@ -109,9 +113,14 @@ export default function CoreTeamByEmail({ clubId, token, onChanged }: Props) {
       setInput('');
       setPicked([]);
       const added = list.filter((r) => r.status === 'added').length;
+      const invited = list.filter((r) => r.status === 'invited').length;
       if (added > 0) {
         toast.success(`${added} ${added === 1 ? 'person' : 'people'} added to the core team`);
+      }
+      if (invited > 0) toast.success(`${invited} ${invited === 1 ? 'invitation' : 'invitations'} sent`);
+      if (added > 0 || invited > 0) {
         onChanged?.();
+        await checkHead();
       }
     } catch (err: any) {
       const status = err?.response?.status;
@@ -119,6 +128,19 @@ export default function CoreTeamByEmail({ clubId, token, onChanged }: Props) {
       else toast.error(err?.response?.data?.msg ?? 'Could not add core members');
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const revokeInvite = async (invite: PendingInvite) => {
+    try {
+      await axios.delete(`/api/v1/clubs/${clubId}/core-invites/${invite.id}`, {
+        headers: { authorization: `Bearer ${token}` },
+      });
+      setInvites((current) => current.filter((item) => item.id !== invite.id));
+      toast.success(`Invitation to ${invite.email} cancelled`);
+      onChanged?.();
+    } catch (err: any) {
+      toast.error(err?.response?.data?.msg ?? 'Could not cancel invitation');
     }
   };
 
@@ -152,8 +174,8 @@ export default function CoreTeamByEmail({ clubId, token, onChanged }: Props) {
           </div>
           <p className="text-xs text-yellow-400/70">
             Anyone with a Zynvo account is added to the core team right away and gets a
-            notification. People who aren&apos;t on Zynvo yet need to sign up first. The core
-            team has 3 seats.
+            notification. Other email addresses receive an invitation to sign up and verify
+            that address. Invitations reserve one of the 3 core-team seats for 30 days.
           </p>
           <div className="space-y-2">
             <label className="block text-xs font-medium text-yellow-300">Search people on Zynvo</label>
@@ -232,6 +254,31 @@ export default function CoreTeamByEmail({ clubId, token, onChanged }: Props) {
                 );
               })}
             </ul>
+          )}
+
+          {invites.length > 0 && (
+            <div className="space-y-2 pt-3 border-t border-yellow-400/20">
+              <h4 className="text-xs font-semibold uppercase tracking-wide text-yellow-300">Pending invitations</h4>
+              <ul className="space-y-2">
+                {invites.map((invite) => (
+                  <li key={invite.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                    <span className="text-yellow-100 break-all">
+                      {invite.email}
+                      <span className="block text-xs text-yellow-400/60">
+                        Expires {new Date(invite.expiresAt).toLocaleDateString()}
+                      </span>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => revokeInvite(invite)}
+                      className="inline-flex items-center gap-1 rounded border border-red-500/40 px-2 py-1 text-xs text-red-300 hover:bg-red-500/10"
+                    >
+                      <X className="h-3 w-3" /> Cancel
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
         </div>
       )}
