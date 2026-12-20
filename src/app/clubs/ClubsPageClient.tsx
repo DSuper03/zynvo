@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-import { fetchProfileSummary } from '@/lib/profileSummary';
 'use client';
+import { fetchProfileSummary } from '@/lib/profileSummary';
 import CampusPageHeader from '@/components/CampusPageHeader';
 
 import { discoveryStoreUrl } from '@/lib/playstore';
