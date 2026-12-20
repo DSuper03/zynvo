@@ -81,11 +81,11 @@ const CreatePostModal: React.FC<CreatePostModalProps> = ({
   // Fetch user's club memberships
   useEffect(() => {
     const fetchUserClubs = async () => {
-      if (!token) return;
+      if (!token || !isOpen) return;
 
       try {
         setLoadingUserClubs(true);
-        const response = await axios.get('/api/v1/user/getUser', {
+        const response = await axios.get('/api/v1/user/getUser?view=clubs', {
           headers: { authorization: `Bearer ${token}` },
         });
 
@@ -106,7 +106,7 @@ const CreatePostModal: React.FC<CreatePostModalProps> = ({
     };
 
     fetchUserClubs();
-  }, [token]);
+  }, [token, isOpen]);
 
 
 

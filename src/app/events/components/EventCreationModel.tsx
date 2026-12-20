@@ -263,7 +263,7 @@ const CreateEventModal: React.FC<CreateEventModalProps> = ({
               };
             }>;
           };
-        }>(`/api/v1/user/getUser`, {
+        }>(`/api/v1/user/getUser?view=clubs`, {
           headers: { authorization: `Bearer ${token}` },
         });
         const collegeName = res.data?.user?.collegeName || '';

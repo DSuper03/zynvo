@@ -227,7 +227,7 @@ function SSOCallbackContent() {
           // Otherwise, fetch profile to double-check college status
           let profile: unknown = null;
           try {
-            const userRes = await axios.get(`${base}/api/v1/user/getUser`, {
+            const userRes = await axios.get(`${base}/api/v1/user/getProfileSummary`, {
               headers: { authorization: `Bearer ${token}` },
             });
             profile = userRes.data?.user ?? null;
@@ -289,7 +289,7 @@ function SSOCallbackContent() {
           // Fetch profile to determine if they need to complete it
           let profile: unknown = null;
           try {
-            const userRes = await axios.get(`${base}/api/v1/user/getUser`, {
+            const userRes = await axios.get(`${base}/api/v1/user/getProfileSummary`, {
               headers: { authorization: `Bearer ${token}` },
             });
             profile = userRes.data?.user ?? null;
