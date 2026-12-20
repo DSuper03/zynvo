@@ -7,6 +7,8 @@ import CampusPreviewPlayLink from '@/components/CampusPreviewPlayLink';
 import React, { useState, useEffect, useRef } from 'react';
 import Image from 'next/legacy/image';
 import ClubLogo, { clubLogoSrc } from '@/components/ClubLogo';
+import ClubTeam, { type ClubLinkCard, type PublicClubHead } from '@/components/clubs/ClubTeam';
+import { checkClubRole } from '@/hooks/useClubRole';
 import Breadcrumbs from '@/components/seo/Breadcrumbs';
 import { asWebp } from '@/lib/images';
 import Link from 'next/link';
@@ -81,6 +83,9 @@ interface ClubApiResponse {
     profilePicUrl: string;
     wings: string;
     announcements?: ClubAnnouncement[];
+    heads?: PublicClubHead[];
+    parentClub?: ClubLinkCard | null;
+    subClubs?: ClubLinkCard[];
     members: {
       id: string;
       name: string;
@@ -153,6 +158,9 @@ export default function ClubPage() {
   const [currentUser, setCurrentUser] = useState<{ email?: string; id?: string; clubName?: string } | null>(null);
   const [userJoinedClubIds, setUserJoinedClubIds] = useState<string[]>([]);
   const [isAdmin, setIsAdmin] = useState<boolean>(false);
+  const [team, setTeam] = useState<{ heads: PublicClubHead[]; parentClub: ClubLinkCard | null; subClubs: ClubLinkCard[] }>({
+    heads: [], parentClub: null, subClubs: [],
+  });
   const [socialLinks, setSocialLinks] = useState<{
     instagram?: string;
     linkedin?: string;
@@ -219,6 +227,14 @@ export default function ClubPage() {
       setAuthChecked(true);
     }
   }, [router, signinInviteHref]);
+  // Heads and core members of *this* club see Admin Controls (works for people who run several clubs).
+  useEffect(() => {
+    if (!token || !id) return;
+    let cancelled = false;
+    checkClubRole(token, String(id)).then((role) => { if (!cancelled) setIsAdmin(role.authorized); });
+    return () => { cancelled = true; };
+  }, [token, id]);
+
   useEffect(() => {
     async function call() {
       // No token: the sign-in modal (opened above) already explains this.
@@ -251,6 +267,11 @@ export default function ClubPage() {
           club_id: clubData.id,
           club_type: clubData.type || null,
           member_count: clubData.members?.length ?? 0,
+        });
+        setTeam({
+          heads: clubData.heads ?? [],
+          parentClub: clubData.parentClub ?? null,
+          subClubs: clubData.subClubs ?? [],
         });
         setRecruitmentNotice(clubData.announcements?.find(({ Title }) =>
           /\b(auditions?|recruitment|tryouts?|applications?)\b/i.test(Title)
@@ -790,6 +811,8 @@ useEffect(() => {
                 </button>
               )}
             </div>
+
+            <ClubTeam heads={team.heads} parentClub={team.parentClub} subClubs={team.subClubs} />
           </div>
 
           {/* Right: Actions */}

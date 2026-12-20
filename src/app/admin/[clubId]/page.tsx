@@ -15,6 +15,8 @@ import CoreTeamByEmail from "@/components/admin/CoreTeamByEmail";
 import ClubLogoEditor from "@/components/admin/ClubLogoEditor";
 import DeleteClubSection from "@/components/admin/DeleteClubSection";
 import ClubNameEditor from "@/components/admin/ClubNameEditor";
+import ClubHeadsManager from "@/components/admin/ClubHeadsManager";
+import ParentClubManager from "@/components/admin/ParentClubManager";
 
 export default function ClubAdminPage() {
   const params = useParams();
@@ -182,8 +184,9 @@ export default function ClubAdminPage() {
         { headers: { authorization: `Bearer ${token}` } }
       );
       toast(res.data.msg);
-    } catch {
-      toast.error('Error transferring ownership');
+      await fetchClubData(true);
+    } catch (err: any) {
+      toast.error(err?.response?.data?.msg ?? 'Error transferring ownership');
     }
   };
 
@@ -305,6 +308,20 @@ export default function ClubAdminPage() {
               </div>
             )}
 
+            <ClubHeadsManager
+              clubId={String(clubId)}
+              token={token}
+              members={clubData.members ?? []}
+              onSearch={searchPeople}
+            />
+
+            <ParentClubManager
+              clubId={String(clubId)}
+              clubName={clubData.name}
+              collegeName={clubData.collegeName ?? ''}
+              token={token}
+            />
+
             <section className="bg-[#111113] border border-zinc-800 rounded-2xl p-5 sm:p-6">
               <h2 className="text-xl font-semibold mb-4 text-yellow-300">Core Members</h2>
               {[1, 2, 3].map((num) => {
@@ -398,7 +415,8 @@ export default function ClubAdminPage() {
             </section>
 
             <section className="bg-[#111113] border border-zinc-800 rounded-2xl p-5 sm:p-6">
-              <h2 className="text-xl font-semibold mb-3 text-yellow-300">Transfer Ownership</h2>
+              <h2 className="text-xl font-semibold mb-1 text-yellow-300">Transfer Ownership</h2>
+              <p className="text-sm text-zinc-400 mb-3">Only the founder can do this. The founder&apos;s head seat and title move to the new owner.</p>
               <input
                 type="text"
                 placeholder="New Owner Email"
