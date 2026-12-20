@@ -1,5 +1,7 @@
 "use client";
 
+import { fetchProfileSummary } from '@/lib/profileSummary';
+
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -26,9 +28,7 @@ const CmapPage: React.FC = () => {
 
     const fetchUser = async () => {
       try {
-        const res = await axios.get(`/api/v1/user/getUser`, {
-          headers: { authorization: `Bearer ${token}` },
-        });
+        const res = await fetchProfileSummary(token);
 
         const userData = (res as any).data?.user as any;
         const userCollege =

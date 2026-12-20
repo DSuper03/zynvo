@@ -9,6 +9,7 @@ import React, {
 } from 'react';
 import { usePathname } from 'next/navigation';
 import axios from 'axios';
+import { fetchProfileSummary } from '@/lib/profileSummary';
 import { toast } from 'sonner';
 import { resetAnalytics } from '@/lib/analytics';
 
@@ -67,21 +68,10 @@ export const WarmupProvider: React.FC<WarmupProviderProps> = ({ children }) => {
 
     const fetchUserData = async () => {
       try {
-        const response = await axios.get<{
-          msg: string;
-          data: UserData;
-        }>(
-          `/api/v1/user/getSidebarUser`,
-          {
-            signal: controller.signal,
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
+        const response = await fetchProfileSummary(token);
 
         if (!controller.signal.aborted) {
-          setProfile({ token, userData: response.data.data });
+          setProfile({ token, userData: response.data.user });
         }
       } catch (error) {
         if (controller.signal.aborted) return;

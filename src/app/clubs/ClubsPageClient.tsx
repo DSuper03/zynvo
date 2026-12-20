@@ -1,5 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+
 'use client';
+import { fetchProfileSummary } from '@/lib/profileSummary';
 import CampusPageHeader from '@/components/CampusPageHeader';
 
 import { discoveryStoreUrl } from '@/lib/playstore';
@@ -46,6 +48,8 @@ const getTypeClasses = (_rawType: string) =>
   'border border-app-border bg-app-raised text-zinc-300';
 
 const getFounderOrFirstMember = (club: any): { label: string; value: string } | null => {
+  // The server names the founder directly; club lists no longer include emails.
+  if (club?.founderName) return { label: 'Founder', value: String(club.founderName) };
   // First, check if we can find the founder in the members array
   if (club?.founderEmail && Array.isArray(club?.members) && club.members.length > 0) {
     const founder = club.members.find(
@@ -55,11 +59,6 @@ const getFounderOrFirstMember = (club: any): { label: string; value: string } | 
       const founderName = founder.name || founder.fullName || founder.username || founder.email;
       return { label: 'Founder', value: String(founderName) };
     }
-  }
-
-  // If no founder found in members, check for founder email
-  if (club?.founderEmail) {
-    return { label: 'Founder', value: String(club.founderEmail) };
   }
 
   // Fall back to first member
@@ -237,14 +236,7 @@ const ClubsPage = () => {
 
       try {
         // Get current user data
-        const userResponse = await axios.get(
-          `/api/v1/user/getUser`,
-          {
-            headers: {
-              authorization: `Bearer ${token}`,
-            },
-          }
-        );
+        const userResponse = await fetchProfileSummary(token);
 
         if (userResponse.data && (userResponse.data as any).user) {
           setCurrentUser((userResponse.data as any).user);
