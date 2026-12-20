@@ -67,6 +67,8 @@ const getTypeClasses = (rawType: string) => {
 };
 
 const getFounderOrFirstMember = (club: any): { label: string; value: string } | null => {
+  // The server names the founder directly; club lists no longer include emails.
+  if (club?.founderName) return { label: 'Founder', value: String(club.founderName) };
   // First, check if we can find the founder in the members array
   if (club?.founderEmail && Array.isArray(club?.members) && club.members.length > 0) {
     const founder = club.members.find(
@@ -76,11 +78,6 @@ const getFounderOrFirstMember = (club: any): { label: string; value: string } | 
       const founderName = founder.name || founder.fullName || founder.username || founder.email;
       return { label: 'Founder', value: String(founderName) };
     }
-  }
-
-  // If no founder found in members, check for founder email
-  if (club?.founderEmail) {
-    return { label: 'Founder', value: String(club.founderEmail) };
   }
 
   // Fall back to first member

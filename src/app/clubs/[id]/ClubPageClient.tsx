@@ -641,8 +641,11 @@ useEffect(() => {
 
   // Helper function to get the founder member
   const getFounder = (): any => {
+    // The server marks the founder (role: 'founder'); emails are only sent to the club's own team.
     return club.members?.find(
-      (member: any) => member.email && club.founderEmail && member.email.toLowerCase() === club.founderEmail.toLowerCase()
+      (member: any) =>
+        member.role === 'founder' ||
+        (member.email && club.founderEmail && member.email.toLowerCase() === club.founderEmail.toLowerCase())
     );
   };
 
