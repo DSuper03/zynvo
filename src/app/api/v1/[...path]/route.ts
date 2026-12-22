@@ -81,7 +81,7 @@ function edgeCacheSeconds(request: NextRequest, path: string): number | null {
   if (request.method !== 'GET') return null;
   // Signed-in requests stay uncached: keeps personal data out of shared caches
   // even if a route later starts tailoring its answer.
-  if (request.headers.get('authorization')) return null;
+  if (request.headers.get('authorization') || /\/livestream\/?$/.test(path)) return null;
   return EDGE_CACHE_SECONDS.find(([prefix]) => path.startsWith(prefix))?.[1] ?? null;
 }
 

@@ -2,6 +2,7 @@
 
 import { fetchProfileSummary } from '@/lib/profileSummary';
 
+import { useStreamForm } from './Livestream';
 import React, { useEffect, useState, useCallback } from 'react';
 import {
   X,
@@ -284,6 +285,7 @@ const EventEditModal: React.FC<EventEditModalProps> = ({
   const [step, setStep] = useState(1);
   // Organiser accepted that changing questions clears existing answers
   const [ackQuestionReset, setAckQuestionReset] = useState(false);
+  const stream = useStreamForm(isOpen, eventId, token);
   const [formData, setFormData] = useState<EventFormData>(EMPTY_EVENT_FORM);
   const router = useRouter();
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -647,6 +649,11 @@ const EventEditModal: React.FC<EventEditModalProps> = ({
 
   // Submit the form
   const handleSubmit = async () => {
+    if (stream.error) {
+      setStep(2);
+      toast.error(stream.error);
+      return;
+    }
     if (!token) {
       toast('please login or signup');
       return;
@@ -752,6 +759,7 @@ const EventEditModal: React.FC<EventEditModalProps> = ({
       link1: mergedForm.eventWebsite,
       link2: mergedForm.form,
       link3: mergedForm.whatsappLink,
+      ...stream.payload,
     };
     if (imageLink) {
       // The update API only accepts posterUrl / eventHeaderImage; "image" was dropped.
@@ -1294,6 +1302,7 @@ const EventEditModal: React.FC<EventEditModalProps> = ({
                     </p>
                   </div>
 
+                  {stream.fields}
                   <div>
                     <label
                       htmlFor="whatsappLink"

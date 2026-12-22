@@ -1,5 +1,6 @@
 'use client';
 
+import { useStreamForm } from './Livestream';
 import { setClubGroup, track } from '@/lib/analytics';
 import { eventTime, indiaCalendarDate } from '@/lib/eventTime';
 import { formatPublishAt, creationPublishSchedule, publishInputValue } from '@/lib/scheduledPublish';
@@ -71,6 +72,7 @@ const CreateEventModal: React.FC<CreateEventModalProps> = ({
   const [publishAtInput, setPublishAtInput] = useState('');
 
   // Added acceptanceBased to the initial state
+  const stream = useStreamForm(isOpen);
   const [formData, setFormData] = useState<
     EventFormData & { acceptanceBased?: boolean }
   >({
@@ -589,6 +591,11 @@ const CreateEventModal: React.FC<CreateEventModalProps> = ({
   };
 
   const handleSubmit = async () => {
+    if (stream.error) {
+      setStep(2);
+      toast.error(stream.error);
+      return;
+    }
     if (isSubmitting) return;
     if (!token) {
       toast('please login or signup');
@@ -699,6 +706,7 @@ const CreateEventModal: React.FC<CreateEventModalProps> = ({
         link1: formData.eventWebsite,
         link2: formData.form,
         link3: formData.whatsappLink,
+        ...stream.payload,
       };
 
       if (
@@ -1431,6 +1439,7 @@ const CreateEventModal: React.FC<CreateEventModalProps> = ({
                     </p>
                   </div>
 
+                  {stream.fields}
                   <div>
                     <label
                       htmlFor="whatsappLink"
