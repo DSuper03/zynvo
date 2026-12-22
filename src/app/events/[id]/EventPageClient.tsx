@@ -1,4 +1,5 @@
 'use client';
+import { StreamCard } from '../components/Livestream';
 import ProfileAppPrompt from '@/components/ProfileAppPrompt';
 import { fetchRegistrationProfile } from '@/lib/registrationProfile';
 import { getEventRegistrationState, eventRegistrationLabel } from '@/lib/eventRegistration';
@@ -1544,6 +1545,8 @@ const Eventid = () => {
                   </p>
                 </div>
               )}
+
+              {!cancelled && <StreamCard id={id} access={[signedin, registrationStatus, myRegistration.approvalStatus, myRegistration.paymentStatus, isUserAttendingEvent()].join('-')} />}
 
               {/* Ticket — only for registered students who have a pass */}
               {signedin && isUserAttendingEvent() && myPassId && (
