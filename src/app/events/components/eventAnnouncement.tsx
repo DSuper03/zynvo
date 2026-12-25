@@ -38,6 +38,21 @@ const timeAgo = (dateStr?: string) => {
 
 const blankForm = { title: '', description: '', isImportant: false };
 
+// The API stores Title/Description; the UI works with title/description.
+const fromApi = (raw: any): Announcement => ({
+  id: String(raw?.id ?? ''),
+  title: raw?.title ?? raw?.Title ?? '',
+  description: raw?.description ?? raw?.Description ?? '',
+  isImportant: Boolean(raw?.isImportant),
+  createdAt: raw?.createdAt,
+  updatedAt: raw?.updatedAt ?? undefined,
+});
+
+const toApi = (form: typeof blankForm) => ({
+  Title: form.title.trim(),
+  Description: form.description.trim(),
+});
+
 const EventAnnouncement = ({ eventId, isFounder }: EventAnnouncementsProps) => {
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
   const [loading, setLoading] = useState(true);
@@ -61,11 +76,11 @@ const EventAnnouncement = ({ eventId, isFounder }: EventAnnouncementsProps) => {
         const res = await axios.get(`${API}/api/v1/events/getAnn/${eventId}`, {
           headers: { authorization: `Bearer ${getToken()}` },
         });
-        const list: Announcement[] =
+        const raw =
           res.data?.data ??
           res.data?.announcements ??
           (Array.isArray(res.data) ? res.data : []);
-        setAnnouncements(list);
+        setAnnouncements(Array.isArray(raw) ? raw.map(fromApi) : []);
       } catch (err: any) {
         if (err.response?.status !== 404) {
           toast.error('Failed to load announcements');
@@ -87,11 +102,13 @@ const EventAnnouncement = ({ eventId, isFounder }: EventAnnouncementsProps) => {
     try {
       const res = await axios.post(
         `${API}/api/v1/events/announcement/${eventId}`,
-        newForm,
+        toApi(newForm),
         { headers: { authorization: `Bearer ${getToken()}` } }
       );
-      const created: Announcement =
-        res.data?.data ?? res.data?.announcement ?? { ...newForm, id: Date.now().toString(), createdAt: new Date().toISOString() };
+      const saved = res.data?.data ?? res.data?.announcement;
+      const created: Announcement = saved
+        ? fromApi(saved)
+        : { ...newForm, id: Date.now().toString(), createdAt: new Date().toISOString() };
       setAnnouncements((prev) => [created, ...prev]);
       setNewForm(blankForm);
       setIsAdding(false);
@@ -121,11 +138,11 @@ const EventAnnouncement = ({ eventId, isFounder }: EventAnnouncementsProps) => {
     try {
       const res = await axios.put(
         `${API}/api/v1/events/announcement/${eventId}?id=${editingId}`,
-        editForm,
+        toApi(editForm),
         { headers: { authorization: `Bearer ${getToken()}` } }
       );
-      const updated: Announcement =
-        res.data?.data ?? res.data?.announcement ?? { ...editForm, id: editingId! };
+      const saved = res.data?.data ?? res.data?.announcement;
+      const updated: Announcement = saved ? fromApi(saved) : { ...editForm, id: editingId! };
       setAnnouncements((prev) =>
         prev.map((a) => (a.id === editingId ? { ...a, ...updated } : a))
       );

@@ -1910,7 +1910,7 @@ const EventEditModal: React.FC<EventEditModalProps> = ({
                   try {
                     await axios.post(
                       `/api/v1/events/announcement/${eventId}`,
-                      { Title: "Deadline Extended!", content: announcementMsg },
+                      { Title: "Deadline Extended!", Description: announcementMsg },
                       { headers: { authorization: `Bearer ${token}` } }
                     );
                     toast('Announcement posted!');
