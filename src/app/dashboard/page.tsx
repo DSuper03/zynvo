@@ -31,6 +31,7 @@ import {
   HoverCardTrigger,
 } from '@/components/ui/hover-card';
 import CollegeSearchSelect from '@/components/colleges/collegeSelect';
+import CollegeIdCheck from '@/components/colleges/CollegeIdCheck';
 import { FaSchool } from 'react-icons/fa';
 import { HoverBorderGradient } from '@/components/ui/hover-border-gradient';
 import EventTicketPanel from '@/components/EventTicketPanel';
@@ -612,6 +613,8 @@ export default function ZynvoDashboard() {
   });
   const [isAvatarUpdating, setIsAvatarUpdating] = useState(false);
   const [isCollegeUpdating, setIsCollegeUpdating] = useState(false);
+  // College waiting for an ID card, when the backend asks for one.
+  const [idCheckCollege, setIdCheckCollege] = useState('');
 
   // NEW: compact UI controls
   const [activePane, setActivePane] = useState<'posts' | 'events'>('posts');
@@ -926,6 +929,12 @@ export default function ZynvoDashboard() {
     }
   };
 
+  const applyCollegeName = (collegeName: string) => {
+    setUserData((prev) => (prev ? { ...prev, collegeName } : prev));
+    setProfileForm((prev) => ({ ...prev, collegeName }));
+    setProfileQuickForm((prev) => ({ ...prev, collegeName }));
+  };
+
   const handleCollegeNameUpdate = async (e: React.FormEvent) => {
     e.preventDefault();
     const collegeName = profileQuickForm.collegeName.trim();
@@ -954,14 +963,16 @@ export default function ZynvoDashboard() {
       );
 
       if (response.status === 200) {
-        setUserData((prev) =>
-          prev ? { ...prev, collegeName } : prev
-        );
-        setProfileForm((prev) => ({ ...prev, collegeName }));
-        setProfileQuickForm((prev) => ({ ...prev, collegeName }));
+        applyCollegeName(collegeName);
+        setIdCheckCollege('');
         toast.success(response.data.msg || response.data.message || 'College name updated');
       }
     } catch (error: any) {
+      // 403: changing an existing college needs a student ID card.
+      if (error?.response?.status === 403) {
+        setIdCheckCollege(collegeName);
+        return;
+      }
       toast.error(getSafeErrorMessage(error, 'Unable to update college name'));
     } finally {
       setIsCollegeUpdating(false);
@@ -1326,6 +1337,19 @@ export default function ZynvoDashboard() {
                       </Button>
                     </div>
                   </form>
+
+                  {idCheckCollege && token && (
+                    <CollegeIdCheck
+                      key={idCheckCollege}
+                      collegeName={idCheckCollege}
+                      token={token}
+                      onVerified={(name) => {
+                        applyCollegeName(name);
+                        setIdCheckCollege('');
+                      }}
+                      onCancel={() => setIdCheckCollege('')}
+                    />
+                  )}
                 </div>
 
                 {/* Complete Profile Button - Contextually placed */}
