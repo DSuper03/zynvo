@@ -1,4 +1,5 @@
 'use client';
+import { TemplateSummary, type Details } from '../components/EventTemplates';
 import { StreamCard } from '../components/Livestream';
 import ProfileAppPrompt from '@/components/ProfileAppPrompt';
 import { fetchRegistrationProfile } from '@/lib/registrationProfile';
@@ -129,7 +130,7 @@ const Eventid = () => {
   const [registrationStatus, setRegistrationStatus] = useState<string>('');
 
   const [data, setData] = useState<
-    respnseUseState & { attendeesCount?: number }
+    respnseUseState & { attendeesCount?: number; templateDetails?: Details }
   >({
     EventName: '',
     description: '',
@@ -591,6 +592,7 @@ const Eventid = () => {
             description: eventResponse.description || '',
             EventMode: eventResponse.EventMode || '',
             EventType: eventResponse.EventType || '',
+            templateDetails: eventResponse.templateDetails,
             startDate: eventResponse.startDate || '',
             endDate: eventResponse.endDate || '',
             prizes: eventResponse.prizes || '',
@@ -1757,6 +1759,7 @@ const Eventid = () => {
               <h2 className="text-xl font-bold text-yellow-400 mb-4">
                 About This Event
               </h2>
+              <TemplateSummary details={data.templateDetails}/>
               <RichDescription
                 text={data.description}
                 className="mb-6 text-zinc-300"
