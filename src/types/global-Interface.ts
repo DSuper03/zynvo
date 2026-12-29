@@ -7,6 +7,7 @@ export type EventMode = 'online' | 'offline' | 'hybrid';
 export type Eventtype =
   | 'hackathon'
   | 'workshop'
+  | 'seminar'
   | 'induction'
   | 'conference'
   | 'competition'

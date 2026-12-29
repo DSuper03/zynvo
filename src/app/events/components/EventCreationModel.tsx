@@ -1,5 +1,6 @@
 'use client';
 
+import { templates, TemplatePicker, TemplateFields, TemplateSummary, type Details } from './EventTemplates';
 import { useStreamForm } from './Livestream';
 import { setClubGroup, track } from '@/lib/analytics';
 import { eventTime, indiaCalendarDate } from '@/lib/eventTime';
@@ -66,7 +67,7 @@ const CreateEventModal: React.FC<CreateEventModalProps> = ({
   const [img, setImg] = useState<File | null>(null);
   const [qrCodeImg, setQrCodeImg] = useState<File | null>(null);
   const [qrCodePreviewUrl, setQrCodePreviewUrl] = useState('');
-  const [step, setStep] = useState(1);
+  const [step, setStep] = useState(0);
   const [publishLater, setPublishLater] = useState(false);
   const [saveAsDraft, setSaveAsDraft] = useState(false);
   const [publishAtInput, setPublishAtInput] = useState('');
@@ -108,6 +109,8 @@ const CreateEventModal: React.FC<CreateEventModalProps> = ({
   });
 
   const router = useRouter();
+  const [details, setDetails] = useState<Details>({});
+  const template = formData.eventType ? templates[formData.eventType] : undefined;
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [previewUrl, setPreviewUrl] = useState('');
@@ -422,6 +425,13 @@ const CreateEventModal: React.FC<CreateEventModalProps> = ({
     if (!formData) return false;
 
     switch (step) {
+      case 0:
+        if (!template) newErrors.eventType = 'Choose an event type';
+        break;
+      case 2:
+        if (!Number.isInteger(Number(formData.maxTeamSize)) || Number(formData.maxTeamSize)<1)
+          newErrors.maxTeamSize = 'Use a positive whole number';
+        break;
       case 1:
         if (!formData.eventMode) newErrors.eventMode = 'Event mode is required';
         if (!formData.eventName?.trim())
@@ -433,7 +443,7 @@ const CreateEventModal: React.FC<CreateEventModalProps> = ({
         if (!formData.eventType) newErrors.eventType = 'Event type is required';
         break;
 
-      case 2:
+      case 3:
         if (!formData.maxTeamSize)
           newErrors.maxTeamSize = 'Maximum team size is required';
         if (
@@ -481,7 +491,7 @@ const CreateEventModal: React.FC<CreateEventModalProps> = ({
         }
         break;
 
-      case 3:
+      case 4:
         if (!formData.eventStartDate)
           newErrors.eventStartDate = 'Event start date is required';
         if (!formData.eventEndDate)
@@ -523,7 +533,7 @@ const CreateEventModal: React.FC<CreateEventModalProps> = ({
           newErrors.contactPhone = 'Contact phone is required';
         break;
 
-      case 4:
+      case 5:
         if (!img) {
           newErrors.image = 'Event image is required';
         }
@@ -541,9 +551,11 @@ const CreateEventModal: React.FC<CreateEventModalProps> = ({
   const notifyStepValidationErrors = useCallback(
     (currentStep: number) => {
       const stepFieldOrder: Record<number, string[]> = {
+        0: ['eventType'],
+        2: ['maxTeamSize'],
         1: ['eventMode', 'eventName', 'university', 'description', 'eventType'],
-        2: ['maxTeamSize', 'venue', 'maxParticipants', 'paymentQRCode', 'paymentAmount'],
-        3: [
+        3: ['maxTeamSize', 'venue', 'maxParticipants', 'paymentQRCode', 'paymentAmount'],
+        4: [
           'eventStartDate',
           'eventEndDate',
           'applicationStartDate',
@@ -551,7 +563,7 @@ const CreateEventModal: React.FC<CreateEventModalProps> = ({
           'contactEmail',
           'contactPhone',
         ],
-        4: ['image', 'publishAt'],
+        5: ['image', 'publishAt'],
       };
 
       const prioritizedMessages = (stepFieldOrder[currentStep] || [])
@@ -580,19 +592,19 @@ const CreateEventModal: React.FC<CreateEventModalProps> = ({
 
   const nextStep = () => {
     if (validateStep()) {
-      setStep((prev) => Math.min(prev + 1, 4));
+      setStep((prev) => Math.min(prev + 1, 5));
     } else {
       notifyStepValidationErrors(step);
     }
   };
 
   const prevStep = () => {
-    setStep((prev) => Math.max(prev - 1, 1));
+    setStep((prev) => Math.max(prev - 1, 0));
   };
 
   const handleSubmit = async () => {
     if (stream.error) {
-      setStep(2);
+      setStep(3);
       toast.error(stream.error);
       return;
     }
@@ -706,6 +718,7 @@ const CreateEventModal: React.FC<CreateEventModalProps> = ({
         link1: formData.eventWebsite,
         link2: formData.form,
         link3: formData.whatsappLink,
+        templateDetails: details,
         ...stream.payload,
       };
 
@@ -822,10 +835,10 @@ const CreateEventModal: React.FC<CreateEventModalProps> = ({
         );
         if (createEvent.data?.id) {
           const eventId = createEvent.data.id;
-          toast('Your event is ready to set up', {
-            description: 'Add speakers and judges, and plan each day with timed sessions.',
+          toast('Your event page is ready', {
+            description: 'Review the event page or manage registrations.',
             duration: 15000,
-            action: { label: 'Set up event', onClick: () => { onClose(); router.push(`/events/${eventId}`); } },
+            action: { label: 'View event', onClick: () => { onClose(); router.push(`/events/${eventId}`); } },
           });
         }
         // Lists on the events and club pages refetch right away.
@@ -960,16 +973,16 @@ const CreateEventModal: React.FC<CreateEventModalProps> = ({
           {/* Progress Indicator */}
           <div className="px-6 pt-5 pb-2">
             <div className="flex items-center">
-              {(['Basics', 'Details', 'Timing', 'Media'] as const).map(
+              {(['Type', 'Basics', 'Details', 'Sign-up', 'Timing', 'Review'] as const).map(
                 (label, i) => {
-                  const stepNum = i + 1;
+                  const stepNum = i;
                   const done = step > stepNum;
                   const active = step === stepNum;
                   return (
                     <React.Fragment key={stepNum}>
                       <div className="flex flex-col items-center shrink-0">
                         <div
-                          className={`w-9 h-9 rounded-full flex items-center justify-center font-semibold text-sm transition-all ${
+                          className={`w-7 h-7 sm:w-9 sm:h-9 rounded-full flex items-center justify-center font-semibold text-sm transition-all ${
                             done
                               ? 'bg-yellow-500 text-black'
                               : active
@@ -977,17 +990,17 @@ const CreateEventModal: React.FC<CreateEventModalProps> = ({
                                 : 'bg-gray-800 text-gray-500'
                           }`}
                         >
-                          {done ? <Check className="w-4 h-4" /> : stepNum}
+                          {done ? <Check className="w-4 h-4" /> : stepNum + 1}
                         </div>
                         <span
-                          className={`text-xs mt-1.5 font-medium ${active ? 'text-yellow-400' : done ? 'text-gray-400' : 'text-gray-600'}`}
+                          className={`text-[10px] sm:text-xs mt-1.5 font-medium ${active ? 'text-yellow-400' : done ? 'text-gray-400' : 'text-gray-600'}`}
                         >
                           {label}
                         </span>
                       </div>
-                      {i < 3 && (
+                      {i < 5 && (
                         <div
-                          className={`flex-1 h-0.5 mx-2 mb-5 rounded-full transition-all ${step > stepNum ? 'bg-yellow-500' : 'bg-gray-800'}`}
+                          className={`flex-1 h-0.5 mx-0.5 mb-5 rounded-full transition-all ${step > stepNum ? 'bg-yellow-500' : 'bg-gray-800'}`}
                         />
                       )}
                     </React.Fragment>
@@ -998,7 +1011,60 @@ const CreateEventModal: React.FC<CreateEventModalProps> = ({
           </div>
 
           {/* Modal Body - Form Steps */}
-          <form id="event-creation-form" onSubmit={(e) => { e.preventDefault(); if (step === 4) handleSubmit(); }} className="px-6 py-4 max-h-[60vh] overflow-y-auto scrollbar-overlay">
+          <form key={step} id="event-creation-form" onSubmit={(e) => { e.preventDefault(); if (step === 5) handleSubmit(); }} className="px-6 py-4 max-h-[60vh] overflow-y-auto scrollbar-overlay">
+            {step === 0 && <TemplatePicker value={formData.eventType} choose={eventType=>{
+              if (eventType===formData.eventType) return;
+              if (formData.eventType && !window.confirm('Switch template? This resets template fields, team size, prizes, approval settings and registration questions. Your event basics and schedule will stay.')) return;
+              setDetails({});
+              setFormData(prev=>({...prev,eventType,customQuestions:[],maxTeamSize:eventType==='hackathon'?4:1,prizes:'',acceptanceBased:eventType==='induction'}));
+            }}/>}
+            {step === 2 && template && <div className="space-y-4">
+              <TemplateFields kind={formData.eventType} details={details} update={setDetails}/>
+              {template.teams && (<div>
+                    <label
+                      htmlFor="maxTeamSize"
+                      className="block text-sm font-medium text-yellow-400 mb-1"
+                    >
+                      Maximum Team Size*
+                    </label>
+                    <input
+                      id="maxTeamSize"
+                      name="maxTeamSize"
+                      type="number"
+                      min="1"
+                      value={formData.maxTeamSize}
+                      onChange={handleChange}
+                      className="w-full bg-gray-800 border border-gray-700 focus:border-yellow-500 text-white px-4 py-2 rounded-lg focus:outline-none"
+                      placeholder="1"
+                    />
+                    {errors.maxTeamSize && (
+                      <p className="mt-1 text-sm text-red-500">
+                        {errors.maxTeamSize}
+                      </p>
+                    )}
+                  </div>
+
+)}
+              {template.prizes && (<div>
+                    <label
+                      htmlFor="prizes"
+                      className="block text-sm font-medium text-yellow-400 mb-1"
+                    >
+                      Event Prizes (if any)
+                    </label>
+                    <Textarea
+                      id="prizes"
+                      name="prizes"
+                      rows={3}
+                      value={formData.prizes}
+                      onChange={handleChange}
+                      className="w-full bg-gray-800 border border-gray-700 focus:border-yellow-500 text-white px-4 py-2 rounded-lg focus:outline-none"
+                      placeholder="Describe prizes and rewards"
+                    />
+                  </div>
+
+)}
+            </div>}
             {/* Step 1: Basic Info */}
             {step === 1 && (
               <div className="space-y-6">
@@ -1123,51 +1189,6 @@ const CreateEventModal: React.FC<CreateEventModalProps> = ({
 
                   <div>
                     <label
-                      htmlFor="eventType"
-                      className="block text-sm font-medium text-yellow-400 mb-1"
-                    >
-                      Event Type/Theme*
-                    </label>
-                    <Select
-                      value={formData.eventType}
-                      onValueChange={(value) => {
-                        setFormData((prev: any) => ({
-                          ...prev,
-                          eventType: value,
-                        }));
-                        if (errors.eventType) {
-                          setErrors((prev) => {
-                            const newErrors = { ...prev };
-                            delete newErrors.eventType;
-                            return newErrors;
-                          });
-                        }
-                      }}
-                    >
-                      <SelectTrigger className="bg-gray-800 border border-gray-700 focus:border-yellow-500 text-white">
-                        <SelectValue placeholder="Select event type" />
-                      </SelectTrigger>
-                      <SelectContent className="bg-black text-white">
-                        <SelectItem value="hackathon">Hackathon</SelectItem>
-                        <SelectItem value="workshop">Workshop</SelectItem>
-                        <SelectItem value="induction">Induction</SelectItem>
-                        <SelectItem value="conference">Conference</SelectItem>
-                        <SelectItem value="competition">Competition</SelectItem>
-                        <SelectItem value="cultural">Cultural</SelectItem>
-                        <SelectItem value="sports">Sports</SelectItem>
-                        <SelectItem value="technical">Technical</SelectItem>
-                        <SelectItem value="others">Other</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    {errors.eventType && (
-                      <p className="mt-1 text-sm text-red-500">
-                        {errors.eventType}
-                      </p>
-                    )}
-                  </div>
-
-                  <div>
-                    <label
                       htmlFor="event-tags"
                       className="block text-sm font-medium text-yellow-400 mb-1"
                     >
@@ -1186,38 +1207,14 @@ const CreateEventModal: React.FC<CreateEventModalProps> = ({
               </div>
             )}
 
-            {/* Step 2: Participation Details */}
-            {step === 2 && (
+            {/* Step 3: Participation Details */}
+            {step === 3 && (
               <div className="space-y-6">
                 <h3 className="text-lg font-medium text-yellow-400">
-                  Participation Details
+                  Registration & eligibility
                 </h3>
 
                 <div className="space-y-4">
-                  <div>
-                    <label
-                      htmlFor="maxTeamSize"
-                      className="block text-sm font-medium text-yellow-400 mb-1"
-                    >
-                      Maximum Team Size*
-                    </label>
-                    <input
-                      id="maxTeamSize"
-                      name="maxTeamSize"
-                      type="number"
-                      min="1"
-                      value={formData.maxTeamSize}
-                      onChange={handleChange}
-                      className="w-full bg-gray-800 border border-gray-700 focus:border-yellow-500 text-white px-4 py-2 rounded-lg focus:outline-none"
-                      placeholder="1"
-                    />
-                    {errors.maxTeamSize && (
-                      <p className="mt-1 text-sm text-red-500">
-                        {errors.maxTeamSize}
-                      </p>
-                    )}
-                  </div>
-
                   <div>
                     <label
                       htmlFor="maxParticipants"
@@ -1622,6 +1619,21 @@ const CreateEventModal: React.FC<CreateEventModalProps> = ({
                       </span>
                     </div>
 
+                    {template && template.questions.length>0 && <fieldset className="mb-4 space-y-2 rounded-xl border border-yellow-500/25 p-3">
+                      <legend className="px-1 text-sm text-yellow-400">Suggested for {template.title}</legend>
+                      <p className="text-xs text-zinc-400">Select questions to add them to registration. Edit them below.</p>
+                      {template.questions.map(label=>{
+                        const id='suggested-'+label;
+                        const index=formData.customQuestions?.findIndex(q=>q.id===id)??-1;
+                        return <label key={label} className="flex items-center gap-2 text-sm text-white">
+                          <input type="checkbox" className="accent-yellow-400" checked={index>=0}
+                            disabled={index<0 && (formData.customQuestions?.length??0)>=10}
+                            onChange={()=>{
+                              if(index>=0) return removeCustomQuestion(index);
+                              setFormData(prev=>({...prev,customQuestions:[...(prev.customQuestions||[]),{id,label,type:label.endsWith('URL')?'url':'text',required:true,options:[]}]}));
+                            }}/>{label}</label>
+                      })}
+                    </fieldset>}
                     {/* Pre-built Questions */}
                     <div className="flex flex-wrap gap-2 mb-4">
                       <button
@@ -1797,8 +1809,8 @@ const CreateEventModal: React.FC<CreateEventModalProps> = ({
               </div>
             )}
 
-            {/* Step 3: Timing & Contact */}
-            {step === 3 && (
+            {/* Step 4: Timing & Contact */}
+            {step === 4 && (
               <div className="space-y-6">
                 <h3 className="text-lg font-medium text-yellow-400">
                   Event Timeline & Contact
@@ -1921,24 +1933,6 @@ const CreateEventModal: React.FC<CreateEventModalProps> = ({
                     </div>
                   </div>
 
-                  <div>
-                    <label
-                      htmlFor="prizes"
-                      className="block text-sm font-medium text-yellow-400 mb-1"
-                    >
-                      Event Prizes (if any)
-                    </label>
-                    <Textarea
-                      id="prizes"
-                      name="prizes"
-                      rows={3}
-                      value={formData.prizes}
-                      onChange={handleChange}
-                      className="w-full bg-gray-800 border border-gray-700 focus:border-yellow-500 text-white px-4 py-2 rounded-lg focus:outline-none"
-                      placeholder="Describe prizes and rewards"
-                    />
-                  </div>
-
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                       <label
@@ -2000,8 +1994,8 @@ const CreateEventModal: React.FC<CreateEventModalProps> = ({
               </div>
             )}
 
-            {/* Step 4: Media & Review */}
-            {step === 4 && (
+            {/* Step 5: Media & Review */}
+            {step === 5 && (
               <div className="space-y-6">
                 <h3 className="text-lg font-medium text-yellow-400">
                   Event Media & Final Review
@@ -2139,6 +2133,12 @@ const CreateEventModal: React.FC<CreateEventModalProps> = ({
                     )}
                   </div>
 
+                  <TemplateSummary details={details}/>
+                  <div className="rounded-xl border border-zinc-700 p-4 text-sm text-white">
+                    <strong className="text-yellow-400">Student registration preview</strong>
+                    <p>{formData.acceptanceBased?'Organizer approval required':'Standard registration'}</p>
+                    {formData.customQuestions?.length ? formData.customQuestions.map(q=><p key={q.id}>{q.label}{q.required?' *':''}</p>):<p>No extra questions</p>}
+                  </div>
                   {/* Event Summary Card */}
                   <div className="bg-gray-800/60 border border-gray-700 rounded-xl overflow-hidden mt-2">
                     <div className="px-5 py-4 border-b border-gray-700">
@@ -2174,8 +2174,8 @@ const CreateEventModal: React.FC<CreateEventModalProps> = ({
                             : '—',
                         },
                         {
-                          label: 'Team size',
-                          value: formData.maxTeamSize
+                          label: template?.teams ? 'Team size' : 'Participation',
+                          value: !template?.teams ? "Individual" : formData.maxTeamSize
                             ? `Up to ${formData.maxTeamSize}`
                             : '—',
                         },
@@ -2267,7 +2267,7 @@ const CreateEventModal: React.FC<CreateEventModalProps> = ({
 
           {/* Modal Footer */}
           <div className="sticky bottom-0 bg-gray-900 border-t border-yellow-500/30 p-4 flex justify-between">
-            {step > 1 ? (
+            {step > 0 ? (
               <Button
                 type="button"
                 onClick={prevStep}
@@ -2286,13 +2286,13 @@ const CreateEventModal: React.FC<CreateEventModalProps> = ({
               </Button>
             )}
 
-            {step < 4 ? (
+            {step < 5 ? (
               <Button
                 type="button"
                 onClick={(event) => { event.preventDefault(); nextStep(); }}
                 className="px-6 py-2 bg-yellow-500 text-black rounded-lg font-medium hover:bg-yellow-400 transition-colors flex items-center"
               >
-                Zync It
+                {step === 0 ? "Use template" : "Continue"}
                 <ChevronRight className="w-4 h-4 ml-1" />
               </Button>
             ) : (

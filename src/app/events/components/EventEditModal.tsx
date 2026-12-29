@@ -2,6 +2,7 @@
 
 import { fetchProfileSummary } from '@/lib/profileSummary';
 
+import { TemplateFields, type Details } from './EventTemplates';
 import { useStreamForm } from './Livestream';
 import React, { useEffect, useState, useCallback } from 'react';
 import {
@@ -95,6 +96,7 @@ const EMPTY_EVENT_FORM: EventFormData = {
 const EVENT_TYPE_VALUES = [
   'hackathon',
   'workshop',
+  'seminar',
   'induction',
   'conference',
   'competition',
@@ -285,6 +287,7 @@ const EventEditModal: React.FC<EventEditModalProps> = ({
   const [step, setStep] = useState(1);
   // Organiser accepted that changing questions clears existing answers
   const [ackQuestionReset, setAckQuestionReset] = useState(false);
+  const [details,setDetails] = useState<Details | undefined>();
   const stream = useStreamForm(isOpen, eventId, token);
   const [formData, setFormData] = useState<EventFormData>(EMPTY_EVENT_FORM);
   const router = useRouter();
@@ -351,6 +354,7 @@ const EventEditModal: React.FC<EventEditModalProps> = ({
         ...mapped.form,
         university: lockedUniversity || mapped.form.university,
       };
+      setDetails(source.templateDetails ?? undefined);
       setFormData(nextForm);
       setOriginalFormData(nextForm);
       setOriginalDates(mapped.dates);
@@ -752,6 +756,7 @@ const EventEditModal: React.FC<EventEditModalProps> = ({
       EventName: mergedForm.eventName,
       EventMode: mergedForm.eventMode,
       EventType: mergedForm.eventType,
+      templateDetails: details,
       TeamSize: mergedForm.maxTeamSize,
       Venue: mergedForm.venue,
       registrationForm: mergedForm.form,
@@ -1058,7 +1063,9 @@ const EventEditModal: React.FC<EventEditModalProps> = ({
                       onValueChange={(value) => {
                         // Radix Select can report "" while the saved value is
                         // being loaded in, which wiped the type and failed step 1.
-                        if (!value) return;
+                        if (!value || value === formData.eventType) return;
+                        if (details && Object.values(details).some(Boolean) && !window.confirm('Changing type clears the previous template details. Continue?')) return;
+                        setDetails({});
                         setFormData((prev: any) => ({
                           ...prev,
                           eventType: value,
@@ -1077,10 +1084,11 @@ const EventEditModal: React.FC<EventEditModalProps> = ({
                       </SelectTrigger>
                       <SelectContent className="bg-black text-white">
                         <SelectItem value="hackathon">Hackathon</SelectItem>
+                        <SelectItem value="seminar">Seminar</SelectItem>
                         <SelectItem value="workshop">Workshop</SelectItem>
                         <SelectItem value="induction">Induction</SelectItem>
                         <SelectItem value="conference">Conference</SelectItem>
-                        <SelectItem value="competition">Competition</SelectItem>
+                        <SelectItem value="competition">Competition (including quizzes)</SelectItem>
                         <SelectItem value="cultural">Cultural</SelectItem>
                         <SelectItem value="sports">Sports</SelectItem>
                         <SelectItem value="technical">Technical</SelectItem>
@@ -1302,6 +1310,7 @@ const EventEditModal: React.FC<EventEditModalProps> = ({
                     </p>
                   </div>
 
+                  <TemplateFields kind={formData.eventType} details={details||{}} update={setDetails}/>
                   {stream.fields}
                   <div>
                     <label
