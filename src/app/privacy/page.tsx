@@ -29,8 +29,8 @@ export const metadata: Metadata = {
 const PRIVACY_EMAIL = 'zynvosocial@zynvosocial.com';
 const SUPPORT_EMAIL = 'zynvosocial@gmail.com';
 const APP_URL = 'https://app.zynvosocial.com';
-const LAST_UPDATED = 'August 9, 2026';
-const EFFECTIVE = 'August 9, 2026';
+const LAST_UPDATED = 'December 30, 2026';
+const EFFECTIVE = 'December 30, 2026';
 
 export default function PrivacyPolicyPage() {
   return (
@@ -130,9 +130,15 @@ export default function PrivacyPolicyPage() {
               improve Zynvo and to debug problems. We do not sell this data.
             </li>
             <li>
-              Error reporting via <strong>Sentry</strong> and
-              <strong> Vercel Analytics / Speed Insights</strong> for the
-              website
+              Website traffic measurement via <strong>Google Analytics</strong>
+            </li>
+            <li>
+              Error reporting via <strong>Sentry</strong> for the website
+            </li>
+            <li>
+              PostHog may also record how website pages are used (session
+              recordings, with what you type hidden), and analytics tools may
+              infer your city from your IP address
             </li>
             <li>
               In-product engagement recorded to operate the service: posts you
@@ -154,10 +160,37 @@ export default function PrivacyPolicyPage() {
 
           <Subhead>2.6 Location</Subhead>
           <p>
-            Zynvo does not collect precise or approximate location from your
-            device. Our club and campus maps are built from location details
-            supplied by clubs and organizers, not from your device&apos;s GPS or
-            location services.
+            The mobile app asks for your location only when you use{' '}
+            <strong>Near me</strong>. Your device uses it to open a Google Maps
+            search for places around you, rounded to roughly 100 metres. Zynvo
+            does not receive or store that location. You can decline and still
+            use the rest of the app. Our club and campus maps are built from
+            details supplied by clubs and organizers.
+          </p>
+
+          <Subhead>2.7 College ID verification</Subhead>
+          <p>
+            Choosing your college for the first time needs no document. To
+            change it later, we ask for a photo of your student ID card.
+          </p>
+          <p>
+            We use the photo only to check that it is a student ID, that the
+            college and your name match, and that the card has not expired. The
+            check is automatic, using AI on Cloudflare.{' '}
+            <strong className="text-white">
+              We do not save the photo or the details read from it
+            </strong>
+            , and Cloudflare states that it does not keep them or use them to
+            train AI models.
+          </p>
+          <p>
+            We record that an attempt was made: your account, the college you
+            asked for, the result and the time. We use this to limit repeated
+            attempts and prevent misuse.
+          </p>
+          <p>
+            Please do not upload Aadhaar or any other government ID. If you
+            think a check was wrong, email {PRIVACY_EMAIL}.
           </p>
         </Section>
 
@@ -171,6 +204,11 @@ export default function PrivacyPolicyPage() {
               To detect abuse, spam, and security incidents, and to enforce our
               Terms
             </li>
+            <li>
+              To screen posts, comments and reports for harmful content using
+              automated AI checks, with flagged items reviewed by our team
+            </li>
+            <li>To verify your student ID when you change your college</li>
             <li>
               To understand how Zynvo is used and to improve features and
               performance
@@ -209,19 +247,14 @@ export default function PrivacyPolicyPage() {
                   data="Name, email, OAuth profile, session info"
                 />
                 <Row
-                  name="Google Cloud Platform"
-                  purpose="Primary hosting for our backend &amp; database"
+                  name="Cloudflare"
+                  purpose="Website and API hosting, security checks, database backups, and automated AI checks"
+                  data="Account and content data processed by the service, requests and IP address, and the ID card photo during a check"
+                />
+                <Row
+                  name="Neon"
+                  purpose="Database hosting"
                   data="All account and content data at rest"
-                />
-                <Row
-                  name="Render"
-                  purpose="Secondary hosting for our backend API"
-                  data="Account and content data processed by the API"
-                />
-                <Row
-                  name="Vercel"
-                  purpose="Hosting our website &amp; web application"
-                  data="Requests to the website, IP, user agent"
                 />
                 <Row
                   name="ImageKit"
@@ -229,14 +262,9 @@ export default function PrivacyPolicyPage() {
                   data="Uploaded media files"
                 />
                 <Row
-                  name="SendGrid"
-                  purpose="Transactional email (verification, password reset)"
+                  name="ZeptoMail (Zoho)"
+                  purpose="Email (account, event and support messages)"
                   data="Name, email address, message content"
-                />
-                <Row
-                  name="Redis"
-                  purpose="Temporary caching to speed up the API"
-                  data="Short-lived cached copies of API responses"
                 />
                 <Row
                   name="PostHog"
@@ -244,14 +272,29 @@ export default function PrivacyPolicyPage() {
                   data="Anonymous &amp; authenticated event data, IP, user agent"
                 />
                 <Row
-                  name="Sentry / Vercel"
+                  name="Google Analytics"
+                  purpose="Website traffic measurement"
+                  data="Page views, device and browser details, IP"
+                />
+                <Row
+                  name="Sentry"
                   purpose="Error &amp; performance monitoring"
-                  data="Error stack traces, performance metrics"
+                  data="Error details, performance metrics"
                 />
                 <Row
                   name="Firebase Cloud Messaging (Google)"
                   purpose="Push notification delivery"
                   data="Device push tokens, notification content"
+                />
+                <Row
+                  name="Telegram"
+                  purpose="Internal alerts to our team"
+                  data="Short excerpts of reported or flagged content, account identifiers, error details"
+                />
+                <Row
+                  name="Google Maps and OpenFreeMap"
+                  purpose="Maps and nearby places"
+                  data="IP address, and approximate location when you use Near me"
                 />
                 <Row
                   name="Event organizers (your RSVPs)"
@@ -277,7 +320,7 @@ export default function PrivacyPolicyPage() {
         <Section title="5. Cookies &amp; Local Storage">
           <p>
             Zynvo uses cookies and similar local storage for authentication
-            (Clerk session), analytics (PostHog), and to remember your
+            (Clerk session), analytics (PostHog and Google Analytics), and to remember your
             preferences (theme, locale, last seen). You can disable
             non-essential cookies in your browser, but the service may not
             work correctly without them.
@@ -390,6 +433,11 @@ export default function PrivacyPolicyPage() {
               active legal dispute.
             </li>
             <li>
+              <strong className="text-white">College ID checks:</strong> the
+              photo is not saved. The record of each attempt is kept until you
+              delete your account.
+            </li>
+            <li>
               <strong className="text-white">Aggregated analytics:</strong>{' '}
               retained indefinitely in a form that can no longer identify you.
             </li>
@@ -413,11 +461,12 @@ export default function PrivacyPolicyPage() {
 
         <Section title="10. International Transfers">
           <p>
-            Zynvo is operated from India, and our primary infrastructure is on
-            Google Cloud in the Asia-South region. By using Zynvo, you
-            understand your data may be transferred to and processed in
-            countries other than your own. We rely on standard contractual
-            clauses with our processors for such transfers.
+            Zynvo is operated from India. Our database is hosted by Neon in
+            Singapore, and Cloudflare serves our website and API from its
+            global network. By using Zynvo, you understand your data may be
+            transferred to and processed in countries other than your own. We
+            rely on standard contractual clauses with our processors for such
+            transfers.
           </p>
         </Section>
 
