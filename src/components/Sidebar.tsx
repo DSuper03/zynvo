@@ -8,6 +8,7 @@ import {
   Calendar,
   Users,
   User,
+  LogIn,
   LogOut,
   Trophy,
   MapPinned,
@@ -36,7 +37,7 @@ const ZYNVO_LOGO_URL = '/zynvo-new-logo.png';
 export const Sidebar: React.FC<SidebarProps> = ({ isOpen = true, onClose }) => {
   const pathname = usePathname();
   const { userData, loading } = useWarmup();
-  const { hardLogout } = useAuth();
+  const { hardLogout, isLoggedIn } = useAuth();
   const { name, profileAvatar: profile } = userData;
 
   const menuItems: SidebarMenuItem[] = [
@@ -49,7 +50,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = true, onClose }) => {
     { icon: <MapPinned size={22} />, label: 'Club Map', href: '/club-map' },
     { icon: <Sparkles size={22} />, label: 'Brands', href: '/brands' },
     { icon: <Trophy size={22} />, label: 'Leaderboard', href: '/leaderboard' },
-    { icon: <User size={22} />, label: 'Profile', href: '/dashboard' },
+    ...(isLoggedIn
+      ? [{ icon: <User size={22} />, label: 'Profile', href: '/dashboard' }]
+      : []),
   ];
 
   const accountItems = [
@@ -97,55 +100,67 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = true, onClose }) => {
             )}
           </Link>
 
-          <Link
-            href="/dashboard"
-            onClick={onClose}
-            className={cn(
-              'flex items-center gap-2.5 rounded-xl border border-zinc-900 bg-zinc-950/70 p-2 transition hover:bg-zinc-900',
-              !isOpen && 'justify-center px-1.5'
-            )}
-            aria-label="Open profile"
-          >
-            <div
+          {isLoggedIn ? (
+            <Link
+              href="/dashboard"
+              onClick={onClose}
               className={cn(
-                'relative shrink-0 overflow-hidden rounded-lg border border-zinc-800 bg-zinc-900 text-zinc-200',
-                isOpen ? 'h-9 w-9' : 'h-8 w-8'
+                'flex items-center gap-2.5 rounded-xl border border-zinc-900 bg-zinc-950/70 p-2 transition hover:bg-zinc-900',
+                !isOpen && 'justify-center px-1.5'
               )}
+              aria-label="Open profile"
             >
-              {profile ? (
-                <Image
-                  src={profile}
-                  alt="Profile"
-                  fill
-                  className="object-cover"
-                  priority
-                  sizes={isOpen ? '36px' : '32px'}
-                />
-              ) : (
-                <div className="flex h-full w-full items-center justify-center">
-                  <User className="h-4 w-4" />
-                </div>
-              )}
-            </div>
-            {showText && (
-              <div className="min-w-0 flex-1">
-                {loading ? (
-                  <span
-                    aria-label="Loading profile"
-                    className="block h-3 w-24 animate-pulse rounded bg-zinc-800 motion-reduce:animate-none"
+              <div
+                className={cn(
+                  'relative shrink-0 overflow-hidden rounded-lg border border-zinc-800 bg-zinc-900 text-zinc-200',
+                  isOpen ? 'h-9 w-9' : 'h-8 w-8'
+                )}
+              >
+                {profile ? (
+                  <Image
+                    src={profile}
+                    alt="Profile"
+                    fill
+                    className="object-cover"
+                    priority
+                    sizes={isOpen ? '36px' : '32px'}
                   />
                 ) : (
-                  <p className="truncate text-xs font-semibold text-white">
-                    {name || 'Zynvo User'}
-                  </p>
+                  <div className="flex h-full w-full items-center justify-center">
+                    <User className="h-4 w-4" />
+                  </div>
                 )}
-                <div className="mt-0.5 flex items-center gap-1.5">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                  <p className="truncate text-[11px] text-zinc-500">Online</p>
-                </div>
               </div>
-            )}
-          </Link>
+              {showText && (
+                <div className="min-w-0 flex-1">
+                  {loading ? (
+                    <span
+                      aria-label="Loading profile"
+                      className="block h-3 w-24 animate-pulse rounded bg-zinc-800 motion-reduce:animate-none"
+                    />
+                  ) : (
+                    <p className="truncate text-xs font-semibold text-white">
+                      {name || 'Zynvo User'}
+                    </p>
+                  )}
+                  <div className="mt-0.5 flex items-center gap-1.5">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                    <p className="truncate text-[11px] text-zinc-500">Online</p>
+                  </div>
+                </div>
+              )}
+            </Link>
+          ) : (
+            <Link
+              href="/auth/signin"
+              onClick={onClose}
+              aria-label="Sign in"
+              className="flex items-center justify-center gap-2 rounded-xl bg-yellow-400 p-2 font-medium text-black hover:bg-yellow-300"
+            >
+              <LogIn size={20} />
+              {showText && 'Sign in'}
+            </Link>
+          )}
         </div>
 
         <div className="px-2.5 pb-4">
@@ -204,36 +219,37 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = true, onClose }) => {
             );
           })}
         </nav>
-
-        <div className="border-t border-zinc-900 p-2.5">
-          {accountItems.map((item) => (
-            <Link
-              key={item.label}
-              href={item.href}
-              title={!showText ? item.label : undefined}
-              className={cn(
-                'flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-zinc-500 transition hover:bg-zinc-900 hover:text-red-300',
-                !isOpen && 'justify-center px-0'
-              )}
-              onClick={() => {
-                // Real logout: the session is now restored from the stored
-                // token on every visit, so the token must go too.
-                sessionStorage.removeItem('founder');
-                void hardLogout();
-                onClose?.();
-              }}
-            >
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg">
-                {item.icon}
-              </span>
-              {showText && (
-                <span className="truncate text-sm font-medium">
-                  {item.label}
+        {isLoggedIn && (
+          <div className="border-t border-zinc-900 p-2.5">
+            {accountItems.map((item) => (
+              <Link
+                key={item.label}
+                href={item.href}
+                title={!showText ? item.label : undefined}
+                className={cn(
+                  'flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-zinc-500 transition hover:bg-zinc-900 hover:text-red-300',
+                  !isOpen && 'justify-center px-0'
+                )}
+                onClick={() => {
+                  // Real logout: the session is now restored from the stored
+                  // token on every visit, so the token must go too.
+                  sessionStorage.removeItem('founder');
+                  void hardLogout();
+                  onClose?.();
+                }}
+              >
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg">
+                  {item.icon}
                 </span>
-              )}
-            </Link>
-          ))}
-        </div>
+                {showText && (
+                  <span className="truncate text-sm font-medium">
+                    {item.label}
+                  </span>
+                )}
+              </Link>
+            ))}
+          </div>
+        )}
       </div>
     </aside>
   );

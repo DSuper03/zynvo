@@ -5,14 +5,7 @@ import axios from 'axios';
 import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
-import {
-  CalendarDays,
-  MapPin,
-  MessageCircle,
-  Download,
-  PenSquare,
-  X,
-} from 'lucide-react';
+import { MessageCircle, Download, PenSquare, X } from 'lucide-react';
 
 import CreatePostButton from './components/CreatePostButton';
 import { PostData } from '@/types/global-Interface';
@@ -33,128 +26,6 @@ import { track } from '@/lib/analytics';
 interface ApiResponse {
   msg: string;
   posts: PostData[];
-}
-
-type DiscoverEventPin = {
-  title: string;
-  category: string;
-  date: string;
-  location: string;
-  image: string;
-  heightClass: string;
-  accent: string;
-};
-
-const discoverEventPins: DiscoverEventPin[] = [
-  {
-    title: 'Campus Music Night',
-    category: 'Cultural',
-    date: 'Jun 04',
-    location: 'Main Auditorium',
-    image:
-      'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?q=80&w=900&auto=format&fit=crop',
-    heightClass: 'h-64',
-    accent: 'from-pink-500/80 via-purple-500/40',
-  },
-  {
-    title: 'AI Hack Sprint',
-    category: 'Hackathon',
-    date: 'Jun 08',
-    location: 'Innovation Lab',
-    image:
-      'https://images.unsplash.com/photo-1519389950473-47ba0277781c?q=80&w=900&auto=format&fit=crop',
-    heightClass: 'h-80',
-    accent: 'from-cyan-500/80 via-blue-500/40',
-  },
-  {
-    title: 'Open Mic Stories',
-    category: 'Meetup',
-    date: 'Jun 10',
-    location: 'Cafe Court',
-    image:
-      'https://images.unsplash.com/photo-1521334884684-d80222895322?q=80&w=900&auto=format&fit=crop',
-    heightClass: 'h-56',
-    accent: 'from-amber-500/80 via-orange-500/40',
-  },
-  {
-    title: 'Startup Mixer',
-    category: 'Networking',
-    date: 'Jun 14',
-    location: 'Incubation Cell',
-    image:
-      'https://images.unsplash.com/photo-1515187029135-18ee286d815b?q=80&w=900&auto=format&fit=crop',
-    heightClass: 'h-72',
-    accent: 'from-emerald-500/80 via-teal-500/40',
-  },
-  {
-    title: 'Design Jam',
-    category: 'Workshop',
-    date: 'Jun 16',
-    location: 'Design Studio',
-    image:
-      'https://images.unsplash.com/photo-1556761175-b413da4baf72?q=80&w=900&auto=format&fit=crop',
-    heightClass: 'h-60',
-    accent: 'from-violet-500/80 via-fuchsia-500/40',
-  },
-  {
-    title: 'Street Photo Walk',
-    category: 'Photography',
-    date: 'Jun 18',
-    location: 'College Gate',
-    image:
-      'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?q=80&w=900&auto=format&fit=crop',
-    heightClass: 'h-80',
-    accent: 'from-yellow-500/80 via-lime-500/40',
-  },
-];
-
-function EventPinCard({
-  event,
-  onOpenEvents,
-  sizes,
-}: {
-  event: DiscoverEventPin;
-  onOpenEvents: () => void;
-  sizes: string;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onOpenEvents}
-      className="group relative mb-3 w-full break-inside-avoid overflow-hidden rounded-xl border border-app-border bg-app-surface text-left transition duration-200 hover:-translate-y-0.5 hover:border-app-border-strong motion-reduce:transform-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400/70"
-    >
-      <div className={`relative ${event.heightClass} overflow-hidden`}>
-        <Image
-          src={event.image}
-          alt={event.title}
-          fill
-          sizes={sizes}
-          className="object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none"
-        />
-        <div
-          className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent"
-        />
-        <div className="absolute inset-x-0 bottom-0 p-3">
-          <p className="mb-1 text-[11px] font-medium text-zinc-300">
-            {event.category}
-          </p>
-          <h3 className="text-sm font-semibold leading-tight text-white drop-shadow">
-            {event.title}
-          </h3>
-          <div className="mt-2 space-y-1 text-[11px] text-white/85">
-            <span className="flex items-center gap-1">
-              <CalendarDays className="h-3 w-3 text-zinc-400" />
-              {event.date}
-            </span>
-            <span className="flex items-center gap-1">
-              <MapPin className="h-3 w-3 text-zinc-400" />
-              {event.location}
-            </span>
-          </div>
-        </div>
-      </div>
-    </button>
-  );
 }
 
 export default function Feed() {
@@ -179,11 +50,6 @@ export default function Feed() {
   const router = useRouter();
   const downloadDialogRef = useRef<HTMLDialogElement>(null);
   const openDownloadDialog = () => downloadDialogRef.current?.showModal();
-
-  // Shared event pins power the desktop masonry sidebar and mobile scroller.
-  const sliderEvents = discoverEventPins;
-  const [slideIdx, setSlideIdx] = useState(0);
-  const sliderRef = useRef<HTMLDivElement>(null);
 
   //function to format date
   const formatDate = (date: Date | string) => {
@@ -286,18 +152,9 @@ export default function Feed() {
     []
   );
 
-  const sliderEventsLength = sliderEvents.length;
-
   const openEventsPage = useCallback(() => {
     router.push('/events');
   }, [router]);
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setSlideIdx((idx) => (idx + 1) % sliderEventsLength);
-    }, 3500);
-    return () => clearInterval(interval);
-  }, [sliderEventsLength]);
 
   useEffect(() => {
     const postData = async () => {
@@ -338,18 +195,15 @@ export default function Feed() {
 
     const nearBottom = () =>
       scroller
-        ? scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 200
-        : window.innerHeight + window.scrollY >= document.body.offsetHeight - 200;
+        ? scroller.scrollTop + scroller.clientHeight >=
+          scroller.scrollHeight - 200
+        : window.innerHeight + window.scrollY >=
+          document.body.offsetHeight - 200;
 
     const handleScroll = () => {
       if (!ticking) {
         window.requestAnimationFrame(() => {
-          if (
-            nearBottom() &&
-            hasMore &&
-            !isLoading &&
-            !isFetchingMore
-          ) {
+          if (nearBottom() && hasMore && !isLoading && !isFetchingMore) {
             setPage((prev) => prev + 1);
           }
           ticking = false;
@@ -405,7 +259,6 @@ export default function Feed() {
                   </Button>
                 </div>
               </div>
-
             </div>
 
             <DiscoverCampusPreviews />
@@ -429,53 +282,13 @@ export default function Feed() {
               />
             </a>
 
-            {/* Mobile event pins */}
-            <div className="lg:hidden mt-2">
-              <div className="mb-3 flex items-center justify-between">
-                <div>
-                  <h2 className="app-section-title">
-                    Happening soon
-                  </h2>
-                </div>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  onClick={openEventsPage}
-                  className="h-9 text-yellow-400 hover:bg-app-raised hover:text-yellow-300"
-                >
-                  View all
-                </Button>
-              </div>
-              <div
-                className="relative w-full overflow-hidden rounded-xl"
-                ref={sliderRef}
-              >
-                <div
-                  className="flex transition-transform duration-700 motion-reduce:transition-none"
-                  style={{ transform: `translateX(-${slideIdx * 100}%)` }}
-                >
-                  {sliderEvents.map((ev, i) => (
-                    <div key={i} className="min-w-full px-2">
-                      <EventPinCard
-                        event={ev}
-                        onOpenEvents={openEventsPage}
-                        sizes="(max-width: 1024px) 100vw, 360px"
-                      />
-                    </div>
-                  ))}
-                </div>
-                {/* Dots indicator */}
-                <div className="absolute bottom-2 left-0 right-0 flex justify-center gap-2">
-                  {sliderEvents.map((_, i) => (
-                    <span
-                      key={i}
-                      className={`inline-block h-1.5 w-1.5 rounded-full transition-all ${slideIdx === i ? 'w-4 bg-yellow-400' : 'bg-zinc-600'}`}
-                    />
-                  ))}
-                </div>
-              </div>
-            </div>
-
+            <Button
+              className="lg:hidden"
+              variant="outline"
+              onClick={openEventsPage}
+            >
+              Browse events
+            </Button>
             {/* Mobile Play Store promo - top of feed for visibility */}
             <a
               data-app-download="discover_feed"
@@ -561,23 +374,14 @@ export default function Feed() {
             </div>
           </div>
 
-          {/* Column 3: Event masonry sidebar */}
+          {/* Column 3: Events sidebar */}
           <aside className="hidden lg:block">
             <div className="sticky top-0 max-h-[100dvh] overflow-y-auto pr-1 scrollbar-thin">
               <div className="app-card mb-4 p-5">
                 <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <p className="text-xs font-medium text-zinc-500">
-                      Discover events
-                    </p>
-                    <h2 className="mt-1 text-base font-semibold leading-tight text-zinc-100">
-                      Your week, looking good.
-                    </h2>
-                    <p className="mt-2 text-sm leading-relaxed text-zinc-400">
-                      Discover events, new ideas, and meetups
-                      without leaving the feed.
-                    </p>
-                  </div>
+                  <h2 className="text-base font-semibold text-zinc-100">
+                    Campus events
+                  </h2>
                   <Button
                     type="button"
                     size="sm"
@@ -589,18 +393,6 @@ export default function Feed() {
                   </Button>
                 </div>
               </div>
-
-              <div className="columns-2 gap-3">
-                {discoverEventPins.map((event) => (
-                  <EventPinCard
-                    key={event.title}
-                    event={event}
-                    onOpenEvents={openEventsPage}
-                    sizes="(max-width: 1280px) 15vw, 180px"
-                  />
-                ))}
-              </div>
-
               {/* Desktop Play Store promo */}
               <div className="sticky bottom-0 z-10 mt-4 bg-gradient-to-t from-app-bg via-app-bg/80 to-transparent pb-2 pt-2">
                 <a

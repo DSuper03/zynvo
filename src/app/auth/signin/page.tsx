@@ -90,10 +90,9 @@ export default function SignIn() {
 
   const checkIfGoogleAccount = async (email: string) => {
     try {
-      const res = await axios.post(
-        `/api/v2/user/auth/checkUserExists`,
-        { email }
-      );
+      const res = await axios.post(`/api/v2/user/auth/checkUserExists`, {
+        email,
+      });
       if (res.data?.exists) setSuggestGoogle(true);
     } catch {
       // silently ignore — this is a best-effort hint
@@ -205,10 +204,7 @@ export default function SignIn() {
     }
     setLoading(true);
     try {
-      const res = await axios.post(
-        `/api/v1/user/syncWithClerk`,
-        formData
-      );
+      const res = await axios.post(`/api/v1/user/syncWithClerk`, formData);
 
       if (!res || !res.data) {
         toast.error('Unable to sign in right now. Please try again.');
@@ -225,7 +221,11 @@ export default function SignIn() {
         return;
       }
 
-      track('auth_failed', { auth_method: 'email', stage: 'signin', reason: 'unexpected_response' });
+      track('auth_failed', {
+        auth_method: 'email',
+        stage: 'signin',
+        reason: 'unexpected_response',
+      });
       toast.error(
         toSafeUserMessage(res.data.msg, 'Login failed. Please try again.')
       );
@@ -234,7 +234,11 @@ export default function SignIn() {
         auth_method: 'email',
         stage: 'signin',
         status: error?.response?.status ?? null,
-        reason: error?.response ? 'http_error' : error?.request ? 'network' : 'client',
+        reason: error?.response
+          ? 'http_error'
+          : error?.request
+            ? 'network'
+            : 'client',
       });
       if (error.response) {
         const errorMsg = error.response.data?.msg || 'Login failed';
@@ -309,26 +313,6 @@ export default function SignIn() {
                 Connect with students across institutions and discover exciting
                 club opportunities.
               </p>
-            </div>
-
-            <div>
-              <div className="bg-black/30 backdrop-blur-md rounded-xl p-6 max-w-md">
-                <p className="text-white text-lg font-medium mb-2">
-                  &#34;Zynvo completely transformed how our drama club
-                  collaborates with other universities.&#34;
-                </p>
-                <div className="flex items-center">
-                  <div className="w-10 h-10 bg-yellow-500 rounded-full flex items-center justify-center text-black font-bold mr-3">
-                    A
-                  </div>
-                  <div>
-                    <p className="text-white font-medium">Alex Johnson</p>
-                    <p className="text-yellow-500 text-sm">
-                      Drama Club President, NYU
-                    </p>
-                  </div>
-                </div>
-              </div>
             </div>
           </div>
 
