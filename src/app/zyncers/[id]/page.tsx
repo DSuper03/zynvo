@@ -322,12 +322,16 @@ export default function PublicUserProfile() {
 
           // Founder badge: check only this person's clubs (not every club on Zynvo).
           const withId = list.filter((c) => c.id).slice(0, 5);
-          if (email && withId.length > 0) {
+          if (withId.length > 0) {
             const founderOf = await Promise.all(
               withId.map((c) =>
                 axios
                   .get<any>(`/api/v1/clubs/${c.id}`)
-                  .then((r) => String(r.data?.club?.founderEmail ?? '').toLowerCase() === email.toLowerCase())
+                  .then((r) =>
+                    r.data?.club?.founderId
+                      ? r.data.club.founderId === userId
+                      : !!email && String(r.data?.club?.founderEmail ?? '').toLowerCase() === email.toLowerCase()
+                  )
                   .catch(() => false)
               )
             );
