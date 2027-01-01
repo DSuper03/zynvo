@@ -11,6 +11,11 @@ const spec = {
       'Public-facing API surface for discovery, SEO generation, uploads, and telemetry in the Zynvo web application.',
   },
   servers: [{ url: SITE }],
+  components: {
+    securitySchemes: {
+      backendSession: { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' },
+    },
+  },
   paths: {
     '/api/health': {
       get: {
@@ -81,9 +86,10 @@ const spec = {
       },
     },
     '/api/imagekit-signature': {
-      get: {
+      post: {
         summary: 'Create ImageKit upload signature',
         operationId: 'getImagekitSignature',
+        security: [{ backendSession: [] }],
         responses: {
           '200': {
             description: 'Upload signature details',
@@ -95,6 +101,8 @@ const spec = {
       post: {
         summary: 'Upload an image',
         operationId: 'uploadImage',
+        security: [{ backendSession: [] }],
+        description: 'One JPEG, PNG, GIF or WebP image up to 2 MB.',
         responses: {
           '200': {
             description: 'Upload result',

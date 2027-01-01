@@ -1,3 +1,5 @@
+import { backendAuthHeaders } from './client-backend-auth';
+
 export function toBase64(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -56,6 +58,7 @@ export async function uploadImageToImageKit(
         
         const uploadResponse = await fetch(url, {
           method: 'POST',
+          headers: backendAuthHeaders(),
           body: formData,
           signal: controller.signal,
         });
@@ -114,6 +117,7 @@ export async function uploadImageDirectly(file: File, folder: string = '/posts')
         
         const uploadResponse = await fetch(url, {
           method: 'POST',
+          headers: backendAuthHeaders(),
           body: formData,
           signal: controller.signal,
         });

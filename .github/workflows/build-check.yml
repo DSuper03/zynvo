@@ -5,6 +5,9 @@ on:
     branches: [main, dev]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -19,15 +22,20 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           cache: npm
 
       - name: Install dependencies
         run: npm ci --legacy-peer-deps
+
+      - name: Browser security policy tests
+        run: node --test test/security-headers.test.cjs test/upload-policy.test.cjs
 
       - name: Leaderboard request and contract tests
         run: npm run test:leaderboard

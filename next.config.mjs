@@ -3,6 +3,9 @@ const securityHeaders = [
     key: 'Content-Security-Policy',
     value: `
       default-src 'self';
+      base-uri 'self';
+      object-src 'none';
+      frame-ancestors 'none';
       script-src 'self' 'unsafe-eval' 'unsafe-inline' https://*.clerk.accounts.dev https://clerk.accounts.dev https://clerk.com https://clerk.zynvosocial.com https://clerk.zynvosocial.com https://challenges.cloudflare.com https://www.googletagmanager.com https://accounts.google.com https://apis.google.com https://www.gstatic.com https://us-assets.i.posthog.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://adservice.google.com https://partner.googleadservices.com https://www.google.com https://*.adtrafficquality.google https://*.protect.clerk.com;
       script-src-elem 'self' 'unsafe-inline' https://*.clerk.accounts.dev https://clerk.accounts.dev https://clerk.com https://clerk.zynvosocial.com https://clerk.zynvosocial.com https://challenges.cloudflare.com https://www.googletagmanager.com https://accounts.google.com https://apis.google.com https://www.gstatic.com https://us-assets.i.posthog.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://adservice.google.com https://partner.googleadservices.com https://www.google.com https://*.adtrafficquality.google https://*.protect.clerk.com;
       style-src 'self' 'unsafe-inline';
