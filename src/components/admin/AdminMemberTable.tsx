@@ -1,8 +1,9 @@
 ﻿'use client';
 import { useState } from 'react';
 import { Search, Users } from 'lucide-react';
+import { filterMembers, memberLabel } from '@/lib/clubAdminView';
 
-type Member = { id: string; email: string; profileAvatar?: string | null };
+type Member = { id: string; name?: string | null; email?: string | null; profileAvatar?: string | null };
 export default function AdminMemberTable({
   members,
   busy,
@@ -13,12 +14,7 @@ export default function AdminMemberTable({
   onRemove: (id: string) => void;
 }) {
   const [query, setQuery] = useState('');
-  const filtered = members
-    .filter((member) =>
-      member.email.toLowerCase().includes(query.trim().toLowerCase())
-    )
-    .slice()
-    .sort((a, b) => a.email.localeCompare(b.email));
+  const filtered = filterMembers(members, query);
   return (
     <div>
       <label
@@ -33,7 +29,7 @@ export default function AdminMemberTable({
           id="club-member-search"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="Search members by email"
+          placeholder="Search members by name or email"
           className="app-input h-10 bg-app-bg pl-10"
         />
       </div>
@@ -69,7 +65,7 @@ export default function AdminMemberTable({
                       <Users className="h-8 w-8 shrink-0 rounded-full bg-app-raised p-2 text-zinc-400" />
                     )}
                     <span className="break-all text-zinc-200">
-                      {member.email}
+                      {memberLabel(member)}
                     </span>
                   </div>
                 </td>
@@ -78,7 +74,7 @@ export default function AdminMemberTable({
                     type="button"
                     onClick={() => onRemove(member.id)}
                     disabled={Boolean(busy)}
-                    aria-label={`Remove ${member.email} from club`}
+                    aria-label={`Remove ${memberLabel(member)} from club`}
                     className="inline-flex h-8 items-center rounded-lg border border-red-500/25 bg-red-500/10 px-3 text-xs font-medium text-red-300 transition-colors hover:bg-red-500/20 disabled:opacity-50"
                   >
                     {busy === `member:${member.id}` ? 'Removing…' : 'Remove'}
