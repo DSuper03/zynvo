@@ -61,7 +61,7 @@ export default function Page() {
         if (token) {
           try {
             const userRes = await axios.get(
-              `/api/v1/user/getUser`,
+              `/api/v1/user/getProfileSummary`,
               { headers: { authorization: `Bearer ${token}` } }
             );
             if (userRes.data?.user) {
