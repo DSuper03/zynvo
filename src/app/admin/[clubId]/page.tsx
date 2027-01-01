@@ -38,6 +38,7 @@ import ClubLogo from '@/components/ClubLogo';
 import EventTab from '@/components/eventTab';
 import MemberSelect from '@/components/MemberSelect';
 import { checkClubRole, type ClubRole } from '@/hooks/useClubRole';
+import { soonestFirst } from '@/lib/clubAdminView';
 
 type TabId = 'overview' | 'leadership' | 'members' | 'events' | 'settings';
 
@@ -379,7 +380,7 @@ export default function ClubAdminPage() {
 
   const members: any[] = Array.isArray(clubData?.members) ? clubData.members : [];
   const filledCoreSlots = [1, 2, 3].filter((n) => slotEmail(clubData[`coremember${n}`])).length;
-  const upcomingEvents = useMemo(() => events.filter(isUpcomingEvent), [events]);
+  const upcomingEvents = useMemo(() => soonestFirst(events.filter(isUpcomingEvent)), [events]);
   const nextEvent = upcomingEvents[0] ?? null;
   const nextEventBadge = parseDateBadge(nextEvent?.startDate);
   const totalPending = pendingLinksCount + pendingCoreInvites;
