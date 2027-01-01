@@ -62,26 +62,26 @@ export default function ClubNameEditor({
   };
 
   return (
-    <section className="mb-6 rounded-xl border border-yellow-400/20 bg-black/30 p-4 sm:p-5">
+    <div className="rounded-xl border border-app-border bg-app-bg/70 p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h3 className="font-semibold text-yellow-200">Club name</h3>
-          <p className="mt-1 text-sm text-zinc-400">
-            This name appears on your club, events, and posts.
+          <h3 className="text-sm font-semibold text-zinc-100">Club name</h3>
+          <p className="mt-0.5 text-xs text-zinc-400">
+            Appears on your club page, events, and posts.
           </p>
         </div>
         {!editing && (
           <button
             type="button"
             onClick={() => setEditing(true)}
-            className="inline-flex items-center gap-2 rounded-lg border border-yellow-400/30 px-3 py-2 text-sm font-medium text-yellow-200 hover:bg-yellow-400/10"
+            className="app-btn-secondary h-8 px-3 text-xs"
           >
-            <Pencil className="h-4 w-4" /> Edit name
+            <Pencil className="h-3.5 w-3.5" /> Edit name
           </button>
         )}
       </div>
       {editing ? (
-        <div className="mt-4 space-y-3">
+        <div className="mt-3 space-y-3">
           <label htmlFor="club-name" className="sr-only">
             New club name
           </label>
@@ -93,8 +93,12 @@ export default function ClubNameEditor({
             onChange={(event) => setName(event.target.value)}
             onKeyDown={(event) => {
               if (event.key === 'Enter') void save();
+              if (event.key === 'Escape') {
+                setName(clubName);
+                setEditing(false);
+              }
             }}
-            className="w-full rounded-lg border border-zinc-700 bg-[#0c0c0e] px-3 py-2.5 text-white outline-none focus:border-yellow-400"
+            className="app-input h-10 bg-app-surface"
             placeholder="Enter your club name"
           />
           <div className="flex flex-wrap gap-2">
@@ -104,12 +108,12 @@ export default function ClubNameEditor({
               disabled={
                 saving || name.trim().length < 2 || name.trim() === clubName
               }
-              className="inline-flex items-center gap-2 rounded-lg bg-yellow-400 px-4 py-2 font-semibold text-black hover:bg-yellow-300 disabled:cursor-not-allowed disabled:opacity-50"
+              className="app-btn-primary h-9 px-3.5 text-xs"
             >
               {saving ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
               ) : (
-                <Check className="h-4 w-4" />
+                <Check className="h-3.5 w-3.5" />
               )}
               {saving ? 'Saving…' : 'Save name'}
             </button>
@@ -120,15 +124,15 @@ export default function ClubNameEditor({
                 setEditing(false);
               }}
               disabled={saving}
-              className="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-zinc-300 hover:bg-white/5 disabled:opacity-50"
+              className="app-btn-ghost h-9 px-3 text-xs"
             >
-              <X className="h-4 w-4" /> Cancel
+              <X className="h-3.5 w-3.5" /> Cancel
             </button>
           </div>
         </div>
       ) : (
-        <p className="mt-3 break-words text-lg text-white">{clubName}</p>
+        <p className="mt-2 break-words text-base font-semibold text-white">{clubName}</p>
       )}
-    </section>
+    </div>
   );
 }

@@ -34,12 +34,14 @@ export default function ClubHeadsManager({
   canEdit,
   members,
   onSearch,
+  onHeadsChange,
 }: {
   clubId: string;
   token: string;
   canEdit: boolean;
   members: any[];
   onSearch: (query: string) => Promise<any[]>;
+  onHeadsChange?: (heads: ClubHead[], usedSeats: number, maxHeads: number) => void;
 }) {
   const [adding,setAdding] = useState(false);
   const [heads, setHeads] = useState<ClubHead[]>([]);
@@ -56,15 +58,19 @@ export default function ClubHeadsManager({
   const load = useCallback(async () => {
     try {
       const { data } = await axios.get<TeamResponse>(`/api/v1/clubs/${clubId}/team`);
-      setHeads(data.heads ?? []);
-      setUsedSeats(data.usedSeats ?? data.heads.length);
-      setMaxHeads(data.maxHeads ?? 3);
+      const nextHeads = data.heads ?? [];
+      const nextUsed = data.usedSeats ?? nextHeads.length;
+      const nextMax = data.maxHeads ?? 3;
+      setHeads(nextHeads);
+      setUsedSeats(nextUsed);
+      setMaxHeads(nextMax);
+      onHeadsChange?.(nextHeads, nextUsed, nextMax);
     } catch {
       toast.error('Could not load club heads');
     } finally {
       setLoading(false);
     }
-  }, [clubId]);
+  }, [clubId, onHeadsChange]);
 
   useEffect(() => { void load(); }, [load]);
 
@@ -90,7 +96,9 @@ export default function ClubHeadsManager({
     if (!editing) return;
     try {
       await axios.patch(`/api/v1/clubs/${clubId}/heads/${editing.id}`, { title: editing.title }, auth);
-      setHeads((prev) => prev.map((h) => (h.id === editing.id ? { ...h, title: editing.title.trim() } : h)));
+      const next = heads.map((h) => (h.id === editing.id ? { ...h, title: editing.title.trim() } : h));
+      setHeads(next);
+      onHeadsChange?.(next, usedSeats, maxHeads);
       setEditing(null);
       toast.success('Title updated');
     } catch (err) {
@@ -112,65 +120,121 @@ export default function ClubHeadsManager({
   const full = usedSeats >= maxHeads;
 
   return (
-    <section className="bg-[#111113] border border-zinc-800 rounded-2xl p-5 sm:p-6">
-      <div className="flex items-baseline justify-between gap-3 mb-1">
-        <h2 className="text-xl font-semibold text-yellow-300">Club Heads</h2>
-        <div className="flex items-center gap-3">
-          <span className="text-xs text-zinc-400">{usedSeats} of {maxHeads}</span>
-          {canEdit && !full && !loading && <button type="button" aria-expanded={adding} onClick={()=>setAdding(!adding)}
-            className="rounded-lg bg-yellow-400 px-3 py-2 text-sm font-semibold text-black">{adding?'Cancel':'+ Add head'}</button>}
+    <section className="app-card p-5 sm:p-6">
+      <div className="mb-1 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5">
+          <h2 className="app-section-title">Club Heads</h2>
+          <span className="inline-flex items-center rounded-full border border-app-border bg-app-raised px-2.5 py-0.5 text-xs font-medium tabular-nums text-zinc-300">
+            {usedSeats} / {maxHeads}
+          </span>
         </div>
+        {canEdit && !full && !loading && (
+          <button
+            type="button"
+            aria-expanded={adding}
+            onClick={() => setAdding(!adding)}
+            className={adding ? 'app-btn-secondary h-9 px-3 text-xs' : 'app-btn-primary h-9 px-3.5 text-xs'}
+          >
+            {adding ? 'Cancel' : '+ Add head'}
+          </button>
+        )}
       </div>
-      <p className="text-sm text-zinc-400 mb-4">
+      <p className="mb-5 text-sm text-zinc-400">
         Heads share management access, regardless of title. Only the founder can transfer ownership or delete the club.
       </p>
 
       {loading ? (
-        <div className="text-sm text-zinc-400"><Loader2 className="w-4 h-4 animate-spin inline mr-2" />Loading…</div>
+        <div className="flex items-center gap-2 py-4 text-sm text-zinc-400">
+          <Loader2 className="h-4 w-4 animate-spin text-yellow-400" />
+          Loading leadership…
+        </div>
       ) : (
-        <ul className="space-y-3 mb-6">
-          {usedSeats>heads.length && <li className="text-sm text-yellow-300">Founder ? Reserved seat</li>}
+        <ul className="space-y-2.5">
+          {usedSeats > heads.length && (
+            <li className="flex items-center gap-2 rounded-xl border border-yellow-400/25 bg-yellow-400/5 px-3.5 py-3 text-sm text-yellow-200">
+              <Crown className="h-4 w-4 text-yellow-400" aria-hidden />
+              <span>Founder · Reserved seat</span>
+            </li>
+          )}
           {heads.map((head) => (
-            <li key={head.id} className="flex items-center gap-3 border border-zinc-800 rounded-xl p-3">
-              <HeadAvatar name={head.name} src={head.profileAvatar} />
-              <div className="flex-1 min-w-0">
-                <div className="text-zinc-100 truncate flex items-center gap-1.5">
-                  {head.name ?? 'ZynvoSocial user'}
-                  {head.isFounder && <Crown className="w-3.5 h-3.5 text-yellow-400" aria-label="Founder" />}
+            <li
+              key={head.id}
+              className="flex flex-wrap items-center gap-3 rounded-xl border border-app-border bg-app-bg/70 p-3.5 transition-colors hover:border-app-border-strong"
+            >
+              <HeadAvatar name={head.name} src={head.profileAvatar} size={38} />
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2 text-sm font-medium text-zinc-100">
+                  <span className="truncate">{head.name ?? 'ZynvoSocial user'}</span>
+                  {head.isFounder && (
+                    <span className="inline-flex items-center gap-1 rounded-full border border-yellow-400/35 bg-yellow-400/10 px-2 py-0.5 text-[11px] font-semibold text-yellow-300">
+                      <Crown className="h-3 w-3" aria-hidden />
+                      Founder
+                    </span>
+                  )}
                 </div>
-                {!canEdit ? <p className="text-sm text-zinc-400">{head.title}</p> : editing?.id === head.id ? (
-                  <div className="flex items-center gap-2 mt-1">
+                {!canEdit ? (
+                  <p className="mt-0.5 text-xs text-zinc-400">{head.title}</p>
+                ) : editing?.id === head.id ? (
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
                     <input
                       autoFocus
                       list="club-head-titles"
                       maxLength={40}
                       value={editing.title}
                       onChange={(e) => setEditing({ id: head.id, title: e.target.value })}
-                      onKeyDown={(e) => { if (e.key === 'Enter') void saveTitle(); if (e.key === 'Escape') setEditing(null); }}
-                      className="bg-black border border-yellow-500/40 text-yellow-300 text-sm rounded-md px-2 py-1 w-full min-w-0"
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') void saveTitle();
+                        if (e.key === 'Escape') setEditing(null);
+                      }}
+                      className="h-9 min-w-[160px] flex-1 rounded-lg border border-yellow-400/50 bg-app-surface px-2.5 text-sm text-zinc-100 outline-none focus:ring-2 focus:ring-yellow-400/25 sm:max-w-[220px]"
                       aria-label="Title"
                     />
-                    <button onClick={() => void saveTitle()} disabled={!!busy || !editing.title.trim()} aria-label="Save title" className="text-green-400 disabled:opacity-50"><Check className="w-4 h-4" /></button>
-                    <button onClick={() => setEditing(null)} aria-label="Cancel" className="text-zinc-400"><X className="w-4 h-4" /></button>
+                    <button
+                      type="button"
+                      onClick={() => void saveTitle()}
+                      disabled={!!busy || !editing.title.trim()}
+                      aria-label="Save title"
+                      className="inline-flex h-9 items-center gap-1 rounded-lg bg-yellow-400 px-3 text-xs font-semibold text-black hover:bg-yellow-300 disabled:opacity-50"
+                    >
+                      <Check className="h-3.5 w-3.5" /> Save
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setEditing(null)}
+                      aria-label="Cancel"
+                      className="inline-flex h-9 items-center rounded-lg border border-app-border px-2.5 text-xs text-zinc-300 hover:bg-app-raised"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
                   </div>
                 ) : (
-                  <button
-                    onClick={() => setEditing({ id: head.id, title: head.title })}
-                    className="text-sm text-yellow-300/90 hover:text-yellow-200 inline-flex items-center gap-1"
-                    title="Change title"
-                  >
-                    {head.title}{head.isFounder ? ' · Founder' : ''} <Pencil className="w-3 h-3 opacity-60" />
-                  </button>
+                  <p className="mt-0.5 text-xs text-zinc-400">{head.title}</p>
                 )}
               </div>
-              {canEdit && !head.isFounder && (
-                <button
-                  onClick={() => void removeHead(head)}
-                  disabled={!!busy}
-                  className="text-xs text-red-400 hover:text-red-300 disabled:opacity-60"
-                >
-                  {busy === `remove:${head.id}` ? 'Removing…' : 'Remove'}
-                </button>
+              {canEdit && (
+                <div className="flex items-center gap-2">
+                  {editing?.id !== head.id && (
+                    <button
+                      type="button"
+                      onClick={() => setEditing({ id: head.id, title: head.title })}
+                      className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-app-border bg-app-surface px-2.5 text-xs font-medium text-zinc-200 transition-colors hover:border-app-border-strong hover:text-white"
+                      title="Change title"
+                    >
+                      <Pencil className="h-3 w-3 opacity-75" />
+                      Edit title
+                    </button>
+                  )}
+                  {!head.isFounder && (
+                    <button
+                      type="button"
+                      onClick={() => void removeHead(head)}
+                      disabled={!!busy}
+                      className="inline-flex h-8 items-center rounded-lg border border-red-500/25 bg-red-500/10 px-2.5 text-xs font-medium text-red-300 transition-colors hover:bg-red-500/20 disabled:opacity-50"
+                    >
+                      {busy === `remove:${head.id}` ? 'Removing…' : 'Remove'}
+                    </button>
+                  )}
+                </div>
               )}
             </li>
           ))}
@@ -182,30 +246,57 @@ export default function ClubHeadsManager({
       </datalist>
 
       {!canEdit ? null : full ? (
-        <p className="text-sm text-zinc-400">This club has {maxHeads} heads, the most allowed. Remove one to add someone else.</p>
+        <p className="mt-4 text-xs text-zinc-400">
+          This club has {maxHeads} heads, the maximum allowed. Remove one to add someone else.
+        </p>
       ) : (
-        <div hidden={!adding} className="space-y-3 border-t border-yellow-400/20 pt-4">
-          <h3 className="text-sm tracking-wide text-yellow-300/80">Add a head</h3>
-          <p className="text-xs text-zinc-400">Choose a registered Zynvo user. They get management access immediately and receive an email and notification.</p>
-          <MemberSelect members={members} value={email} onChange={setEmail} onSearch={onSearch} allowCustomEmail placeholder="Search anyone on ZynvoSocial" />
-          <input
-            list="club-head-titles"
-            maxLength={40}
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="Title, e.g. Joint Head"
-            className="w-full bg-black border border-yellow-500/40 text-yellow-400 p-2 rounded-lg"
-            aria-label="Title for the new head"
-          />
-          <button
-            onClick={() => void addHead()}
-            disabled={!!busy || !email || !title.trim()}
-            className="inline-flex items-center gap-2 bg-yellow-400 text-black px-4 py-2 rounded-lg hover:bg-yellow-300 font-semibold disabled:opacity-60 disabled:cursor-not-allowed"
-          >
-            {busy === 'add' ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserPlus className="w-4 h-4" />}
-            {busy === 'add' ? 'Adding…' : 'Add head'}
-          </button>
-          <p className="text-xs text-zinc-500">They must already have a ZynvoSocial account. They'll get an email.</p>
+        <div hidden={!adding} className="mt-4 space-y-3 rounded-xl border border-app-border bg-app-bg/70 p-4">
+          <div>
+            <h3 className="text-sm font-semibold text-zinc-100">Add a club head</h3>
+            <p className="mt-0.5 text-xs text-zinc-400">
+              Choose a registered Zynvo user. They get management access immediately and receive an email and push alert.
+            </p>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label className="mb-1.5 block text-xs font-medium text-zinc-400">Search user or email</label>
+              <MemberSelect
+                members={members}
+                value={email}
+                onChange={setEmail}
+                onSearch={onSearch}
+                allowCustomEmail
+                placeholder="Search anyone on ZynvoSocial"
+              />
+            </div>
+            <div>
+              <label htmlFor="new-club-head-title" className="mb-1.5 block text-xs font-medium text-zinc-400">
+                Leadership title
+              </label>
+              <input
+                id="new-club-head-title"
+                list="club-head-titles"
+                maxLength={40}
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="e.g. Joint Head"
+                className="app-input h-10 bg-app-surface"
+                aria-label="Title for the new head"
+              />
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <p className="text-xs text-zinc-500">Must already have a ZynvoSocial account.</p>
+            <button
+              type="button"
+              onClick={() => void addHead()}
+              disabled={!!busy || !email || !title.trim()}
+              className="app-btn-primary h-9 px-4 text-xs"
+            >
+              {busy === 'add' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <UserPlus className="h-3.5 w-3.5" />}
+              {busy === 'add' ? 'Adding…' : 'Add head'}
+            </button>
+          </div>
         </div>
       )}
     </section>

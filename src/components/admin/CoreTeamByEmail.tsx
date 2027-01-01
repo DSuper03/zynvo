@@ -38,6 +38,8 @@ interface Props {
   token: string;
   /** Called after core members change so the parent can refetch the club. */
   onChanged?: () => void;
+  /** Called whenever the pending invite count updates. */
+  onInvitesChange?: (count: number) => void;
 }
 
 /**
@@ -45,7 +47,7 @@ interface Props {
  * Renders nothing unless the caller is the club head (the server
  * answers 403 otherwise; the same check guards the add endpoint).
  */
-export default function CoreTeamByEmail({ clubId, token, onChanged }: Props) {
+export default function CoreTeamByEmail({ clubId, token, onChanged, onInvitesChange }: Props) {
   const [isHead, setIsHead] = useState(false);
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
@@ -58,6 +60,9 @@ export default function CoreTeamByEmail({ clubId, token, onChanged }: Props) {
   const onChangedRef = useRef(onChanged);
   onChangedRef.current = onChanged;
 
+  const onInvitesChangeRef = useRef(onInvitesChange);
+  onInvitesChangeRef.current = onInvitesChange;
+
   // Head check. The same call settles invites left from the old invite flow
   // (people with an account are added), so refresh the slots if any were.
   const checkHead = useCallback(async () => {
@@ -66,12 +71,15 @@ export default function CoreTeamByEmail({ clubId, token, onChanged }: Props) {
       const res = await axios.get<{ added?: number; invites?: PendingInvite[] }>(`/api/v1/clubs/${clubId}/core-invites`, {
         headers: { authorization: `Bearer ${token}` },
       });
+      const list = res.data?.invites ?? [];
       setIsHead(true);
-      setInvites(res.data?.invites ?? []);
+      setInvites(list);
+      onInvitesChangeRef.current?.(list.length);
       if ((res.data?.added ?? 0) > 0) onChangedRef.current?.();
     } catch {
       // 403 = not the head. Stay hidden.
       setIsHead(false);
+      onInvitesChangeRef.current?.(0);
     }
   }, [clubId, token]);
 
@@ -136,7 +144,9 @@ export default function CoreTeamByEmail({ clubId, token, onChanged }: Props) {
       await axios.delete(`/api/v1/clubs/${clubId}/core-invites/${invite.id}`, {
         headers: { authorization: `Bearer ${token}` },
       });
-      setInvites((current) => current.filter((item) => item.id !== invite.id));
+      const next = invites.filter((item) => item.id !== invite.id);
+      setInvites(next);
+      onInvitesChangeRef.current?.(next.length);
       toast.success(`Invitation to ${invite.email} cancelled`);
       onChanged?.();
     } catch (err: any) {
@@ -146,39 +156,67 @@ export default function CoreTeamByEmail({ clubId, token, onChanged }: Props) {
 
   return (
     <div className="space-y-4">
+      {invites.length > 0 && !open && (
+        <div className="space-y-2 rounded-xl border border-yellow-400/25 bg-yellow-400/5 p-3.5">
+          <p className="text-xs font-semibold uppercase tracking-wider text-yellow-300/90">
+            Pending invitations ({invites.length})
+          </p>
+          <ul className="space-y-2">
+            {invites.map((invite) => (
+              <li key={invite.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                <span className="min-w-0 break-all text-zinc-100">
+                  {invite.email}
+                  <span className="block text-xs text-zinc-400">
+                    Expires {new Date(invite.expiresAt).toLocaleDateString()}
+                  </span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => revokeInvite(invite)}
+                  className="inline-flex h-8 items-center gap-1 rounded-lg border border-red-500/25 bg-red-500/10 px-2.5 text-xs font-medium text-red-300 hover:bg-red-500/20"
+                >
+                  <X className="h-3 w-3" /> Revoke
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       {!open ? (
         <button
+          type="button"
           onClick={() => {
             setOpen(true);
             setResults(null);
           }}
-          className="inline-flex items-center gap-2 border border-yellow-400/60 text-yellow-300 px-4 py-2 rounded-lg hover:bg-yellow-400/10 font-semibold"
+          className="app-btn-secondary h-9 px-3.5 text-xs"
         >
-          <UserPlus className="w-4 h-4" />
-          Add people to core team
+          <UserPlus className="h-3.5 w-3.5 text-yellow-400" />
+          Invite or add by email
         </button>
       ) : (
-        <div className="bg-black border border-yellow-400/30 rounded-xl p-4 space-y-3">
-          <div className="flex items-center justify-between">
-            <h3 className="font-semibold text-yellow-300">Add core members</h3>
+        <div className="space-y-3 rounded-xl border border-app-border bg-app-bg/70 p-4">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-sm font-semibold text-zinc-100">Invite or add core members</h3>
             <button
+              type="button"
               onClick={() => {
                 setOpen(false);
                 setResults(null);
               }}
-              className="text-yellow-400/70 hover:text-yellow-300"
+              className="rounded-md p-1 text-zinc-400 hover:bg-app-raised hover:text-zinc-100"
               aria-label="Close"
             >
-              <X className="w-4 h-4" />
+              <X className="h-4 w-4" />
             </button>
           </div>
-          <p className="text-xs text-yellow-400/70">
-            Anyone with a Zynvo account is added to the core team right away and gets a
-            notification. Other email addresses receive an invitation to sign up and verify
-            that address. Invitations reserve one of the 3 core-team seats for 30 days.
+          <p className="text-xs leading-relaxed text-zinc-400">
+            Anyone with a Zynvo account joins right away and gets a notification. Other email
+            addresses receive an invitation that reserves one of the 3 core-team seats for 30 days.
           </p>
           <div className="space-y-2">
-            <label className="block text-xs font-medium text-yellow-300">Search people on Zynvo</label>
+            <label className="block text-xs font-medium text-zinc-400">Search people on Zynvo</label>
             <MemberSelect
               members={[]}
               value=""
@@ -199,55 +237,59 @@ export default function CoreTeamByEmail({ clubId, token, onChanged }: Props) {
                 {picked.map((p) => (
                   <span
                     key={p.email}
-                    className="inline-flex items-center gap-1 pl-3 pr-1 py-1 rounded-full text-xs bg-yellow-400/15 text-yellow-200 border border-yellow-400/40"
+                    className="inline-flex items-center gap-1 rounded-full border border-yellow-400/35 bg-yellow-400/10 py-1 pl-3 pr-1 text-xs text-yellow-200"
                   >
                     <span className="break-all">{p.email}</span>
                     <button
                       type="button"
                       onClick={() => setPicked((prev) => prev.filter((x) => x.email !== p.email))}
-                      className="p-0.5 rounded-full hover:bg-yellow-400/20"
+                      className="rounded-full p-0.5 hover:bg-yellow-400/20"
                       aria-label={`Remove ${p.email}`}
                     >
-                      <X className="w-3 h-3" />
+                      <X className="h-3 w-3" />
                     </button>
                   </span>
                 ))}
               </div>
             )}
           </div>
-          <label className="block text-xs font-medium text-yellow-300">
-            Or paste emails (comma or new line separated)
-          </label>
-          <textarea
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            rows={3}
-            placeholder={'alex@college.edu\nsam@college.edu'}
-            className="w-full bg-zinc-950 text-yellow-300 border border-yellow-500/40 rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-yellow-400/60"
-          />
+          <div>
+            <label htmlFor="core-invite-emails" className="mb-1.5 block text-xs font-medium text-zinc-400">
+              Or paste emails (comma or new line separated)
+            </label>
+            <textarea
+              id="core-invite-emails"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              rows={3}
+              placeholder={'alex@college.edu\nsam@college.edu'}
+              className="w-full rounded-lg border border-app-border bg-app-surface p-2.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-yellow-400/60 focus:outline-none focus:ring-2 focus:ring-yellow-400/20"
+            />
+          </div>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className={`text-xs ${tooMany ? 'text-red-400' : 'text-yellow-400/60'}`}>
+            <span className={`text-xs ${tooMany ? 'text-red-400' : 'text-zinc-500'}`}>
               {emails.length} {emails.length === 1 ? 'person' : 'people'}
               {tooMany ? ` — max ${MAX_EMAILS}` : ''}
             </span>
             <button
+              type="button"
               onClick={submit}
               disabled={submitting || emails.length === 0 || tooMany}
-              className="inline-flex items-center gap-2 bg-yellow-400 text-black px-4 py-2 rounded-lg hover:bg-yellow-300 font-semibold disabled:opacity-50"
+              className="app-btn-primary h-9 px-4 text-xs"
             >
-              {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
-              Add
+              {submitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+              Send &amp; add
             </button>
           </div>
 
           {results && (
-            <ul className="space-y-1.5 pt-2 border-t border-yellow-400/20">
+            <ul className="space-y-1.5 border-t border-app-border pt-3">
               {results.map((r) => {
                 const style = STATUS_STYLE[r.status] ?? STATUS_STYLE.invalid;
                 return (
                   <li key={r.email} className="flex flex-wrap items-center justify-between gap-2 text-sm">
-                    <span className="text-yellow-200 break-all">{r.email}</span>
-                    <span className={`px-2 py-0.5 rounded-full text-xs font-semibold border ${style.className}`}>
+                    <span className="break-all text-zinc-200">{r.email}</span>
+                    <span className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold ${style.className}`}>
                       {style.label}
                     </span>
                   </li>
@@ -257,21 +299,21 @@ export default function CoreTeamByEmail({ clubId, token, onChanged }: Props) {
           )}
 
           {invites.length > 0 && (
-            <div className="space-y-2 pt-3 border-t border-yellow-400/20">
-              <h4 className="text-xs font-semibold uppercase tracking-wide text-yellow-300">Pending invitations</h4>
+            <div className="space-y-2 border-t border-app-border pt-3">
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">Pending invitations</h4>
               <ul className="space-y-2">
                 {invites.map((invite) => (
                   <li key={invite.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
-                    <span className="text-yellow-100 break-all">
+                    <span className="break-all text-zinc-200">
                       {invite.email}
-                      <span className="block text-xs text-yellow-400/60">
+                      <span className="block text-xs text-zinc-500">
                         Expires {new Date(invite.expiresAt).toLocaleDateString()}
                       </span>
                     </span>
                     <button
                       type="button"
                       onClick={() => revokeInvite(invite)}
-                      className="inline-flex items-center gap-1 rounded border border-red-500/40 px-2 py-1 text-xs text-red-300 hover:bg-red-500/10"
+                      className="inline-flex h-8 items-center gap-1 rounded-lg border border-red-500/25 bg-red-500/10 px-2.5 text-xs font-medium text-red-300 hover:bg-red-500/20"
                     >
                       <X className="h-3 w-3" /> Cancel
                     </button>

@@ -1262,9 +1262,9 @@ export default function ZynvoDashboard() {
                       <span className="ml-2 text-xs text-zinc-500">Core team</span>
                     )}
                   </Button>
-                  <button type="button" className="block mt-3 text-sm font-semibold text-yellow-300 hover:underline"
+                  <button type="button" className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-yellow-300 hover:underline"
                     onClick={() => navigate.push(`/admin/${adminClub.clubId}#leadership`)}>
-                    Leadership &amp; Club Structure ?
+                    Leadership &amp; Club Structure →
                   </button>
                 </div>
               )}

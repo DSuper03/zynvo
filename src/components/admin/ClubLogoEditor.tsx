@@ -85,16 +85,16 @@ export default function ClubLogoEditor({ clubId, clubName, token, currentLogo, o
   };
 
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-      <div className="relative w-24 h-24 rounded-2xl overflow-hidden border-2 border-yellow-400/30 bg-black shrink-0">
+    <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+      <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl border border-app-border bg-app-bg">
         {preview ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={preview} alt="New logo preview" className="w-full h-full object-cover" />
+          <img src={preview} alt="New logo preview" className="h-full w-full object-cover" />
         ) : (
           <ClubLogo src={currentLogo} name={clubName} fill className="object-cover" />
         )}
       </div>
-      <div className="space-y-2 min-w-0">
+      <div className="min-w-0 space-y-2">
         <input
           ref={inputRef}
           id="club-logo-input"
@@ -107,9 +107,9 @@ export default function ClubLogoEditor({ clubId, clubName, token, currentLogo, o
           <button
             type="button"
             onClick={() => inputRef.current?.click()}
-            className="inline-flex items-center gap-2 border border-yellow-400/60 text-yellow-300 px-4 py-2 rounded-lg hover:bg-yellow-400/10 font-semibold"
+            className="app-btn-secondary h-9 px-3.5 text-xs"
           >
-            <Upload className="w-4 h-4" />
+            <Upload className="h-3.5 w-3.5 text-yellow-400" />
             Change logo
           </button>
         ) : (
@@ -118,23 +118,23 @@ export default function ClubLogoEditor({ clubId, clubName, token, currentLogo, o
               type="button"
               onClick={save}
               disabled={saving}
-              className="inline-flex items-center gap-2 bg-yellow-400 text-black px-4 py-2 rounded-lg hover:bg-yellow-300 font-semibold disabled:opacity-50"
+              className="app-btn-primary h-9 px-3.5 text-xs"
             >
-              {saving && <Loader2 className="w-4 h-4 animate-spin" />}
+              {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               {saving ? 'Saving…' : 'Save logo'}
             </button>
             <button
               type="button"
               onClick={reset}
               disabled={saving}
-              className="text-sm text-yellow-400/70 hover:text-yellow-300 disabled:opacity-50"
+              className="app-btn-ghost h-9 px-3 text-xs"
             >
               Cancel
             </button>
           </div>
         )}
-        <p className="text-xs text-yellow-400/60">
-          Square images look best. Larger than 2 MB will be compressed.
+        <p className="text-xs text-zinc-500">
+          Square images look best. Files over 2 MB are compressed automatically.
         </p>
       </div>
     </div>
