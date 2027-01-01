@@ -25,14 +25,14 @@ const endpoints = [
     description: 'Returns cached SEO records when available.',
   },
   {
-    method: 'GET',
+    method: 'POST',
     path: '/api/imagekit-signature',
-    description: 'Creates upload signatures for client-side ImageKit uploads.',
+    description: 'Creates an ImageKit upload signature for a signed-in user.',
   },
   {
     method: 'POST',
     path: '/api/upload/image',
-    description: 'Uploads images used by the platform.',
+    description: 'Uploads one JPEG, PNG, WebP or GIF up to 2 MB for a signed-in user.',
   },
   {
     method: 'POST',

@@ -4,6 +4,12 @@ import { createErrorId } from '@/lib/safe-error';
 import { resolveRequestId } from '@/lib/server/request';
 import { applySecurityHeaders } from '@/lib/server/headers';
 import { getRuntimeEnv } from '@/lib/server/runtime-env';
+import {
+  authorizeUpload,
+  parseImageUpload,
+  UploadError,
+  uploadErrorResponse,
+} from '@/lib/server/upload-policy';
 
 export const runtime = 'nodejs';
 
@@ -31,34 +37,20 @@ export async function POST(request: NextRequest) {
   const secureHeaders = new Headers();
   secureHeaders.set('x-request-id', requestId);
   applySecurityHeaders(secureHeaders);
+  secureHeaders.set('Cache-Control', 'private, no-store');
 
   try {
-    const formData = await request.formData();
-    const file = formData.get('image') as File;
-    const folder = (formData.get('folder') as string) || '/posts';
-
-    if (!file) {
-      return NextResponse.json(
-        { error: 'No file provided' },
-        { status: 400, headers: secureHeaders }
-      );
-    }
-
-    const bytes = await file.arrayBuffer();
-    const buffer = Buffer.from(bytes);
-
-    const uploadResponse = await getImageKitClient().upload({
-      file: buffer,
-      fileName: file.name,
-      folder,
-    });
+    await authorizeUpload(request);
+    const image = await parseImageUpload(request);
+    const uploadResponse = await getImageKitClient().upload(image);
 
     return NextResponse.json(
       { url: uploadResponse.url, fileId: uploadResponse.fileId },
       { headers: secureHeaders }
     );
   } catch (error) {
-    console.error(`[${errorId}] Upload failed:`, error);
+    if (error instanceof UploadError) return uploadErrorResponse(error);
+    console.error(`[${errorId}] Upload failed`);
     return NextResponse.json(
       { error: 'Upload failed. Please try again later.', errorId },
       { status: 500, headers: secureHeaders }

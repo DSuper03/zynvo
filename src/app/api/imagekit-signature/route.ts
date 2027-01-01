@@ -2,16 +2,35 @@ import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { createErrorId } from '@/lib/safe-error';
 import { getRuntimeEnv } from '@/lib/server/runtime-env';
+import {
+  authorizeUpload,
+  readUploadBody,
+  UploadError,
+  uploadErrorResponse,
+} from '@/lib/server/upload-policy';
 
 export const runtime = 'nodejs';
 
 export async function POST(request: NextRequest) {
   const errorId = createErrorId();
   try {
-    const { fileName } = (await request.json()) as { fileName?: string };
+    await authorizeUpload(request);
+    const body = await readUploadBody(request, 4096);
+    const payload: unknown = await body.json().catch(() => null);
+    const fileName =
+      payload && typeof payload === 'object' && 'fileName' in payload
+        ? payload.fileName
+        : null;
 
-    if (!fileName) {
-      return NextResponse.json({ error: 'fileName is required' }, { status: 400 });
+    if (
+      typeof fileName !== 'string' ||
+      !fileName.trim() ||
+      fileName.length > 255
+    ) {
+      return NextResponse.json(
+        { error: 'fileName is required' },
+        { status: 400 }
+      );
     }
 
     const privateKey = getRuntimeEnv('IMAGEKIT_PRIVATE_KEY');
@@ -35,13 +54,17 @@ export async function POST(request: NextRequest) {
       .update(stringToSign)
       .digest('hex');
 
-    return NextResponse.json({
-      signature,
-      expire: expire_seconds,
-      publicKey: getRuntimeEnv('NEXT_PUBLIC_IMAGEKIT_PUBLIC_KEY'),
-    });
+    return NextResponse.json(
+      {
+        signature,
+        expire: expire_seconds,
+        publicKey: getRuntimeEnv('NEXT_PUBLIC_IMAGEKIT_PUBLIC_KEY'),
+      },
+      { headers: { 'Cache-Control': 'private, no-store' } }
+    );
   } catch (error) {
-    console.error(`[${errorId}] Error generating ImageKit signature:`, error);
+    if (error instanceof UploadError) return uploadErrorResponse(error);
+    console.error(`[${errorId}] Error generating ImageKit signature`);
     return NextResponse.json(
       { error: 'Unable to generate upload signature right now.', errorId },
       { status: 500 }
