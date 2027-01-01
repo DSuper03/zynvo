@@ -23,14 +23,20 @@ const errorMsg = (err: any, fallback: string): string => err?.response?.data?.ms
 export default function ParentClubManager({
   clubId,
   clubName,
+  canEdit,
+  onPending,
   collegeName,
   token,
 }: {
   clubId: string;
   clubName: string;
+  canEdit:boolean;
+  onPending:(count:number)=>void;
   collegeName: string;
   token: string;
 }) {
+  const [selected,setSelected]=useState<ClubCard|null>(null);
+  const [failed,setFailed]=useState(false);
   const [team, setTeam] = useState<TeamResponse>({ parentClub: null, subClubs: [] });
   const [requests, setRequests] = useState<LinkRequests>({ incoming: [], outgoing: null });
   const [campusClubs, setCampusClubs] = useState<ClubCard[]>([]);
@@ -41,29 +47,33 @@ export default function ParentClubManager({
 
   const load = useCallback(async () => {
     try {
+      setFailed(false);
       const [teamRes, reqRes] = await Promise.all([
         axios.get<TeamResponse>(`/api/v1/clubs/${clubId}/team`),
-        axios.get<LinkRequests>(`/api/v1/clubs/${clubId}/link-requests`, auth),
+        canEdit ? axios.get<LinkRequests>(`/api/v1/clubs/${clubId}/link-requests`, auth)
+          : Promise.resolve({data:{incoming:[],outgoing:null}}),
       ]);
       setTeam({ parentClub: teamRes.data.parentClub ?? null, subClubs: teamRes.data.subClubs ?? [] });
+      onPending((reqRes.data.incoming?.length || 0) + Number(!!reqRes.data.outgoing));
+      setSelected(null);
       setRequests({ incoming: reqRes.data.incoming ?? [], outgoing: reqRes.data.outgoing ?? null });
     } catch {
-      // Older servers have no team endpoints yet: hide nothing, just show empty state.
+      setFailed(true);
     } finally {
       setLoading(false);
     }
-  }, [clubId, auth]);
+  }, [clubId, auth,canEdit,onPending]);
 
   useEffect(() => { void load(); }, [load]);
 
   // Clubs from the same college are the only possible parents.
   useEffect(() => {
-    if (!collegeName) return;
+    if (!collegeName || !canEdit) return;
     axios
       .get<{ clubs: ClubCard[] }>(`/api/v1/clubs/public`, { params: { collegeName, limit: 100 } })
       .then(({ data }) => setCampusClubs((data.clubs ?? []).filter((c) => c.id !== clubId)))
       .catch(() => setCampusClubs([]));
-  }, [collegeName, clubId]);
+  }, [collegeName, clubId,canEdit]);
 
   const run = async (key: string, action: () => Promise<void>) => {
     if (busy) return;
@@ -105,31 +115,44 @@ export default function ParentClubManager({
 
   const isSubClub = !!team.parentClub;
   const hasSubClubs = team.subClubs.length > 0;
+  const children=team.parentClub?[{id:clubId,name:clubName}]:team.subClubs;
+  const root=team.parentClub || {id:clubId,name:clubName};
   const btn = 'px-3 py-1.5 rounded-lg text-sm font-semibold disabled:opacity-60 disabled:cursor-not-allowed';
 
   return (
     <section className="bg-[#111113] border border-zinc-800 rounded-2xl p-5 sm:p-6">
-      <h2 className="text-xl font-semibold mb-1 text-yellow-300 flex items-center gap-2"><Network className="w-5 h-5" />Parent club &amp; sub-clubs</h2>
+      <h2 className="text-xl font-semibold mb-1 text-yellow-300 flex items-center gap-2"><Network className="w-5 h-5" />Club structure</h2>
       <p className="text-sm text-zinc-400 mb-4">
-        List {clubName} under a bigger club (like a society&apos;s wings), or see the clubs listed under it. This only shows the connection; neither club gets control over the other.
+        Clubs at the same college can link to one parent. Each club keeps its own admin rights.
       </p>
 
-      {loading ? (
+      {failed ? <button className="text-yellow-300" onClick={()=>void load()}>Could not load club structure. Retry</button> : loading ? (
         <div className="text-sm text-zinc-400"><Loader2 className="w-4 h-4 animate-spin inline mr-2" />Loading…</div>
       ) : (
         <div className="space-y-5">
-          {isSubClub && (
-            <div className="flex items-center justify-between gap-3 border border-zinc-800 rounded-xl p-3">
-              <span>Part of <Link href={`/clubs/${team.parentClub!.id}`} className="text-yellow-300 hover:underline">{team.parentClub!.name}</Link></span>
-              <button
-                onClick={() => void unlink(clubId, `Stop listing ${clubName} under ${team.parentClub!.name}?`)}
-                disabled={!!busy}
-                className="text-xs text-red-400 hover:text-red-300 disabled:opacity-60"
-              >
-                Remove link
-              </button>
+          <div className="overflow-x-auto rounded-xl border border-zinc-800 bg-[#0d0d10] p-4" style={{backgroundImage:'radial-gradient(#323237 1px, transparent 1px)',backgroundSize:'14px 14px'}}>
+            <div className="flex min-w-full flex-col items-center" style={{minWidth:Math.max(1,children.length)*116}}>
+              <Link className="flex items-center gap-2 rounded-xl border border-yellow-500/60 bg-[#322a14] px-4 py-3 text-sm font-semibold text-yellow-200" href={`/clubs/${root.id}`}>
+                <Network size={17}/>{root.name}
+              </Link>
+              {children.length>0 && <>
+                <div className="h-5 w-px bg-zinc-500"/>
+                <div className="flex w-full">
+                  {children.map(child=><div className="relative flex flex-1 flex-col items-center px-1" key={child.id}>
+                    <div className="absolute inset-x-0 top-0 h-px bg-zinc-500" style={{left:children[0]===child?'50%':0,right:children[children.length-1]===child?'50%':0}}/>
+                    <div className="h-5 w-px bg-zinc-500"/>
+                    <button type="button" aria-pressed={selected?.id===child.id} onClick={()=>setSelected(child)}
+                      className="w-full flex-1 break-words rounded-lg border border-zinc-700 bg-zinc-900 p-2 text-sm text-white hover:border-yellow-400 aria-pressed:border-yellow-400">{child.name}</button>
+                  </div>)}
+                </div>
+              </>}
             </div>
-          )}
+          </div>
+          {children.length>0 && !selected && <p className="text-xs text-zinc-400">Select a sub-club to see its link.</p>}
+          {selected && <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-zinc-900 p-3 text-sm">
+            <Link className="text-yellow-300 hover:underline" href={`/clubs/${selected.id}`}>{selected.name} ? Part of {root.name}</Link>
+            {canEdit && <button className="text-red-300" disabled={!!busy} onClick={()=>void unlink(selected.id,`Remove the link between ${selected.name} and ${root.name}?`)}>Remove link</button>}
+          </div>}
 
           {requests.outgoing && (
             <div className="flex items-center justify-between gap-3 border border-yellow-400/20 rounded-xl p-3 text-sm">
@@ -160,25 +183,7 @@ export default function ParentClubManager({
             </div>
           )}
 
-          {hasSubClubs && (
-            <div className="space-y-2">
-              <h3 className="text-sm tracking-wide text-yellow-300/80">Sub-clubs of {clubName}</h3>
-              {team.subClubs.map((s) => (
-                <div key={s.id} className="flex items-center justify-between gap-3 border border-zinc-800 rounded-xl p-3 text-sm">
-                  <Link href={`/clubs/${s.id}`} className="text-zinc-100 hover:underline">{s.name}</Link>
-                  <button
-                    onClick={() => void unlink(s.id, `Stop listing ${s.name} under ${clubName}?`)}
-                    disabled={!!busy}
-                    className="text-xs text-red-400 hover:text-red-300 disabled:opacity-60"
-                  >
-                    Remove
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {!isSubClub && !hasSubClubs && !requests.outgoing && (
+          {canEdit && !isSubClub && !hasSubClubs && !requests.outgoing && (
             <div className="space-y-3 border-t border-yellow-400/20 pt-4">
               <h3 className="text-sm tracking-wide text-yellow-300/80">List {clubName} under a parent club</h3>
               <select

@@ -15,8 +15,7 @@ import CoreTeamByEmail from "@/components/admin/CoreTeamByEmail";
 import ClubLogoEditor from "@/components/admin/ClubLogoEditor";
 import DeleteClubSection from "@/components/admin/DeleteClubSection";
 import ClubNameEditor from "@/components/admin/ClubNameEditor";
-import ClubHeadsManager from "@/components/admin/ClubHeadsManager";
-import ParentClubManager from "@/components/admin/ParentClubManager";
+import ClubLeadership from "@/components/admin/ClubLeadership";
 
 export default function ClubAdminPage() {
   const params = useParams();
@@ -232,6 +231,9 @@ export default function ClubAdminPage() {
 
         {clubData && clubData.name && (
           <div className="space-y-10">
+            <ClubLeadership key={String(clubId)} clubId={String(clubId)} clubName={clubData.name}
+              collegeName={clubData.collegeName ?? ''} token={token}
+              members={clubData.members ?? []} onSearch={searchPeople} />
             <section className="bg-[#111113] border border-zinc-800 rounded-2xl p-5 sm:p-6">
               <ClubNameEditor
                 clubId={String(clubId)}
@@ -307,20 +309,6 @@ export default function ClubAdminPage() {
                 </div>
               </div>
             )}
-
-            <ClubHeadsManager
-              clubId={String(clubId)}
-              token={token}
-              members={clubData.members ?? []}
-              onSearch={searchPeople}
-            />
-
-            <ParentClubManager
-              clubId={String(clubId)}
-              clubName={clubData.name}
-              collegeName={clubData.collegeName ?? ''}
-              token={token}
-            />
 
             <section className="bg-[#111113] border border-zinc-800 rounded-2xl p-5 sm:p-6">
               <h2 className="text-xl font-semibold mb-4 text-yellow-300">Core Members</h2>
