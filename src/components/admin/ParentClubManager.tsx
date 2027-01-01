@@ -20,17 +20,34 @@ const errorMsg = (err: any, fallback: string): string => err?.response?.data?.ms
  * shows the connection on both club pages: neither club gets control over the
  * other. A head of the sub-club asks; a head of the parent approves.
  */
+type StructureSummary = {
+  parentClub: ClubCard | null;
+  subClubs: ClubCard[];
+  incoming: LinkRequests['incoming'];
+  outgoing: LinkRequests['outgoing'];
+};
+
 export default function ParentClubManager({
   clubId,
   clubName,
+  canEdit,
+  onPending,
+  onStructureChange,
   collegeName,
   token,
+  refreshKey = 0,
 }: {
   clubId: string;
   clubName: string;
+  canEdit: boolean;
+  onPending: (count: number) => void;
+  onStructureChange?: (summary: StructureSummary) => void;
   collegeName: string;
   token: string;
+  refreshKey?: number;
 }) {
+  const [selected,setSelected]=useState<ClubCard|null>(null);
+  const [failed,setFailed]=useState(false);
   const [team, setTeam] = useState<TeamResponse>({ parentClub: null, subClubs: [] });
   const [requests, setRequests] = useState<LinkRequests>({ incoming: [], outgoing: null });
   const [campusClubs, setCampusClubs] = useState<ClubCard[]>([]);
@@ -41,29 +58,36 @@ export default function ParentClubManager({
 
   const load = useCallback(async () => {
     try {
+      setFailed(false);
       const [teamRes, reqRes] = await Promise.all([
         axios.get<TeamResponse>(`/api/v1/clubs/${clubId}/team`),
-        axios.get<LinkRequests>(`/api/v1/clubs/${clubId}/link-requests`, auth),
+        canEdit ? axios.get<LinkRequests>(`/api/v1/clubs/${clubId}/link-requests`, auth)
+          : Promise.resolve({data:{incoming:[],outgoing:null}}),
       ]);
-      setTeam({ parentClub: teamRes.data.parentClub ?? null, subClubs: teamRes.data.subClubs ?? [] });
-      setRequests({ incoming: reqRes.data.incoming ?? [], outgoing: reqRes.data.outgoing ?? null });
+      const nextTeam = { parentClub: teamRes.data.parentClub ?? null, subClubs: teamRes.data.subClubs ?? [] };
+      const nextReq = { incoming: reqRes.data.incoming ?? [], outgoing: reqRes.data.outgoing ?? null };
+      setTeam(nextTeam);
+      onPending(nextReq.incoming.length + Number(!!nextReq.outgoing));
+      onStructureChange?.({ ...nextTeam, ...nextReq });
+      setSelected(null);
+      setRequests(nextReq);
     } catch {
-      // Older servers have no team endpoints yet: hide nothing, just show empty state.
+      setFailed(true);
     } finally {
       setLoading(false);
     }
-  }, [clubId, auth]);
+  }, [clubId, auth, canEdit, onPending, onStructureChange]);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { void load(); }, [load, refreshKey]);
 
   // Clubs from the same college are the only possible parents.
   useEffect(() => {
-    if (!collegeName) return;
+    if (!collegeName || !canEdit) return;
     axios
       .get<{ clubs: ClubCard[] }>(`/api/v1/clubs/public`, { params: { collegeName, limit: 100 } })
       .then(({ data }) => setCampusClubs((data.clubs ?? []).filter((c) => c.id !== clubId)))
       .catch(() => setCampusClubs([]));
-  }, [collegeName, clubId]);
+  }, [collegeName, clubId,canEdit]);
 
   const run = async (key: string, action: () => Promise<void>) => {
     if (busy) return;
@@ -105,95 +129,190 @@ export default function ParentClubManager({
 
   const isSubClub = !!team.parentClub;
   const hasSubClubs = team.subClubs.length > 0;
-  const btn = 'px-3 py-1.5 rounded-lg text-sm font-semibold disabled:opacity-60 disabled:cursor-not-allowed';
+  const children = team.parentClub ? [{ id: clubId, name: clubName }] : team.subClubs;
+  const root = team.parentClub || { id: clubId, name: clubName };
 
   return (
-    <section className="bg-[#111113] border border-zinc-800 rounded-2xl p-5 sm:p-6">
-      <h2 className="text-xl font-semibold mb-1 text-yellow-300 flex items-center gap-2"><Network className="w-5 h-5" />Parent club &amp; sub-clubs</h2>
-      <p className="text-sm text-zinc-400 mb-4">
-        List {clubName} under a bigger club (like a society&apos;s wings), or see the clubs listed under it. This only shows the connection; neither club gets control over the other.
+    <section className="app-card p-5 sm:p-6">
+      <div className="mb-1 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="app-section-title flex items-center gap-2">
+          <Network className="h-[18px] w-[18px] text-yellow-400" />
+          Club Structure
+        </h2>
+        {requests.incoming.length > 0 && (
+          <span className="inline-flex items-center rounded-full border border-yellow-400/35 bg-yellow-400/10 px-2.5 py-0.5 text-xs font-semibold text-yellow-300">
+            {requests.incoming.length} pending
+          </span>
+        )}
+      </div>
+      <p className="mb-5 text-sm text-zinc-400">
+        Clubs at the same college can link to one parent. Each club keeps its own admin rights.
       </p>
 
-      {loading ? (
-        <div className="text-sm text-zinc-400"><Loader2 className="w-4 h-4 animate-spin inline mr-2" />Loading…</div>
+      {failed ? (
+        <button type="button" className="app-btn-secondary h-9 px-3 text-xs text-yellow-300" onClick={() => void load()}>
+          Could not load club structure. Retry
+        </button>
+      ) : loading ? (
+        <div className="flex items-center gap-2 py-4 text-sm text-zinc-400">
+          <Loader2 className="h-4 w-4 animate-spin text-yellow-400" />
+          Loading structure…
+        </div>
       ) : (
-        <div className="space-y-5">
-          {isSubClub && (
-            <div className="flex items-center justify-between gap-3 border border-zinc-800 rounded-xl p-3">
-              <span>Part of <Link href={`/clubs/${team.parentClub!.id}`} className="text-yellow-300 hover:underline">{team.parentClub!.name}</Link></span>
-              <button
-                onClick={() => void unlink(clubId, `Stop listing ${clubName} under ${team.parentClub!.name}?`)}
-                disabled={!!busy}
-                className="text-xs text-red-400 hover:text-red-300 disabled:opacity-60"
+        <div className="space-y-4">
+          <div
+            className="overflow-x-auto rounded-xl border border-app-border bg-app-bg p-5"
+            style={{ backgroundImage: 'radial-gradient(rgba(161,161,170,0.16) 1px, transparent 1px)', backgroundSize: '14px 14px' }}
+          >
+            <div className="flex min-w-full flex-col items-center" style={{ minWidth: Math.max(1, children.length) * 124 }}>
+              <Link
+                className="inline-flex items-center gap-2 rounded-xl border border-yellow-400/50 bg-yellow-400/10 px-4 py-2.5 text-sm font-semibold text-yellow-200 transition-colors hover:bg-yellow-400/15"
+                href={`/clubs/${root.id}`}
               >
-                Remove link
-              </button>
+                <Network className="h-4 w-4 text-yellow-400" />
+                {root.name}
+              </Link>
+              {children.length > 0 ? (
+                <>
+                  <div className="h-5 w-px bg-zinc-600" />
+                  <div className="flex w-full max-w-2xl justify-center">
+                    {children.map((child, idx) => (
+                      <div className="relative flex flex-1 flex-col items-center px-1.5" key={child.id}>
+                        {children.length > 1 && (
+                          <div
+                            className="absolute inset-x-0 top-0 h-px bg-zinc-600"
+                            style={{
+                              left: idx === 0 ? '50%' : 0,
+                              right: idx === children.length - 1 ? '50%' : 0,
+                            }}
+                          />
+                        )}
+                        <div className="h-5 w-px bg-zinc-600" />
+                        <button
+                          type="button"
+                          aria-pressed={selected?.id === child.id}
+                          onClick={() => setSelected(selected?.id === child.id ? null : child)}
+                          className="w-full break-words rounded-lg border border-app-border bg-app-surface px-2.5 py-2 text-xs font-medium text-zinc-100 transition-colors hover:border-yellow-400/50 aria-pressed:border-yellow-400 aria-pressed:bg-yellow-400/10 aria-pressed:text-yellow-200 sm:text-sm"
+                        >
+                          {child.name}
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              ) : (
+                <p className="mt-3 text-xs text-zinc-500">No linked sub-clubs yet.</p>
+              )}
+            </div>
+          </div>
+
+          {children.length > 0 && !selected && (
+            <p className="text-xs text-zinc-500">Select a sub-club above to inspect or remove its link.</p>
+          )}
+          {selected && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-app-border bg-app-bg/70 p-3.5 text-sm">
+              <div className="min-w-0">
+                <Link className="font-medium text-yellow-300 hover:underline" href={`/clubs/${selected.id}`}>
+                  {selected.name} → Part of {root.name}
+                </Link>
+                <p className="text-xs text-zinc-500">Display-only link. Neither club inherits admin rights.</p>
+              </div>
+              {canEdit && (
+                <button
+                  type="button"
+                  className="inline-flex h-8 items-center rounded-lg border border-red-500/25 bg-red-500/10 px-3 text-xs font-medium text-red-300 transition-colors hover:bg-red-500/20 disabled:opacity-50"
+                  disabled={!!busy}
+                  onClick={() => void unlink(selected.id, `Remove the link between ${selected.name} and ${root.name}?`)}
+                >
+                  Remove link
+                </button>
+              )}
             </div>
           )}
 
           {requests.outgoing && (
-            <div className="flex items-center justify-between gap-3 border border-yellow-400/20 rounded-xl p-3 text-sm">
-              <span>Waiting for the heads of <strong className="text-yellow-300">{requests.outgoing.parentClub.name}</strong> to approve.</span>
-              <button onClick={() => void decide(requests.outgoing!.id, 'cancel')} disabled={!!busy} className="text-xs text-zinc-300 hover:text-white disabled:opacity-60">Cancel request</button>
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-yellow-400/30 bg-yellow-400/5 p-3.5 text-sm">
+              <span className="text-zinc-200">
+                Waiting for the heads of <strong className="text-yellow-300">{requests.outgoing.parentClub.name}</strong> to approve.
+              </span>
+              <button
+                type="button"
+                onClick={() => void decide(requests.outgoing!.id, 'cancel')}
+                disabled={!!busy}
+                className="app-btn-secondary h-8 px-3 text-xs"
+              >
+                Cancel request
+              </button>
             </div>
           )}
 
           {requests.incoming.length > 0 && (
-            <div className="space-y-2">
-              <h3 className="text-sm tracking-wide text-yellow-300/80">Requests to join {clubName}</h3>
+            <div className="space-y-2.5 border-t border-app-border pt-4">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                Requests to join {clubName}
+              </h3>
               {requests.incoming.map((r) => (
-                <div key={r.id} className="flex flex-wrap items-center justify-between gap-3 border border-yellow-400/20 rounded-xl p-3 text-sm">
-                  <span>
-                    <Link href={`/clubs/${r.childClub.id}`} className="text-yellow-300 hover:underline">{r.childClub.name}</Link>
-                    {r.requestedBy?.name ? <span className="text-zinc-400"> · asked by {r.requestedBy.name}</span> : null}
-                  </span>
-                  <span className="flex gap-2">
-                    <button onClick={() => void decide(r.id, 'approve')} disabled={!!busy} className={`${btn} bg-yellow-400 text-black hover:bg-yellow-300`}>
+                <div
+                  key={r.id}
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-yellow-400/30 bg-yellow-400/5 p-3.5 text-sm"
+                >
+                  <div className="min-w-0">
+                    <Link href={`/clubs/${r.childClub.id}`} className="font-semibold text-yellow-300 hover:underline">
+                      {r.childClub.name}
+                    </Link>
+                    {r.requestedBy?.name ? (
+                      <p className="text-xs text-zinc-400">Requested by {r.requestedBy.name}</p>
+                    ) : null}
+                  </div>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => void decide(r.id, 'approve')}
+                      disabled={!!busy}
+                      className="app-btn-primary h-8 px-3 text-xs"
+                    >
                       {busy === `approve:${r.id}` ? 'Approving…' : 'Approve'}
                     </button>
-                    <button onClick={() => void decide(r.id, 'reject')} disabled={!!busy} className={`${btn} border border-zinc-700 text-zinc-200 hover:bg-zinc-800`}>
+                    <button
+                      type="button"
+                      onClick={() => void decide(r.id, 'reject')}
+                      disabled={!!busy}
+                      className="app-btn-secondary h-8 px-3 text-xs"
+                    >
                       Decline
                     </button>
-                  </span>
+                  </div>
                 </div>
               ))}
             </div>
           )}
 
-          {hasSubClubs && (
-            <div className="space-y-2">
-              <h3 className="text-sm tracking-wide text-yellow-300/80">Sub-clubs of {clubName}</h3>
-              {team.subClubs.map((s) => (
-                <div key={s.id} className="flex items-center justify-between gap-3 border border-zinc-800 rounded-xl p-3 text-sm">
-                  <Link href={`/clubs/${s.id}`} className="text-zinc-100 hover:underline">{s.name}</Link>
-                  <button
-                    onClick={() => void unlink(s.id, `Stop listing ${s.name} under ${clubName}?`)}
-                    disabled={!!busy}
-                    className="text-xs text-red-400 hover:text-red-300 disabled:opacity-60"
-                  >
-                    Remove
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {!isSubClub && !hasSubClubs && !requests.outgoing && (
-            <div className="space-y-3 border-t border-yellow-400/20 pt-4">
-              <h3 className="text-sm tracking-wide text-yellow-300/80">List {clubName} under a parent club</h3>
-              <select
-                value={choice}
-                onChange={(e) => setChoice(e.target.value)}
-                className="w-full bg-black border border-yellow-500/40 text-yellow-400 p-2 rounded-lg"
-                aria-label="Parent club"
-              >
-                <option value="">Choose a club from {collegeName || 'your college'}</option>
-                {campusClubs.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-              </select>
-              <button onClick={() => void requestParent()} disabled={!!busy || !choice} className={`${btn} bg-yellow-400 text-black hover:bg-yellow-300 px-4 py-2`}>
-                {busy === 'request' ? 'Sending…' : 'Send request'}
-              </button>
-              <p className="text-xs text-zinc-500">A head of the parent club has to approve. They&apos;ll get an email.</p>
+          {canEdit && !isSubClub && !hasSubClubs && !requests.outgoing && (
+            <div className="space-y-2.5 rounded-xl border border-app-border bg-app-bg/70 p-4">
+              <label htmlFor="parent-club-select" className="block text-sm font-medium text-zinc-200">
+                List {clubName} under a parent club
+              </label>
+              <div className="flex flex-col gap-2.5 sm:flex-row">
+                <select
+                  id="parent-club-select"
+                  value={choice}
+                  onChange={(e) => setChoice(e.target.value)}
+                  className="app-input h-10 flex-1 bg-app-surface"
+                  aria-label="Parent club"
+                >
+                  <option value="">Choose a club from {collegeName || 'your college'}</option>
+                  {campusClubs.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                </select>
+                <button
+                  type="button"
+                  onClick={() => void requestParent()}
+                  disabled={!!busy || !choice}
+                  className="app-btn-primary h-10 px-4 text-xs"
+                >
+                  {busy === 'request' ? 'Sending…' : 'Send request'}
+                </button>
+              </div>
+              <p className="text-xs text-zinc-500">A head of the parent club has to approve. They&apos;ll get an email and push notification.</p>
             </div>
           )}
 
