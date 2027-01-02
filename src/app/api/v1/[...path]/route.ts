@@ -37,6 +37,7 @@ const PUBLIC_GET_PREFIXES = [
 ];
 
 const PUBLIC_GET_PATTERNS = [
+  /^\/api\/v1\/clubs\/[a-zA-Z0-9_-]+\/team$/,
   /^\/api\/v1\/leaderboard\/?$/,
   /^\/api\/v1\/events\/[^/]+\/(gallery|judges)$/,
   /^\/api\/v1\/events\/referrals\/[a-zA-Z0-9_-]+\/leaderboard$/,
