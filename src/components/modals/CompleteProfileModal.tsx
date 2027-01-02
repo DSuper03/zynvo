@@ -515,7 +515,7 @@ export default function CompleteProfileModal({
                   value={profileForm.year}
                   onChange={onChange}
                   className="w-full px-3 py-2 bg-neutral-900/60 border border-neutral-700 rounded-lg text-white placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-yellow-400/70 focus:border-transparent text-sm"
-                  placeholder="e.g. 2025"
+                  placeholder={`e.g. ${new Date().getFullYear()}`}
                 />
               </div>
             </div>
