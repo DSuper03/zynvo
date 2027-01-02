@@ -1416,7 +1416,7 @@ useEffect(() => {
                 </button>
               </div>
               <p className="text-zinc-500 text-xs sm:text-sm text-center sm:text-left">
-                © 2026 Zynvo. All rights reserved.
+                © {new Date().getFullYear()} Zynvo. All rights reserved.
               </p>
             </div>
           </div>
