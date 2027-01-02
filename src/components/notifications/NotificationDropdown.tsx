@@ -229,20 +229,9 @@ export default function NotificationDropdown() {
     };
   }, [isOpen, loadNotifications, loadBadge]);
 
-  const upcoming = React.useMemo(() => {
-    const now = Date.now();
-    return [...sampleNotifications]
-      .filter((n) => n.type === 'upcoming' || new Date(n.date).getTime() > now)
-      .sort((a, b) => {
-        const aTime = new Date(a.date).getTime();
-        const bTime = new Date(b.date).getTime();
-        const aFuture = aTime >= now;
-        const bFuture = bTime >= now;
-        if (aFuture && bFuture) return aTime - bTime;
-        if (!aFuture && !bFuture) return bTime - aTime;
-        return aFuture ? -1 : 1;
-      });
-  }, []);
+  const upcoming = [...sampleNotifications]
+    .filter((n) => new Date(n.date).getTime() > Date.now())
+    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
 
   const listLength = activeTab === 'foryou' ? items.length : upcoming.length;
 
